@@ -207,3 +207,11 @@ body.home-mode .home-screen .go{max-width:600px}
 .feedback.score-red.bad{border-color:#b85b91;box-shadow:0 0 18px #b85b9122}
 .grid button.correct-answer{border-color:#3b82f6!important;background:linear-gradient(135deg,#123d78,#10284c)!important;color:#eaf3ff!important;box-shadow:0 0 16px #3b82f655,inset 0 0 0 1px #3b82f633!important}
 .grid button.wrong-answer{border-color:#b85b91!important;background:linear-gradient(135deg,#401b3d,#26162f)!important;color:#f4dff0!important;box-shadow:0 0 14px #b85b9122!important}
+
+
+/* DESETKA: statusne crtice koriste istu paletu kao kvadratići rezultata. */
+.progress i{background:#202744;border:1px solid #46527e;box-shadow:none;transition:background .2s,border-color .2s,box-shadow .2s}
+.progress i.ok{background:linear-gradient(135deg,#3b82f6,#2563eb);border-color:#8bc5ff;box-shadow:0 0 11px #3b82f666}
+.progress i.mid{background:linear-gradient(135deg,#a78bfa,#7c3aed);border-color:#d0bfff;box-shadow:0 0 11px #9c7bfa55}
+.progress i.bad{background:linear-gradient(135deg,#fb6485,#be345f);border-color:#ffb1c5;box-shadow:0 0 10px #fb557244}
+.progress i.now{background:linear-gradient(135deg,#42e5d7,#1596b7);border-color:#c3fffb;box-shadow:0 0 14px #32e6dc88;animation:pulse 1s infinite}
