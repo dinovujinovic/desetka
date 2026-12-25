@@ -110,3 +110,14 @@ body.home-mode .home-screen .go{max-width:600px}
 
 /* Povlačenje kartica u zadatku poredavanja. */
 .order-item[draggable="true"]{cursor:grab;touch-action:pan-y}.order-item.is-dragging{opacity:.45;border-color:var(--cyan)}.order-position{min-width:28px;color:var(--cyan);font:700 16px "Rajdhani",sans-serif}.order-card{cursor:grab}
+
+/* Vizualna ljestvica odgovora DESETKE: maksimalnih 100 bodova označeno je plavo. */
+.feedback.score-blue{border-color:#3b82f6;box-shadow:0 0 22px #3b82f655;background:linear-gradient(135deg,#102b57,#0c1329)}
+.feedback.score-cyan{border-color:#20d6d0;box-shadow:0 0 18px #20d6d033}
+.feedback.score-purple{border-color:#a78bfa;box-shadow:0 0 16px #a78bfa22}
+.feedback.score-orange{border-color:#fb923c;box-shadow:0 0 16px #fb923c22}
+.feedback.score-red{border-color:#fb5572;box-shadow:0 0 16px #fb557233}
+.grid button.correct-answer{border-color:#3b82f6!important;background:#123d78!important;color:#eaf3ff!important;box-shadow:0 0 15px #3b82f666}
+.grid button.wrong-answer{border-color:#fb5572!important;background:#5a172b!important;color:#ffe8ed!important}
+.numeric-answer{display:block;width:min(100%,360px);margin:12px auto;padding:12px 14px;border:1px solid #53649a;border-radius:7px;background:#090f25;color:#fff;font:600 18px 'Rajdhani',sans-serif;text-align:center}
+.numeric-answer:focus{outline:2px solid #20d6d0;outline-offset:2px}

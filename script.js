@@ -123,9 +123,15 @@ const TYPES={
     const grade=TYPES.text(q,box);return()=>{const r=grade();if(r===null)return null;tiles.remove();more.disabled=true;return r*Math.max(.3,1-.05*(opened-2))};
   },
   slider(q,box){
-    const {min,max,unit}=q.data;const out=el('div',{className:'range-value'},box);const range=el('input',{type:'range',min,max,value:Math.round((min+max)/2)},box);
-    range.setAttribute('aria-label',q.text);const paint=()=>out.textContent=`${Number(range.value).toLocaleString('hr-HR')} ${unit}`;range.oninput=paint;paint();
-    return()=>{range.disabled=true;const delta=Math.abs(Number(range.value)-q.answer);return Math.max(0,1-delta/q.data.tol)};
+    const {min,max,unit}=q.data;const out=el('div',{className:'range-value'},box);const range=el('input',{type:'range',min,max,step:'any',value:Math.max(min,Math.min(max,q.answer))},box);
+    const numeric=el('input',{type:'text',inputMode:'decimal',autocomplete:'off',placeholder:`Unesi vrijednost (${unit})`,className:'numeric-answer'},box);
+    range.setAttribute('aria-label',q.text);numeric.setAttribute('aria-label',`Brojčani odgovor u ${unit}`);
+    const parse=value=>{const normalized=String(value).trim().replace(/\s/g,'').replace(',','.');if(!/^-?(?:\d+\.?\d*|\.\d+)$/.test(normalized))return NaN;return Number(normalized)};
+    const paint=()=>{out.textContent=`${Number(range.value).toLocaleString('hr-HR',{maximumFractionDigits:3})} ${unit}`};
+    range.oninput=()=>{numeric.value=range.value.replace('.',',');paint()};
+    numeric.oninput=()=>{const v=parse(numeric.value);if(Number.isFinite(v)&&v>=min&&v<=max){range.value=String(v);paint()}};
+    range.value=String(Math.max(min,Math.min(max,Math.round((min+max)/2*1000)/1000)));paint();
+    return()=>{range.disabled=true;numeric.disabled=true;const typed=numeric.value.trim()?parse(numeric.value):Number(range.value);if(!Number.isFinite(typed)||typed<min||typed>max)return 0;const delta=Math.abs(typed-q.answer);return Math.max(0,1-delta/q.data.tol)};
   },
   order(q,box){
     if(!Array.isArray(q.answer)||q.answer.length<2)throw new Error('Pitanje za poredavanje nema ispravan popis odgovora.');
@@ -183,7 +189,7 @@ const TYPES={
     return()=>{buttons.forEach(b=>b.disabled=true);const correct=new Set(q.answer),hits=[...selected].filter(x=>correct.has(x)).length,misses=[...selected].filter(x=>!correct.has(x)).length;return Math.max(0,(hits-misses)/correct.size)};
   }
 };
-function options(box,list,answer,render){const grid=el('div',{className:'grid'},box);let chosen=null;const buttons=list.map(o=>{const b=el('button',{},grid);render(b,o);b.onclick=()=>{chosen=o;buttons.forEach(x=>x.classList.toggle('sel',x===b))};return b});return()=>{if(chosen===null)return null;buttons.forEach((b,i)=>{b.disabled=true;if(list[i]===answer){b.classList.add('sel');b.append(' ✓')}});return +(chosen===answer)}}
+function options(box,list,answer,render){const grid=el('div',{className:'grid'},box);let chosen=null;const buttons=list.map(o=>{const b=el('button',{},grid);render(b,o);b.onclick=()=>{chosen=o;buttons.forEach(x=>x.classList.toggle('sel',x===b))};return b});return()=>{if(chosen===null)return null;buttons.forEach((b,i)=>{b.disabled=true;if(list[i]===answer){b.classList.remove('sel');b.classList.add('correct-answer');b.append(' ✓')}else if(list[i]===chosen){b.classList.remove('sel');b.classList.add('wrong-answer')}});return +(chosen===answer)}}
 function correctText(q){
   if(q.type==='slider')return `${q.answer.toLocaleString('hr-HR')} ${q.data.unit}`;
   if(q.type==='order')return q.answer.join(' → ');
@@ -237,7 +243,7 @@ async function question(date){
     submitted=true;stopTimer();const elapsed=Math.min(QUESTION_SECONDS,(Date.now()-start)/1000);const timeFactor=scoreTimeFactor(elapsed);const safePoints=Math.min(MAX_QUESTION_SCORE,Math.max(0,Math.round(Math.max(0,Math.min(1,s))*MAX_QUESTION_SCORE*timeFactor)));
     const record={s:+Math.max(0,Math.min(1,s)).toFixed(3),p:safePoints,cat:q.cat,seconds:+elapsed.toFixed(1),timedOut:!!timedOut,level:q.level};
     const all=store.get();all[date]=[...(all[date]||[]),record];store.set(all);header(all[date],all[date].length);
-    lockQuestion();confirm.remove();const f=el('div',{className:`feedback ${record.s===1?'ok':record.s>0?'mid':'bad'}`},app);
+    lockQuestion();confirm.remove();const scoreTone=safePoints>=100?'score-blue':safePoints>=80?'score-cyan':safePoints>=50?'score-purple':safePoints>0?'score-orange':'score-red';const f=el('div',{className:`feedback ${record.s===1?'ok':record.s>0?'mid':'bad'} ${scoreTone}`},app);
     el('h3',{textContent:timedOut?'VRIJEME JE ISTEKLO':record.s===1?'TOČNO!':record.s>0?'DJELOMIČNO TOČNO':'NETOČNO'},f);
     el('p',{textContent:`+${safePoints} BODOVA  •  ${elapsed.toFixed(1).replace('.',',')} s`},f);
     if(record.s<1){const answer=correctText(q);if(answer)el('p',{textContent:`Točan odgovor: ${answer}`},f)}
