@@ -148,7 +148,29 @@ function dailyQuestions(date){
   return ordered.map((q,i)=>({...q,level:q.level||levels[i]}));
 }
 function el(tag,attrs={},parent){const e=Object.assign(document.createElement(tag),attrs);parent?.append(e);return e}
-const norm=s=>String(s).toLowerCase().replace(/đ/g,'d').normalize('NFD').replace(/[\u0300-\u036f]/g,'').replace(/[^a-z0-9]/g,'');
+const norm=s=>String(s).toLocaleLowerCase('hr').replace(/đ/g,'d').normalize('NFD').replace(/[\u0300-\u036f]/g,'').replace(/[^a-z0-9]/g,'');
+// Konzervativna lokalna provjera tekstualnih odgovora: službeni odgovor + unaprijed
+// definirani accepted_answers/aliases. Ne koristi AI ni mrežne zahtjeve tijekom igre.
+function editDistanceAtMostOne(a,b){
+  if(a===b)return true;if(Math.abs(a.length-b.length)>1)return false;
+  let i=0,j=0,edits=0;
+  while(i<a.length&&j<b.length){if(a[i]===b[j]){i++;j++;continue}if(++edits>1)return false;if(a.length>b.length)i++;else if(b.length>a.length)j++;else if(i+1<a.length&&j+1<b.length&&a[i]===b[j+1]&&a[i+1]===b[j]){i+=2;j+=2}else{i++;j++}}
+  if(i<a.length||j<b.length)edits++;
+  return edits<=1;
+}
+function textAnswerMatch(q,value){
+  const entered=norm(value);if(!entered)return {correct:false,kind:null};
+  const official=(Array.isArray(q.answer)?q.answer:[q.answer]).filter(x=>typeof x==='string'||typeof x==='number').map(String);
+  const aliases=[...(q.accepted_answers||[]),...(q.aliases||[]),...(q.alternative_answers||[])].filter(x=>typeof x==='string'||typeof x==='number').map(String);
+  const candidates=[...new Set([...official,...aliases])];
+  if(candidates.some(x=>norm(x)===entered)){
+    const exactOfficial=official.some(x=>norm(x)===entered);
+    return {correct:true,kind:exactOfficial?'exact':'alias'};
+  }
+  // Jedan tipfeler dopušten je samo za dovoljno duge, unaprijed odobrene nazive.
+  const typo=candidates.some(x=>{const n=norm(x);return n.length>=6&&entered.length>=6&&editDistanceAtMostOne(n,entered)});
+  return {correct:typo,kind:typo?'normalized':null};
+}
 function draggable(item,onDrop){
   item.classList.add('drag');
   item.onpointerdown=e=>{if(item.disabled)return;item.setPointerCapture(e.pointerId);const y=e.clientY,x=e.clientX;
@@ -184,7 +206,7 @@ const TYPES={
   },
   text(q,box){
     const input=el('input',{type:'text',placeholder:'Upiši odgovor…',autocomplete:'off',spellcheck:false},box);
-    return()=>{if(!input.value.trim())return null;input.disabled=true;const accepted=(Array.isArray(q.answer)?q.answer:[q.answer]).some(a=>norm(a)===norm(input.value));return +accepted};
+    return()=>{if(!input.value.trim())return null;input.disabled=true;return +textAnswerMatch(q,input.value).correct};
   },
   clues(q,box){
     const list=el('ol',{},box);let n=0;const more=el('button',{className:'secondary',textContent:'Prikaži sljedeći trag'},box);
@@ -334,7 +356,7 @@ async function question(date){
   const submit=timedOut=>{
     if(submitted)return;const userAnswer=captureUserAnswer(q,box);let s=grade();if(s===null&&!timedOut){confirm.textContent='Najprije dovrši odgovor';return}if(timedOut)s=s===null?0:s;
     submitted=true;stopTimer();const elapsed=Math.min(QUESTION_SECONDS,(Date.now()-start)/1000);const timeFactor=scoreTimeFactor(elapsed);const safePoints=Math.min(MAX_QUESTION_SCORE,Math.max(0,Math.round(Math.max(0,Math.min(1,s))*MAX_QUESTION_SCORE*timeFactor)));
-    const record={accountId:authUser?.id||null,s:+Math.max(0,Math.min(1,s)).toFixed(3),p:safePoints,cat:q.cat,seconds:+elapsed.toFixed(1),timedOut:!!timedOut,level:q.level,questionId:q.id,questionType:q.type,questionText:q.text,userAnswer,correctAnswer:correctText(q),explanation:q.explain,mapCode:q.type==='map'?String(q.answer).padStart(3,'0'):null,mapUserCode:q.type==='map'?(box.dataset.selectedCountry||null):null};
+    const answerRecognition=['text','clues','reveal'].includes(q.type)?textAnswerMatch(q,userAnswer):null;const record={answerRecognition:answerRecognition?.kind||null,accountId:authUser?.id||null,s:+Math.max(0,Math.min(1,s)).toFixed(3),p:safePoints,cat:q.cat,seconds:+elapsed.toFixed(1),timedOut:!!timedOut,level:q.level,questionId:q.id,questionType:q.type,questionText:q.text,userAnswer,correctAnswer:correctText(q),explanation:q.explain,mapCode:q.type==='map'?String(q.answer).padStart(3,'0'):null,mapUserCode:q.type==='map'?(box.dataset.selectedCountry||null):null};
     const all=store.get();all[date]=[...(all[date]||[]),record];store.set(all);header(all[date],all[date].length);
     lockQuestion();confirm.remove();const scoreTone=safePoints>=100?'score-blue':safePoints>=75?'score-cyan':safePoints>=50?'score-purple':safePoints>0?'score-orange':'score-red';const f=el('div',{className:`feedback ${record.s===1?'ok':record.s>0?'mid':'bad'} ${scoreTone}`},app);
     el('h3',{textContent:timedOut?'VRIJEME JE ISTEKLO':record.s===1?'TOČNO!':record.s>0?'DJELOMIČNO TOČNO':'NETOČNO'},f);
@@ -515,7 +537,7 @@ async function summary(date,results){
     el('p',{className:'review-question',textContent:r.questionText||'Tekst pitanja nije spremljen za ovaj raniji rezultat.'},card);
     const your=el('p',{className:'review-line'},card);el('b',{textContent:'Tvoj odgovor: '},your);your.append(document.createTextNode(r.userAnswer||'Podatak nije spremljen u ranijem pokušaju.'));
     const correct=el('p',{className:'review-line'},card);el('b',{textContent:'Točan odgovor: '},correct);correct.append(document.createTextNode(r.correctAnswer||'Točan odgovor nije spremljen za ovaj raniji pokušaj.'));
-    const statusLine=el('p',{className:'review-status',textContent:status},card);
+    const statusLine=el('p',{className:'review-status',textContent:status},card);if(r.s>=.999&&r.answerRecognition&&r.answerRecognition!=='exact')el('p',{className:'review-explanation',textContent:r.answerRecognition==='alias'?'Priznat alternativni naziv':'Priznat odgovor nakon normalizacije'},card);
     if(r.explanation)el('p',{className:'review-explanation',textContent:r.explanation},card);
     if(r.questionType==='map'&&r.mapCode){
       const mapBox=el('div',{className:'review-map-wrap'},card);
