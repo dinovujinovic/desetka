@@ -274,3 +274,12 @@ input[type=email],input[type=password]{width:100%;padding:13px 15px;border:1px s
 .know-grid progress{width:100%;accent-color:#32e6dc}
 .title-list summary{cursor:pointer;padding:12px 0}.title-list p{opacity:.6}.title-list p.on{opacity:1;color:#ffd84d}.title-list span{display:block;font-size:.85em}
 @media(prefers-reduced-motion:reduce){.title-hero.fresh{animation:none}}
+
+/* Padajuća statistika u profilu */
+.stats-toggle{display:flex;align-items:center;justify-content:center;gap:14px}
+.stats-toggle i{width:9px;height:9px;border:solid currentColor;border-width:0 3px 3px 0;transform:translateY(-2px) rotate(45deg);transition:transform .35s}
+.stats-toggle[aria-expanded=true] i{transform:translateY(2px) rotate(225deg)}
+.stats-panel{display:grid;grid-template-rows:0fr;width:100%;opacity:0;transform:translateY(-10px);transition:grid-template-rows .35s ease,opacity .35s ease,transform .35s ease}
+.stats-panel.open{grid-template-rows:1fr;opacity:1;transform:none}
+.stats-panel>div{min-width:0;min-height:0;overflow:hidden;overflow-wrap:anywhere}
+@media(prefers-reduced-motion:reduce){.stats-panel,.stats-toggle i{transition:none}}

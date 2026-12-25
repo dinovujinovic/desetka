@@ -414,25 +414,45 @@ function renderCloudStats(container,attempts){
   for(const attempt of ordered){for(const result of (Array.isArray(attempt.results)?attempt.results:[])){if(Number(result?.s)>=.999){run++;bestStreak=Math.max(bestStreak,run)}else run=0}}
   el('h3',{className:'section-heading',textContent:'STATISTIKA IGRAČA'},container);
   const stats=el('div',{className:'result-grid profile-stats-grid'},container);
-  [[totalChallenges,'ODIGRANI IZAZOVI','purple'],[totalPoints,'UKUPNO BODOVA','cyan'],[`${accuracy}%`,'PROSJEČNA TOČNOST','blue'],[correct,'TOČNIH ODGOVORA','cyan'],[best,'OSOBNI REKORD','orange'],[bestStreak,'NAJBOLJI NIZ TOČNIH ODGOVORA','purple']].forEach(([v,l,tone])=>{const c=el('div',{className:`result-card stat-${tone}`},stats);el('strong',{textContent:v},c);el('span',{textContent:l},c)});
+  [[totalChallenges,'ODIGRANI IZAZOVI','purple'],[totalPoints,'UKUPNO BODOVA','cyan'],[`${accuracy}%`,'PROSJEČNA TOČNOST','blue'],[correct,'TOČNIH ODGOVORA','cyan'],[questions,'ODGOVORENIH PITANJA','blue'],[totalChallenges?Math.round(totalPoints/totalChallenges):0,'PROSJEK BODOVA','cyan'],[best,'OSOBNI REKORD','orange'],[bestStreak,'NAJBOLJI NIZ TOČNIH ODGOVORA','purple']].forEach(([v,l,tone])=>{const c=el('div',{className:`result-card stat-${tone}`},stats);el('strong',{textContent:v},c);el('span',{textContent:l},c)});
   el('h3',{className:'section-heading',textContent:'POVIJEST REZULTATA'},container);
   if(!attempts.length)el('p',{className:'question-note',textContent:'Još nema zabilježenih rezultata.'},container);
   attempts.slice(0,10).forEach(a=>{const row=el('div',{className:'result-row history-row'},container);el('span',{textContent:new Date(`${a.challenge_date}T12:00:00`).toLocaleDateString('hr-HR')},row);el('strong',{textContent:`${Number(a.total_score)||0}/${MAX_SCORE} bodova · ${Number(a.correct_count)||0}/10 točnih`},row)});
 }
 
 const squares=code=>[...code].map(c=>({2:'🟦',1:'🟪',0:'🟥'}[c])).join('');
-function showStats(){
-  if(authUser){showLogin();return}
-  document.body.classList.remove('home-mode');app.classList.remove('home-screen');document.getElementById('progress').hidden=true;
-  stopTimer();const data=store.get(),days=Object.entries(data).filter(([,r])=>Array.isArray(r)&&r.length===TOTAL_QUESTIONS&&r.every(v=>!v.accountId));
+function renderLocalStats(container){
+  const data=store.get(),days=Object.entries(data).filter(([,r])=>Array.isArray(r)&&r.length===TOTAL_QUESTIONS&&r.every(v=>!v.accountId));
   const scores=days.map(([d,r])=>({date:d,score:r.reduce((a,x)=>a+x.p,0),correct:r.filter(x=>x.s>=.999).length})).sort((a,b)=>b.date.localeCompare(a.date));
-  app.replaceChildren();el('p',{className:'eyebrow',textContent:'STATISTIKA IGRAČA'},app);el('h2',{textContent:'STATISTIKA'},app);
+  if(!scores.length){el('p',{className:'question-note',textContent:EMPTY_STATS},container);return}
   const total=scores.reduce((a,x)=>a+x.score,0),avg=scores.length?Math.round(total/scores.length):0,best=scores.length?Math.max(...scores.map(x=>x.score)):0;
-  const grid=el('div',{className:'result-grid profile-stats-grid'},app);[[scores.length,'RIJEŠENIH DANA','purple'],[avg,'PROSJEK BODOVA','cyan'],[best,'NAJBOLJI REZULTAT','orange'],[scores.reduce((a,x)=>a+x.correct,0),'TOČNIH ODGOVORA','blue']].forEach(([v,l,tone])=>{const c=el('div',{className:`result-card stat-${tone}`},grid);el('strong',{textContent:v},c);el('span',{textContent:l},c)});
-  el('h3',{className:'section-heading',textContent:'POSLJEDNJI REZULTATI'},app);
-  if(!scores.length)el('p',{className:'question-note',textContent:'Još nema završenih dnevnih izazova.'},app);
-  scores.slice(0,10).forEach(x=>{const r=el('div',{className:'result-row history-row'},app);el('span',{textContent:new Date(x.date+'T12:00:00').toLocaleDateString('hr-HR')},r);el('strong',{textContent:`${x.score} / ${MAX_SCORE} bodova · ${x.correct}/10 točnih`},r)});
-  el('button',{className:'go',textContent:'NAZAD NA POČETNU',onclick:home},app);
+  const grid=el('div',{className:'result-grid profile-stats-grid'},container);[[scores.length,'RIJEŠENIH DANA','purple'],[avg,'PROSJEK BODOVA','cyan'],[best,'NAJBOLJI REZULTAT','orange'],[scores.reduce((a,x)=>a+x.correct,0),'TOČNIH ODGOVORA','blue']].forEach(([v,l,tone])=>{const c=el('div',{className:`result-card stat-${tone}`},grid);el('strong',{textContent:v},c);el('span',{textContent:l},c)});
+  el('h3',{className:'section-heading',textContent:'POSLJEDNJI REZULTATI'},container);
+  
+  scores.slice(0,10).forEach(x=>{const r=el('div',{className:'result-row history-row'},container);el('span',{textContent:new Date(x.date+'T12:00:00').toLocaleDateString('hr-HR')},r);el('strong',{textContent:`${x.score} / ${MAX_SCORE} bodova · ${x.correct}/10 točnih`},r)});
+  const answered=scores.length*TOTAL_QUESTIONS,correct=scores.reduce((a,x)=>a+x.correct,0);
+  el('p',{textContent:`Odgovorenih pitanja: ${answered} | Točnih: ${correct} | Uspješnost: ${Math.round(100*correct/answered)} %`},container);
+}
+const EMPTY_STATS='Još nemaš dovoljno odigranih igara. Odigraj dnevni izazov i ovdje će se pojaviti tvoja statistika!';
+// Padajuća statistika: sadržaj se učitava samo pri prvom otvaranju.
+function statsDropdown(parent,load){
+  const button=el('button',{type:'button',className:'go stats-toggle'},parent);button.setAttribute('aria-expanded','false');
+  el('span',{textContent:'MOJA STATISTIKA'},button);el('i',{'aria-hidden':'true'},button);
+  const panel=el('div',{className:'stats-panel'},parent),inner=el('div',{},panel);panel.inert=true;
+  let loaded=false;
+  button.onclick=()=>{
+    const open=button.getAttribute('aria-expanded')!=='true';
+    button.setAttribute('aria-expanded',String(open));panel.classList.toggle('open',open);panel.inert=!open;
+    if(open&&!loaded){loaded=true;load(inner,()=>{loaded=false})}
+  };
+}
+function loadProfileStats(box,retry){
+  box.replaceChildren();
+  const general=el('section',{className:'cloud-profile-stats'},box);el('p',{className:'question-note',textContent:'Učitavanje statistike…'},general);
+  fetchCloudAttempts().then(({data,error})=>{
+    if(error){general.firstChild.textContent='Statistiku trenutačno nije moguće prikazati. Zatvori pa ponovno otvori.';retry();return}
+    renderCloudStats(general,data);if(data.length)renderKnowledge(box);else{general.replaceChildren();el('p',{className:'question-note',textContent:EMPTY_STATS},general);renderKnowledge(box)}
+  });
 }
 function showLogin(){
   document.body.classList.remove('home-mode');app.classList.remove('home-screen');document.getElementById('progress').hidden=true;
@@ -444,6 +464,7 @@ function showLogin(){
     const nameBlock=el('div',{className:'profile-name-block'},identity);el('span',{className:'profile-kicker',textContent:'IGRAČKI IDENTITET'},nameBlock);el('h2',{textContent:profile?.nickname||'IGRAČ'},nameBlock);el('p',{className:'profile-email',textContent:authUser.email||''},nameBlock);
     const created=profile?.created_at?new Date(profile.created_at).toLocaleDateString('hr-HR'):'—';el('span',{className:'profile-since',textContent:`ČLAN OD ${created}`},hero);
     el('button',{className:'go',textContent:'MOJE GRUPE',onclick:()=>showGroups()},shell);
+    statsDropdown(shell,loadProfileStats);
     el('h3',{className:'section-heading',textContent:'ODABERI SVOJ AVATAR'},shell);
     const picker=el('div',{className:'avatar-picker',role:'group','aria-label':'Odabir avatara'},shell);
     AVATARS.forEach(a=>{const b=el('button',{type:'button',className:`avatar-choice tone-${a.tone}${a.id===(profile?.avatar_id||'bolt')?' selected':''}`,title:a.name,'aria-label':`Odaberi avatar ${a.name}`,onclick:()=>saveAvatar(a.id)},picker);el('span',{className:'avatar-symbol',textContent:a.symbol},b);el('small',{textContent:a.name},b)});
@@ -455,8 +476,6 @@ function showLogin(){
       if(error){alert('Promjene profila trenutačno nije moguće spremiti. Pokušaj ponovno.');return}
       setProfile({...profile,nickname:value,email:authUser.email});showLogin();
     }},shell);
-    renderKnowledge(shell);
-    const cloudStats=el('section',{className:'cloud-profile-stats'},shell);el('p',{className:'question-note',textContent:'Učitavanje statistike…'},cloudStats);fetchCloudAttempts().then(({data,error})=>{if(!cloudStats.isConnected)return;if(error){cloudStats.replaceChildren();el('p',{className:'question-note',textContent:'Statistiku trenutačno nije moguće prikazati. Pokušaj ponovno kasnije.'},cloudStats);return}renderCloudStats(cloudStats,data)});
     el('button',{className:'secondary profile-logout',textContent:'ODJAVA',onclick:async()=>{const {error}=await authClient.auth.signOut();if(error){alert('Odjava nije uspjela: '+error.message);return}setProfile(null);showLogin()}},shell);
   }else{
     el('h2',{textContent:'PRIJAVA / IZRADA RAČUNA'},app);
@@ -488,6 +507,7 @@ function showLogin(){
     }},app);
 
   }
+    if(!authUser)statsDropdown(app,renderLocalStats);
   el('button',{className:'secondary',textContent:'NAZAD NA POČETNU',onclick:home},app);
 }
 async function saveAvatar(avatarId){
