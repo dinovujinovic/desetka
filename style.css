@@ -252,3 +252,10 @@ body.home-mode::after{content:'';position:fixed;inset:0;pointer-events:none;box-
 .grp-code{display:flex;flex-wrap:wrap;gap:12px;align-items:center}.grp-code strong{font:18px 'Press Start 2P',monospace;color:#32e6dc;user-select:all}
 .grp-chart{display:flex;align-items:flex-end;gap:3px;height:120px;border-bottom:2px solid #32e6dc;margin:14px 0}.grp-chart i{flex:1;max-width:28px;background:#8d5aff}
 .grp-day{margin:8px 0}.grp-day summary{cursor:pointer;padding:10px;border:1px solid #384477}
+
+/* Ocjena nakon odgovora */
+.grade-pop{position:fixed;left:50%;bottom:calc(16px + env(safe-area-inset-bottom,0px));translate:-50% 0;z-index:50;pointer-events:none;min-width:150px;padding:12px 22px;text-align:center;color:#fff;background:#111631f2;border:2px solid #8d5aff;border-radius:12px;box-shadow:0 0 24px #8d5aff88;animation:grade-pop 1.8s cubic-bezier(.2,.8,.2,1) forwards}
+.grade-pop small{display:block;color:#a9fff5;letter-spacing:2px}.grade-pop strong{font:700 30px 'Press Start 2P',monospace}
+.grade-pop.perfect{border-color:#ffd84d;box-shadow:0 0 18px #ffd84d,0 0 48px #32e6dc88}.grade-pop.perfect strong{font-size:40px;color:#ffd84d}
+@keyframes grade-pop{0%{transform:translateY(160%) scale(.8);opacity:0}15%,80%{transform:none;opacity:1}100%{transform:translateY(40%);opacity:0}}
+@media(prefers-reduced-motion:reduce){.grade-pop{animation:none}}
