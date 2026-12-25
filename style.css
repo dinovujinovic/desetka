@@ -259,3 +259,18 @@ body.home-mode::after{content:'';position:fixed;inset:0;pointer-events:none;box-
 .grade-pop.perfect{border-color:#ffd84d;box-shadow:0 0 18px #ffd84d,0 0 48px #32e6dc88}.grade-pop.perfect strong{font-size:40px;color:#ffd84d}
 @keyframes grade-pop{0%{transform:translateY(160%) scale(.8);opacity:0}15%,80%{transform:none;opacity:1}100%{transform:translateY(40%);opacity:0}}
 @media(prefers-reduced-motion:reduce){.grade-pop{animation:none}}
+
+/* Prijava: ista polja za e-mail, lozinku i nadimak */
+input[type=email],input[type=password]{width:100%;padding:13px 15px;border:1px solid #5b6da9;border-radius:7px;background:#080e21;color:#fff;outline:none}
+#app>input{display:block;height:50px;margin:0 0 12px;font-size:16px}
+#app>input::placeholder{color:#9aa6cf;opacity:1}
+#app>input:-webkit-autofill{-webkit-box-shadow:0 0 0 40px #080e21 inset;-webkit-text-fill-color:#fff}
+#app>.auth-message{margin:4px 0 10px}#app>input~button{margin:0 10px 10px 0}
+/* Titule */
+.title-hero{text-align:center;padding:20px;margin:16px 0;border:2px solid #8d5aff;border-radius:12px;box-shadow:0 0 22px #8d5aff66}
+.title-hero h3{font-size:clamp(20px,5vw,32px);color:#32e6dc;overflow-wrap:anywhere}.title-badge{font-size:44px;color:#ffd84d;display:inline-block}
+.title-hero.fresh{animation:unlock 1.2s ease 2}@keyframes unlock{50%{box-shadow:0 0 44px #ffd84d;transform:scale(1.02)}}
+.know-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:10px}.know-grid article{padding:12px;border:1px solid #384477;border-radius:8px}
+.know-grid progress{width:100%;accent-color:#32e6dc}
+.title-list summary{cursor:pointer;padding:12px 0}.title-list p{opacity:.6}.title-list p.on{opacity:1;color:#ffd84d}.title-list span{display:block;font-size:.85em}
+@media(prefers-reduced-motion:reduce){.title-hero.fresh{animation:none}}

@@ -455,6 +455,7 @@ function showLogin(){
       if(error){alert('Promjene profila trenutačno nije moguće spremiti. Pokušaj ponovno.');return}
       setProfile({...profile,nickname:value,email:authUser.email});showLogin();
     }},shell);
+    renderKnowledge(shell);
     const cloudStats=el('section',{className:'cloud-profile-stats'},shell);el('p',{className:'question-note',textContent:'Učitavanje statistike…'},cloudStats);fetchCloudAttempts().then(({data,error})=>{if(!cloudStats.isConnected)return;if(error){cloudStats.replaceChildren();el('p',{className:'question-note',textContent:'Statistiku trenutačno nije moguće prikazati. Pokušaj ponovno kasnije.'},cloudStats);return}renderCloudStats(cloudStats,data)});
     el('button',{className:'secondary profile-logout',textContent:'ODJAVA',onclick:async()=>{const {error}=await authClient.auth.signOut();if(error){alert('Odjava nije uspjela: '+error.message);return}setProfile(null);showLogin()}},shell);
   }else{
