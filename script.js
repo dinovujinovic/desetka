@@ -1,6 +1,6 @@
 /* DESETKA – dnevni izazov, deset pitanja, mjerač vremena i bodovanje. */
 const app=document.getElementById('app');
-const TOTAL_QUESTIONS=10, QUESTION_SECONDS=30, MAX_SCORE=1000, MAX_QUESTION_SCORE=100;
+const TOTAL_QUESTIONS=10, QUESTION_SECONDS=35, MAX_SCORE=1000, MAX_QUESTION_SCORE=100;
 const today=()=>new Intl.DateTimeFormat('en-CA',{timeZone:'Europe/Zagreb'}).format(new Date());
 const dayNo=d=>Math.floor(Date.parse(`${d}T00:00:00Z`)/864e5);
 const store={
@@ -62,7 +62,14 @@ async function loadAuthProfile(user){
 (function migrateLegacyScores(){try{if(localStorage.getItem('desetka-score-v2'))return;const data=store.get();for(const records of Object.values(data)){if(Array.isArray(records))for(const record of records)if(record&&Number.isFinite(record.p))record.p=Math.min(100,Math.round(record.p*100/130));}store.set(data);localStorage.setItem('desetka-score-v2','1')}catch(error){console.warn('Migracija rezultata nije uspjela:',error)}})();
 
 // Svaki dan ima stabilan izbor pitanja. Odabir je isti za sve igrače i ne ovisi o lokalnoj nasumičnosti.
+function isExcludedTopic(q){
+  const cat=String(q?.cat||'').toLocaleLowerCase('hr');
+  const text=String(q?.text||'').toLocaleLowerCase('hr');
+  if(cat==='hrvatski jezik')return true;
+  return /\b(padež|padeži|glagol|imenica|pridjev|prilog|veznik|pravopis|gramatika|interpunkcija|glasovna promjena|književ|lektir|roman|sonet|ep|drama|književnik|književnica|pisac|autor romana)\b/u.test(text);
+}
 function isValidQuestion(q){
+  if(isExcludedTopic(q))return false;
   if(!q||typeof q.id!=='string'||typeof q.cat!=='string'||typeof q.text!=='string'||!q.text.trim()||!q.type||q.answer===undefined)return false;
   if(!TYPES[q.type])return false;
   if(q.type==='choice')return Array.isArray(q.options)&&q.options.length>=2&&q.options.includes(q.answer);
@@ -89,7 +96,7 @@ async function loadDailyQuestions(date){
       const response=await fetch(endpoint,{headers:{apikey:cfg.SUPABASE_ANON_KEY,Authorization:`Bearer ${cfg.SUPABASE_ANON_KEY}`}});
       if(!response.ok) throw new Error(`Dnevni izazov: HTTP ${response.status}`);
       const payload=await response.json();
-      if(payload.ready && Array.isArray(payload.questions) && payload.questions.length===TOTAL_QUESTIONS && payload.questions.every(isValidQuestion)){
+      if(payload.ready && Array.isArray(payload.questions) && payload.questions.length===TOTAL_QUESTIONS && payload.questions.every(isValidQuestion)){ 
         const questions=payload.questions;remoteDailyCache.set(date,questions);return questions;
       }
       console.warn('DESETKA: udaljeni dnevni izazov još nije objavljen; koristi se pričuvna baza.');
@@ -145,9 +152,10 @@ function draggable(item,onDrop){
 }
 const TYPES={
   async map(q,box){
-    el('p',{className:'question-note',textContent:'Odaberi traženu državu na karti svijeta.'},box);
+    const target=COUNTRIES.find(c=>c.num===String(q.answer).padStart(3,'0'));
+    el('p',{className:'question-note',textContent:'Klikni na državu koju tražiš.'},box);
     try{
-      let chosen=null;const reveal=await worldMap(box,id=>chosen=id);
+      let chosen=null;const reveal=await worldMap(box,id=>{chosen=id;box.dataset.selectedCountry=id});
       return()=>{if(!chosen)return null;reveal(String(q.answer).padStart(3,'0'),chosen);return +(String(chosen)===String(q.answer).padStart(3,'0'))};
     }catch(error){
       console.warn('DESETKA: karta nije dostupna; koristi se pričuvni odabir države.',error);
@@ -155,7 +163,7 @@ const TYPES={
       el('p',{className:'question-note',textContent:'Interaktivna karta trenutačno nije dostupna. Odaberi državu s popisa; za odgovor nije potrebna internetska veza.'},box);
       const select=el('select',{},box);el('option',{value:'',textContent:'Odaberi državu…'},select);
       shuffle(COUNTRIES,activeRng).forEach(c=>el('option',{value:c.num,textContent:c.name},select));
-      return()=>{if(!select.value)return null;select.disabled=true;return +(select.value===String(q.answer).padStart(3,'0'))};
+      return()=>{if(!select.value)return null;box.dataset.selectedCountry=select.value;select.disabled=true;return +(select.value===String(q.answer).padStart(3,'0'))};
     }
   },
   choice(q,box){return options(box,shuffle(q.options,activeRng),q.answer,(b,o)=>b.textContent=o)},
@@ -242,7 +250,7 @@ const TYPES={
   match(q,box){
     el('p',{className:'question-note',textContent:'Odaberi pojam lijevo, zatim njegov odgovarajući par desno.'},box);const grid=el('div',{className:'grid'},box);
     const rights=shuffle(q.answer.map(p=>p[1]),activeRng),pairs=new Map();let active=null;const left=[],right=[];
-    const paint=()=>{left.forEach((b,i)=>{b.textContent=(pairs.has(b)?`${i+1}. `:'')+q.answer[i][0];b.classList.toggle('sel',b===active)});right.forEach((b,j)=>{const i=left.findIndex(l=>pairs.get(l)===b);b.textContent=(i>=0?`${i+1}. `:'')+rights[j]})};
+    const paint=()=>{left.forEach((b,i)=>{b.textContent=(pairs.has(b)?`${i+1}. `:'')+q.answer[i][0];b.classList.toggle('sel',b===active)});right.forEach((b,j)=>{const i=left.findIndex(l=>pairs.get(l)===b);b.textContent=(i>=0?`${i+1}. `:'')+rights[j]});box.dataset.userAnswer=left.map((l,i)=>`${q.answer[i][0]} – ${pairs.has(l)?rights[right.indexOf(pairs.get(l))]:'nije povezano'}`).join('; ')};
     q.answer.forEach((_,i)=>{left[i]=el('button',{onclick:()=>{active=left[i];paint()}},grid);right[i]=el('button',{onclick:()=>{if(!active)return;pairs.forEach((v,k)=>v===right[i]&&pairs.delete(k));pairs.set(active,right[i]);active=null;paint()}},grid)});paint();
     return()=>{if(pairs.size<left.length)return null;[...left,...right].forEach(b=>b.disabled=true);return left.filter((l,i)=>pairs.get(l)===right[rights.indexOf(q.answer[i][1])]).length/left.length};
   },
@@ -260,19 +268,32 @@ function correctText(q){
   if(q.type==='sort')return Object.entries(q.answer).map(([k,v])=>`${k}: ${v.join(', ')}`).join('; ');
   if(q.type==='multi')return q.answer.join('; ');
   if(Array.isArray(q.answer))return q.answer[0];
-  if(q.type==='map')return q.explain;
+  if(q.type==='map')return COUNTRIES.find(c=>c.num===String(q.answer).padStart(3,'0'))?.name||q.explain;
   if(q.type==='flags')return COUNTRIES.find(c=>c.a2===q.answer)?.name||q.answer;
   return q.answer;
 }
 function scoreTimeFactor(seconds){
   // Prvih 10 sekundi nema vremenskog odbitka; nakon toga bodovi padaju postupno.
-  const pointsAt=[[0,100],[10,100],[15,90],[20,75],[25,55],[30,30]];
-  const t=Math.max(0,Math.min(30,seconds));
+  const pointsAt=[[0,100],[10,100],[15,90],[20,75],[25,55],[30,30],[35,0]];
+  const t=Math.max(0,Math.min(35,seconds));
   for(let i=1;i<pointsAt.length;i++){
     const [t1,p1]=pointsAt[i-1],[t2,p2]=pointsAt[i];
     if(t<=t2)return (p1+(p2-p1)*(t-t1)/(t2-t1))/100;
   }
   return .3;
+}
+function captureUserAnswer(q,box){
+  const countryName=code=>COUNTRIES.find(c=>c.num===String(code).padStart(3,'0'))?.name||String(code||'');
+  if(q.type==='map'){const selected=box.dataset.selectedCountry||box.querySelector('select')?.value;return selected?countryName(selected):'Nije odabrano';}
+  if(q.type==='flags'){const b=box.querySelector('.grid button.sel');const code=b?.querySelector('img')?.alt?.replace(/^Zastava /,'').toLowerCase();return code?(COUNTRIES.find(c=>c.a2===code)?.name||code):'Nije odabrano';}
+  if(q.type==='text'||q.type==='clues'||q.type==='reveal')return box.querySelector('input[type="text"]')?.value?.trim()||'Nije upisan odgovor';
+  if(q.type==='slider'){const v=box.querySelector('.numeric-answer')?.value?.trim()||box.querySelector('input[type="range"]')?.value;return v?`${v} ${q.data?.unit||''}`.trim():'Nije odabrano';}
+  if(q.type==='order')return [...box.querySelectorAll('.order-card')].map(x=>x.textContent).join(' → ')||'Nije riješeno';
+  if(q.type==='sort')return [...box.querySelectorAll('.bin')].map(b=>`${b.dataset.name}: ${[...b.querySelectorAll('button')].map(x=>x.textContent).join(', ')}`).join('; ')||'Nije razvrstano';
+  if(q.type==='match')return box.dataset.userAnswer||[...box.querySelectorAll('.grid button')].map(x=>x.textContent).join(' | ')||'Nije povezano';
+  if(q.type==='multi')return [...box.querySelectorAll('.grid button.sel')].map(x=>x.textContent).join('; ')||'Nije odabrano';
+  const selected=box.querySelector('.grid button.sel');
+  return selected?.textContent?.replace(/\s*✓\s*$/,'').trim()||'Nije odabrano';
 }
 function stopTimer(){if(activeTimer){clearInterval(activeTimer);activeTimer=null}}
 function streakCount(){const days=store.get();let n=0,d=dayNo(today());const done=x=>days[new Date(x*864e5).toISOString().slice(0,10)]?.length===TOTAL_QUESTIONS;if(!done(d))d--;while(done(d)){n++;d--}return n}
@@ -291,25 +312,25 @@ async function question(date){
   let qs;try{qs=await loadDailyQuestions(date)}catch(error){console.error(error);qs=dailyQuestions(date)}
   const q=qs[i];app.replaceChildren();
   const top=el('div',{className:'question-top'},app);el('div',{className:'question-count',textContent:`PITANJE ${String(i+1).padStart(2,'0')} / ${TOTAL_QUESTIONS}`},top);el('div',{className:'category-tag',textContent:q.cat},top);
-  const timerRow=el('div',{className:'timer-row'},app),timer=el('div',{className:'timer',textContent:'00:30'},timerRow),track=el('div',{className:'timer-track'},timerRow),fill=el('div',{className:'timer-fill'},track),scoreChip=el('div',{className:'score-chip',textContent:`DO ${MAX_QUESTION_SCORE} BODOVA`},timerRow);el('p',{className:'question-note',textContent:'Prvih 10 sekundi osvajaš puni broj bodova. Nakon toga bodovi se postupno smanjuju.'},app);
+  const timerRow=el('div',{className:'timer-row'},app),timer=el('div',{className:'timer',textContent:'00:35'},timerRow),track=el('div',{className:'timer-track'},timerRow),fill=el('div',{className:'timer-fill'},track),scoreChip=el('div',{className:'score-chip',textContent:`DO ${MAX_QUESTION_SCORE} BODOVA`},timerRow);el('p',{className:'question-note',textContent:'Imaš 35 sekundi za odgovor. Bodovi se postupno smanjuju nakon prvih 10 sekundi.'},app);
   el('h2',{className:'question-title',textContent:q.text},app);const box=el('div',{},app);let grade;
   activeRng=rng(hash(`${date}:${q.id}:answers`));
   try{const renderer=TYPES[q.type];if(typeof renderer!=='function')throw new Error(`Nepoznata vrsta zadatka: ${q.type||'nije navedena'}`);grade=await renderer(q,box);if(typeof grade!=='function')throw new Error('Zadatak nije vratio funkciju za provjeru odgovora.')}catch(err){
     console.error(`DESETKA: tehnička pogreška pri prikazu pitanja ${q.id} (${q.type})`,err);
     box.replaceChildren();el('p',{className:'question-note',textContent:'Ovaj zadatak trenutačno nije moguće prikazati. Nećeš izgubiti bodove zbog tehničke pogreške.'},box);
     const skip=el('button',{className:'go',textContent:'PRESKOČI TEHNIČKI NEISPRAVAN ZADATAK',onclick:()=>{
-      stopTimer();const all=store.get();all[date]=[...(all[date]||[]),{s:1,p:100,cat:q.cat,seconds:0,timedOut:false,level:q.level,technicalSkip:true}];store.set(all);question(date)
+      stopTimer();const all=store.get();all[date]=[...(all[date]||[]),{s:1,p:100,cat:q.cat,seconds:0,timedOut:false,level:q.level,technicalSkip:true,questionId:q.id,questionType:q.type,questionText:q.text,userAnswer:'Tehnički preskočeno zbog tehničke pogreške',correctAnswer:correctText(q),explanation:q.explain,mapCode:q.type==='map'?String(q.answer).padStart(3,'0'):null,mapUserCode:null}];store.set(all);question(date)
     }},app);return
   }
   let remaining=QUESTION_SECONDS,submitted=false;const start=Date.now();
   const confirm=el('button',{className:'go confirm-answer',textContent:'POTVRDI ODGOVOR'},app);
-  const updateTimer=()=>{timer.textContent=`00:${String(remaining).padStart(2,'0')}`;fill.style.width=`${remaining/QUESTION_SECONDS*100}%`;const warning=remaining<=10;timer.classList.toggle('warning',warning);fill.classList.toggle('warning',warning);scoreChip.textContent=remaining>=20?'100 BODOVA · BEZ ODBITKA':'BODOVI SE SMANJUJU'};
+  const updateTimer=()=>{timer.textContent=`00:${String(remaining).padStart(2,'0')}`;fill.style.width=`${remaining/QUESTION_SECONDS*100}%`;const warning=remaining<=10;timer.classList.toggle('warning',warning);fill.classList.toggle('warning',warning);scoreChip.textContent=remaining>25?'100 BODOVA · BEZ ODBITKA':'BODOVI SE SMANJUJU'};
   const submit=timedOut=>{
-    if(submitted)return;let s=grade();if(s===null&&!timedOut){confirm.textContent='Najprije dovrši odgovor';return}if(timedOut)s=s===null?0:s;
+    if(submitted)return;const userAnswer=captureUserAnswer(q,box);let s=grade();if(s===null&&!timedOut){confirm.textContent='Najprije dovrši odgovor';return}if(timedOut)s=s===null?0:s;
     submitted=true;stopTimer();const elapsed=Math.min(QUESTION_SECONDS,(Date.now()-start)/1000);const timeFactor=scoreTimeFactor(elapsed);const safePoints=Math.min(MAX_QUESTION_SCORE,Math.max(0,Math.round(Math.max(0,Math.min(1,s))*MAX_QUESTION_SCORE*timeFactor)));
-    const record={s:+Math.max(0,Math.min(1,s)).toFixed(3),p:safePoints,cat:q.cat,seconds:+elapsed.toFixed(1),timedOut:!!timedOut,level:q.level};
+    const record={s:+Math.max(0,Math.min(1,s)).toFixed(3),p:safePoints,cat:q.cat,seconds:+elapsed.toFixed(1),timedOut:!!timedOut,level:q.level,questionId:q.id,questionType:q.type,questionText:q.text,userAnswer,correctAnswer:correctText(q),explanation:q.explain,mapCode:q.type==='map'?String(q.answer).padStart(3,'0'):null,mapUserCode:q.type==='map'?(box.dataset.selectedCountry||null):null};
     const all=store.get();all[date]=[...(all[date]||[]),record];store.set(all);header(all[date],all[date].length);
-    lockQuestion();confirm.remove();const scoreTone=safePoints>=100?'score-blue':safePoints>=80?'score-cyan':safePoints>=50?'score-purple':safePoints>0?'score-orange':'score-red';const f=el('div',{className:`feedback ${record.s===1?'ok':record.s>0?'mid':'bad'} ${scoreTone}`},app);
+    lockQuestion();confirm.remove();const scoreTone=safePoints>=100?'score-blue':safePoints>=75?'score-cyan':safePoints>=50?'score-purple':safePoints>0?'score-orange':'score-red';const f=el('div',{className:`feedback ${record.s===1?'ok':record.s>0?'mid':'bad'} ${scoreTone}`},app);
     el('h3',{textContent:timedOut?'VRIJEME JE ISTEKLO':record.s===1?'TOČNO!':record.s>0?'DJELOMIČNO TOČNO':'NETOČNO'},f);
     el('p',{textContent:`+${safePoints} BODOVA  •  ${elapsed.toFixed(1).replace('.',',')} s`},f);
     if(record.s<1){const answer=correctText(q);if(answer)el('p',{textContent:`Točan odgovor: ${answer}`},f)}
@@ -320,7 +341,7 @@ async function question(date){
   confirm.onclick=()=>submit(false);updateTimer();
   activeTimer=setInterval(()=>{remaining=Math.max(0,remaining-1);updateTimer();if(remaining===0)submit(true)},1000);
 }
-const squares=code=>[...code].map(c=>({2:'🟩',1:'🟨',0:'🟥'}[c])).join('');
+const squares=code=>[...code].map(c=>({2:'🟦',1:'🟪',0:'🟥'}[c])).join('');
 function showStats(){
   document.body.classList.remove('home-mode');app.classList.remove('home-screen');document.getElementById('progress').hidden=true;
   stopTimer();const data=store.get(),days=Object.entries(data).filter(([,r])=>Array.isArray(r)&&r.length===TOTAL_QUESTIONS);
@@ -401,7 +422,7 @@ async function saveAvatar(avatarId){
   setProfile({...getProfile(),avatar_id:avatarId});showLogin();
 }
 
-function summary(date,results){
+async function summary(date,results){
   document.body.classList.remove('home-mode');app.classList.remove('home-screen');document.getElementById('progress').hidden=true;
   stopTimer();header(results,TOTAL_QUESTIONS);const total=results.reduce((a,r)=>a+r.p,0),code=results.map(r=>r.s>=.999?2:r.s>0?1:0).join('');
   const avgTime=results.length?results.reduce((a,r)=>a+r.seconds,0)/results.length:0,correct=results.filter(r=>r.s>=.999).length,partial=results.filter(r=>r.s>0&&r.s<.999).length,wrong=results.length-correct-partial;
@@ -414,6 +435,23 @@ function summary(date,results){
   [[correct,'TOČNO'],[partial,'DJELOMIČNO'],[wrong,'NETOČNO'],[`${avgTime.toFixed(1).replace('.',',')} s`,'PROSJEČNO VRIJEME']].forEach(([v,l])=>{const c=el('div',{className:'result-card'},stats);el('strong',{textContent:v},c);el('span',{textContent:l},c)});
   const details=el('div',{},app);[["Najbolja kategorija",best?.name||'—'],["Kategorija za napredak",weak?.name||'—'],["Tvoj prosjek svih riješenih dana",`${avgScore} bodova`],["Razlika prema tvom prosjeku",`${total>=avgScore?'+':''}${total-avgScore} bodova`],["Riješenih dnevnih izazova",String(all.length)]].forEach(([k,v])=>{const r=el('div',{className:'result-row'},details);el('span',{textContent:k},r);el('strong',{textContent:v},r)});
   if(categories.length){el('h3',{textContent:'USPJEŠNOST PO KATEGORIJAMA'},app);const bars=el('div',{className:'category-bars'},app);categories.forEach(c=>{const row=el('div',{className:'category-line'},bars);el('span',{textContent:c.name},row);const track=el('i',{},row);const fill=el('b',{},track);fill.style.width=`${Math.round(c.rate*100)}%`;el('strong',{textContent:`${Math.round(c.rate*100)}%`},row)})}
+  el('h3',{className:'review-heading',textContent:'PREGLED PITANJA I TOČNIH ODGOVORA'},app);
+  const review=el('div',{className:'answer-review'},app);
+  for(let i=0;i<results.length;i++){
+    const r=results[i],status=r.s>=.999?'TOČNO':r.s>0?'DJELOMIČNO TOČNO':r.timedOut&&(!r.userAnswer||r.userAnswer==='Nije odabrano'||r.userAnswer==='Nije upisan odgovor')?'NEODGOVORENO':'NETOČNO';
+    const card=el('article',{className:`answer-review-card ${r.s>=.999?'review-correct':r.s>0?'review-partial':status==='NEODGOVORENO'?'review-unanswered':'review-wrong'}`},review);
+    const head=el('div',{className:'answer-review-top'},card);el('strong',{textContent:`PITANJE ${String(i+1).padStart(2,'0')} · ${r.cat||'Opće znanje'}`},head);el('span',{className:'review-points',textContent:`${Number(r.p)||0}/100 BODOVA`},head);
+    el('p',{className:'review-question',textContent:r.questionText||'Tekst pitanja nije spremljen za ovaj raniji rezultat.'},card);
+    const your=el('p',{className:'review-line'},card);el('b',{textContent:'Tvoj odgovor: '},your);your.append(document.createTextNode(r.userAnswer||'Podatak nije spremljen u ranijem pokušaju.'));
+    const correct=el('p',{className:'review-line'},card);el('b',{textContent:'Točan odgovor: '},correct);correct.append(document.createTextNode(r.correctAnswer||'Točan odgovor nije spremljen za ovaj raniji pokušaj.'));
+    const statusLine=el('p',{className:'review-status',textContent:status},card);
+    if(r.explanation)el('p',{className:'review-explanation',textContent:r.explanation},card);
+    if(r.questionType==='map'&&r.mapCode){
+      const mapBox=el('div',{className:'review-map-wrap'},card);
+      try{const reveal=await worldMap(mapBox,()=>{});reveal(r.mapCode,r.mapUserCode||'');}catch(e){el('p',{className:'question-note',textContent:'Karta za pregled trenutačno nije dostupna.'},mapBox)}
+      el('p',{className:'question-note',textContent:'Plavo označava točnu državu, a prigušena crvena tvoj pogrešan odabir.'},card);
+    }
+  }
   const share=el('button',{className:'go',textContent:'PODIJELI REZULTAT'},app);share.onclick=async()=>{try{if(navigator.share)await navigator.share({text:message});else{await navigator.clipboard.writeText(message);share.textContent='REZULTAT JE KOPIRAN'}}catch{el('p',{textContent:message},app)}};
   el('button',{className:'secondary',textContent:'NATRAG NA POČETNU',onclick:home},app);
 }
@@ -424,9 +462,9 @@ function home(){
   if(friend)el('p',{className:'question-note',textContent:`Prijatelj je ${friend[1]} osvojio ${friend[2]}/${MAX_SCORE} ${squares(friend[3])}. Možeš li bolje?`},app);
   el('p',{className:'eyebrow',textContent:'INSERT COIN • DAILY CHALLENGE'},app);
   el('h1',{className:'hero-title',innerHTML:'DOBRODOŠAO U <em>DESETKU</em>'},app);
-  const profile=getProfile();if(authUser&&profile){const mini=el('div',{className:'home-player-chip'},app);avatarNode(profile.avatar_id,mini);el('strong',{textContent:profile.nickname},mini)}el('p',{className:'hero-copy',textContent:`${profile?`Dobrodošao, ${profile.nickname}! `:''}Deset pitanja. Trideset sekundi po pitanju. Sport, geografija, hrvatski jezik, matematika, znanost, povijest, kultura i logika. Svi igrači danas dobivaju isti izazov.`},app);
+  const profile=getProfile();if(authUser&&profile){const mini=el('div',{className:'home-player-chip'},app);avatarNode(profile.avatar_id,mini);el('strong',{textContent:profile.nickname},mini)}el('p',{className:'hero-copy',textContent:`${profile?`Dobrodošao, ${profile.nickname}! `:''}Deset pitanja. Trideset i pet sekundi po pitanju. Sport, geografija, matematika, znanost, povijest, kultura i logika. Svi igrači danas dobivaju isti izazov.`},app);
   const tiles=el('div',{className:'hero-grid'},app);
-  [[10,'PITANJA'],['00:30','PO PITANJU'],[MAX_SCORE,'MAKS. BODOVA']].forEach(([v,l])=>{const c=el('div',{className:'stat-tile'},tiles);el('strong',{textContent:v},c);el('span',{textContent:l},c)});
+  [[10,'PITANJA'],['00:35','PO PITANJU'],[MAX_SCORE,'MAKS. BODOVA']].forEach(([v,l])=>{const c=el('div',{className:'stat-tile'},tiles);el('strong',{textContent:v},c);el('span',{textContent:l},c)});
   const done=results.length>=TOTAL_QUESTIONS;
   el('button',{className:'go',textContent:done?'POGLEDAJ DANAŠNJI REZULTAT':results.length?`NASTAVI IZAZOV (${results.length}/10)`:'ZAPOČNI DANAŠNJI IZAZOV',onclick:()=>done?summary(date,results):question(date)},app);
   el('p',{className:'question-note',textContent:done?'Današnji pokušaj je iskorišten. Novi izazov stiže u ponoć po hrvatskom vremenu.':'Pokušaj se sprema u ovom pregledniku. Dnevni set pitanja isti je za sve igrače.'},app);

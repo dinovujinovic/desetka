@@ -170,3 +170,40 @@ body.home-mode .home-screen .go{max-width:600px}
 
 .profile-stats-grid{grid-template-columns:repeat(3,minmax(0,1fr))}
 @media(max-width:600px){.profile-stats-grid{grid-template-columns:repeat(2,minmax(0,1fr))}}
+
+/* DESETKA: pregled odgovora nakon igre i ujednačene arkadne boje karte. */
+.map path.sel{fill:#35b8ff!important;filter:drop-shadow(0 0 3px #35b8ff)}
+.map path.wrong{fill:#b85b91!important}
+.map path.right{fill:#2878f0!important;filter:drop-shadow(0 0 4px #2878f0)}
+.review-heading{margin:30px 0 14px;color:#8fd7ff;font:14px 'Press Start 2P',monospace;line-height:1.9;text-shadow:0 0 12px #328dff66}
+.answer-review{display:grid;gap:12px;margin:12px 0 24px}
+.answer-review-card{background:linear-gradient(145deg,#111a36,#0a1024);border:1px solid #33436f;border-radius:12px;padding:15px;box-shadow:inset 0 0 18px #17244855}
+.answer-review-card.review-correct{border-color:#328cff;box-shadow:0 0 15px #328cff22,inset 0 0 18px #17244855}
+.answer-review-card.review-partial{border-color:#9c7bfa;box-shadow:0 0 15px #9c7bfa20,inset 0 0 18px #17244855}
+.answer-review-card.review-wrong{border-color:#a44d78}
+.answer-review-card.review-unanswered{border-color:#6b5c89;border-style:dashed}
+.answer-review-top{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap;color:#a8c8ff;font:11px 'Press Start 2P',monospace;line-height:1.8}
+.review-points{color:#65c7ff;white-space:nowrap}
+.review-question{font-size:19px;font-weight:700;color:#fff;margin:12px 0}
+.review-line{margin:7px 0;color:#d5def6;line-height:1.5;overflow-wrap:anywhere}
+.review-line b{color:#8ed8ff}
+.review-status{display:inline-block;margin:7px 0;padding:4px 9px;border:1px solid #4b78b8;border-radius:5px;color:#9bd5ff;font:10px 'Press Start 2P',monospace;line-height:1.8}
+.review-correct .review-status{border-color:#328cff;color:#78bdff}
+.review-partial .review-status{border-color:#9c7bfa;color:#c2adff}
+.review-wrong .review-status{border-color:#a44d78;color:#e5a1c0}
+.review-unanswered .review-status{border-color:#6b5c89;color:#b8a9d8}
+.review-explanation{margin:8px 0 0;color:#9daaca;font-size:15px;line-height:1.5}
+.review-map-wrap{margin:12px 0;overflow:hidden;border:1px solid #344477;border-radius:8px;background:#0a1830}
+.review-map-wrap .map{height:220px;min-height:180px;border:0;border-radius:0}
+.review-map-wrap .map-controls{display:none}
+@media(max-width:620px){.answer-review-card{padding:12px}.answer-review-top{font-size:9px}.review-map-wrap .map{height:180px;min-height:160px}}
+
+/* Bodovne razine moraju ostati dosljedne i nakon općih stanja točno/netočno. */
+.feedback.score-blue.ok{border-color:#3b82f6;box-shadow:0 0 0 1px #3b82f655,0 0 24px #3b82f655;background:linear-gradient(135deg,#102b57,#0c1329)}
+.feedback.score-blue.ok h3{color:#8bc5ff}
+.feedback.score-cyan.mid{border-color:#20d6d0;box-shadow:0 0 20px #20d6d033}
+.feedback.score-purple.mid{border-color:#a78bfa;box-shadow:0 0 20px #a78bfa33}
+.feedback.score-orange.mid{border-color:#fb923c;box-shadow:0 0 20px #fb923c33}
+.feedback.score-red.bad{border-color:#b85b91;box-shadow:0 0 18px #b85b9122}
+.grid button.correct-answer{border-color:#3b82f6!important;background:linear-gradient(135deg,#123d78,#10284c)!important;color:#eaf3ff!important;box-shadow:0 0 16px #3b82f655,inset 0 0 0 1px #3b82f633!important}
+.grid button.wrong-answer{border-color:#b85b91!important;background:linear-gradient(135deg,#401b3d,#26162f)!important;color:#f4dff0!important;box-shadow:0 0 14px #b85b9122!important}

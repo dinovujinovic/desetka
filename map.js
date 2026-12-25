@@ -14,7 +14,7 @@ async function worldMap(box,onSelect){
   const path=d3.geoPath(d3.geoNaturalEarth1().fitSize([800,500],{type:'Sphere'}));
   let locked=false;
   const paths=g.selectAll('path').data(features).join('path').attr('d',path)
-    .attr('tabindex',0).attr('aria-label',f=>`Država ${isoNum(f.id)}`)
+    .attr('tabindex',0).attr('data-country',f=>isoNum(f.id)).attr('aria-label',f=>`Država ${isoNum(f.id)}`)
     .on('click',function(_,f){
       if(locked)return;
       paths.classed('sel',false);d3.select(this).classed('sel',true);onSelect(isoNum(f.id));

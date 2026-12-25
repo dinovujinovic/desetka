@@ -5,6 +5,7 @@
    (iz nje nastaju 4 pitanja: karta, glavni grad, zastava, oblik). */
 
 // ISO 3166 numerički | alfa-2 | država | glavni grad | kontinent
+const COUNTRY_GENITIVE={Austrija:'Austrije',Belgija:'Belgije',Bugarska:'Bugarske',Češka:'Češke',Danska:'Danske',Finska:'Finske',Francuska:'Francuske',Njemačka:'Njemačke',Grčka:'Grčke',Mađarska:'Mađarske',Island:'Islanda',Irska:'Irske',Italija:'Italije',Norveška:'Norveške',Poljska:'Poljske',Portugal:'Portugala',Rumunjska:'Rumunjske',Slovačka:'Slovačke',Slovenija:'Slovenije',Španjolska:'Španjolske',Švedska:'Švedske',Turska:'Turske',Kina:'Kine',Indija:'Indije',Japan:'Japana',Mongolija:'Mongolije',Vijetnam:'Vijetnama',Tajland:'Tajlanda',Egipat:'Egipta',Kenija:'Kenije',Maroko:'Maroka',Kanada:'Kanade',Kuba:'Kube',Meksiko:'Meksika',Argentina:'Argentine',Brazil:'Brazila',Čile:'Čilea',Kolumbija:'Kolumbije',Peru:'Perua',Australija:'Australije','Novi Zeland':'Novog Zelanda'};
 const COUNTRIES = `040|at|Austrija|Beč|Europa
 056|be|Belgija|Bruxelles|Europa
 100|bg|Bugarska|Sofija|Europa
@@ -45,7 +46,7 @@ const COUNTRIES = `040|at|Austrija|Beč|Europa
 170|co|Kolumbija|Bogotá|Južna Amerika
 604|pe|Peru|Lima|Južna Amerika
 036|au|Australija|Canberra|Oceanija
-554|nz|Novi Zeland|Wellington|Oceanija`.split('\n').map(r=>{const [num,a2,name,capital,cont]=r.split('|');return{num,a2,name,capital,cont}});
+554|nz|Novi Zeland|Wellington|Oceanija`.split('\n').map(r=>{const [num,a2,name,capital,cont]=r.split('|');return{num,a2,name,capital,cont,genitive:COUNTRY_GENITIVE[name]||name}});
 
 const Q=(id,cat,type,text,answer,explain,extra={})=>({id,cat,type,text,answer,explain,level:2,...extra});
 const C='choice',T='text',S='slider',L='Logika',Z='Opće znanje',P='Procjena',V='Pogodi što je';
@@ -68,7 +69,6 @@ const BANK={
   Q('z1',Z,T,'U kojem je mjestu rođen Nikola Tesla?',['Smiljan','u Smiljanu'],'Tesla je rođen 1856. u Smiljanu kraj Gospića.'),
   Q('z2',Z,C,'Koji je najveći organ ljudskoga tijela?','Koža','Koža odrasle osobe ima površinu od oko 1,5 do 2 m².',{options:['Jetra','Koža','Pluća','Mozak']}),
   Q('z3',Z,'order','Poredaj navedene događaje kronološki, od najstarijega prema najnovijemu.',['Gutenbergov tisak','Kolumbov dolazak u Ameriku','Francuska revolucija','Prvi čovjek na Mjesecu'],'Oko 1450., 1492., 1789. i 1969.'),
-  Q('z4',Z,'match','Poveži svakog autora s njegovim djelom.',[['Marko Marulić','Judita'],['Ivan Gundulić','Osman'],['Ivan Mažuranić','Smrt Smail-age Čengića'],['August Šenoa','Zlatarovo zlato']],'Četiri klasika hrvatske književnosti.'),
   Q('z5',Z,'sort','Razvrstaj životinje u odgovarajuće skupine.',{'Sisavci':['Dupin','Šišmiš'],'Ptice':['Pingvin','Noj']},'Dupin i šišmiš doje mlade; pingvin i noj su ptice iako ne lete.'),
   Q('z6',Z,T,'Koja je kemijska oznaka za zlato?',['Au'],'Au dolazi od latinske riječi aurum.'),
   Q('z7',Z,'order','Poredaj planete prema udaljenosti od Sunca, od najbližega prema najudaljenijemu.',['Merkur','Venera','Zemlja','Mars'],'To su četiri stjenovita planeta.'),
@@ -104,7 +104,7 @@ const BANK={
 
 // Pitanja generirana iz popisa država
 COUNTRIES.forEach(c=>{
-  BANK.map.push(Q('m'+c.num,'Geografija','map',`Odaberi državu ${c.name} na karti svijeta.`,c.num,`${c.name}: ${c.cont}, glavni grad ${c.capital}.`));
+  BANK.map.push(Q('m'+c.num,'Geografija','map',`Odaberi položaj ${c.genitive} na karti svijeta.`,c.num,`${c.name}: ${c.cont}, glavni grad ${c.capital}.`));
   BANK.capital.push(Q('g'+c.num,'Geografija',T,`Koji je glavni grad ${c.name}?`,[c.capital],`Glavni grad je ${c.capital}.`,{data:{a2:c.a2}}));
   BANK.flags.push(Q('f'+c.num,'Geografija','flags',`Koja od ponuđenih zastava pripada državi ${c.name}?`,c.a2,`${c.name}: ${c.cont}.`));
   BANK.shape.push(Q('s'+c.num,V,'shape','Koju državu prikazuje ovaj geografski oblik?',c.name,`To je ${c.name}.`,{data:{num:c.num}}));
@@ -135,23 +135,6 @@ Object.assign(BANK, {
     Q('sp18','Sport','choice','Koliko je kilometara duga standardna olimpijska utrka u hodanju na 20 km?','20 km','Disciplina se održava na udaljenosti od 20 kilometara.',{options:['5 km','10 km','20 km','42,195 km'],level:1}),
     Q('sp19','Sport','multi','Koje su od navedenih discipline sportskog penjanja na Olimpijskim igrama u formatu kombinacije?',['Boulder','Lead'],'Boulder i lead discipline su sportskog penjanja; brzinsko penjanje zasebna je disciplina.',{options:['Boulder','Lead','Skijaški skokovi','Brzinsko penjanje'],level:3}),
     Q('sp20','Sport','choice','Koja je boja kartona kojom nogometni sudac isključuje igrača?','Crvena','Crveni karton označava isključenje igrača.',{options:['Plava','Žuta','Crvena','Zelena'],level:1})
-  ],
-  hrvatski: [
-    Q('hr01','Hrvatski jezik','choice','Koji je padež u rečenici: „Razgovaram s prijateljem”?','Instrumental','Oblik „prijateljem” odgovara na pitanje s kim? i nalazi se u instrumentalu.',{options:['Genitiv','Dativ','Akuzativ','Instrumental'],level:2}),
-    Q('hr02','Hrvatski jezik','choice','Koja je riječ pravilno napisana?','ne znam','Čestica „ne” uz glagol „znati” piše se odvojeno.',{options:['neznam','ne znam','ne-znam','neZnam'],level:1}),
-    Q('hr03','Hrvatski jezik','choice','Koja je riječ imenica?','brzina','Riječ „brzina” imenuje osobinu odnosno pojam i pripada imenicama.',{options:['brzo','brzina','brz','brzati'],level:1}),
-    Q('hr04','Hrvatski jezik','choice','Koja je riječ prilog u rečenici: „Sportaš je brzo potrčao”?','brzo','Riječ „brzo” pobliže određuje način izvođenja radnje.',{options:['Sportaš','je','brzo','potrčao'],level:2}),
-    Q('hr05','Hrvatski jezik','choice','Koji je padež u izrazu „bez vode”?','Genitiv','Prijedlog „bez” u standardnoj uporabi zahtijeva genitiv.',{options:['Nominativ','Genitiv','Dativ','Lokativ'],level:2}),
-    Q('hr06','Hrvatski jezik','choice','Koji je komparativ pridjeva „visok”?','viši','Komparativ pridjeva „visok” glasi „viši”.',{options:['visokiji','više visok','viši','najviši'],level:2}),
-    Q('hr07','Hrvatski jezik','choice','Koja je rečenica pravilno napisana?','Idem s prijateljem.','Prijedlog „s” pravilno je upotrijebljen uz instrumental „prijateljem”.',{options:['Idem s prijateljem.','Idem sa prijatelj.','Idem s prijatelja.','Idem prijateljem s.'],level:2}),
-    Q('hr08','Hrvatski jezik','choice','Koji je antonim riječi „oskudan”?','obilan','„Obilan” je značenjska suprotnost riječi „oskudan”.',{options:['rijedak','skroman','obilan','malen'],level:2}),
-    Q('hr09','Hrvatski jezik','choice','Koji je sinonim riječi „hrabar”?','odvažan','Riječi „hrabar” i „odvažan” imaju slično značenje.',{options:['plašljiv','odvažan','neodlučan','oprezan'],level:1}),
-    Q('hr10','Hrvatski jezik','text','Kako se naziva skup glasova koji se izgovara jednim izgovornim vrhom?',['slog'],'Slog je izgovorna jedinica koja se ostvaruje jednim izgovornim vrhom.',{level:3}),
-    Q('hr11','Hrvatski jezik','choice','Koja je vrsta riječi riječ „ali”?','Veznik','Riječ „ali” povezuje surečenice ili rečenične dijelove i pripada veznicima.',{options:['Prijedlog','Veznik','Prilog','Usklik'],level:2}),
-    Q('hr12','Hrvatski jezik','choice','Koji je padež u rečenici: „O djevojci razgovaramo”?','Lokativ','Prijedlog „o” u ovom značenju zahtijeva lokativ.',{options:['Genitiv','Dativ','Lokativ','Instrumental'],level:2}),
-    Q('hr13','Hrvatski jezik','choice','Koji je infinitiv glagola „išao”?','ići','Oblik „išao” glagolski je pridjev radni glagola „ići”.',{options:['ići','iđati','hodati','išao'],level:2}),
-    Q('hr14','Hrvatski jezik','choice','Koja je pravilna množina imenice „oko” kada označava organ vida?','oči','Imenica „oko” u značenju organa vida ima nepravilnu množinu „oči”.',{options:['oka','očiji','oči','okovi'],level:2}),
-    Q('hr15','Hrvatski jezik','match','Poveži padež s pitanjem na koje odgovara.',[['Nominativ','Tko? Što?'],['Genitiv','Koga? Čega?'],['Dativ','Komu? Čemu?'],['Akuzativ','Koga? Što?']],'Ovo su osnovna pitanja za četiri padeža u hrvatskom jeziku.',{level:2})
   ],
   matematika: [
     Q('ma01','Matematika','text','Koliko iznosi 15 % od 200?',['30'],'15 % od 200 iznosi 0,15 × 200 = 30.',{level:1}),
@@ -208,10 +191,8 @@ Object.assign(BANK, {
     Q('in06','Informatika','choice','Što u tablici podataka označava primarni ključ?','Jedinstveni identifikator zapisa','Primarni ključ jednoznačno identificira svaki zapis u tablici.',{options:['Naslov tablice','Jedinstveni identifikator zapisa','Lozinku korisnika','Redak zaglavlja'],level:3})
   ],
   kultura: [
-    Q('ku01','Kultura','choice','Tko je napisao roman „Zločin i kazna”?','Fjodor Mihajlovič Dostojevski','Roman „Zločin i kazna” napisao je ruski književnik Fjodor Mihajlovič Dostojevski.',{options:['Lav Tolstoj','Fjodor Mihajlovič Dostojevski','Anton Čehov','Mihail Bulgakov'],level:2}),
     Q('ku02','Kultura','choice','Koji je skladatelj napisao Devetu simfoniju, poznatu po „Odi radosti”?','Ludwig van Beethoven','„Oda radosti” dio je Beethovenove Devete simfonije.',{options:['Wolfgang Amadeus Mozart','Johann Sebastian Bach','Ludwig van Beethoven','Frédéric Chopin'],level:2}),
     Q('ku03','Kultura','choice','U kojem se muzeju u Parizu nalazi slika Mona Lisa?','Louvre','Mona Lisa izložena je u muzeju Louvre u Parizu.',{options:['Musée d’Orsay','Louvre','Centre Pompidou','British Museum'],level:1}),
-    Q('ku04','Kultura','choice','Koji je književni rod karakterističan za izvođenje na pozornici?','Drama','Drama je književni rod namijenjen scenskom izvođenju.',{options:['Lirika','Epika','Drama','Esej'],level:2}),
     Q('ku05','Kultura','choice','Koji je instrument poznat po tipkama, čekićima i žicama?','Klavir','Pritiskom tipke klavira pokreće se čekić koji udara odgovarajuću žicu.',{options:['Flauta','Klavir','Truba','Violina'],level:1}),
     Q('ku06','Kultura','choice','Koji je redatelj snimio film „Jurski park” iz 1993. godine?','Steven Spielberg','Film „Jurski park” iz 1993. režirao je Steven Spielberg.',{options:['James Cameron','Steven Spielberg','George Lucas','Ridley Scott'],level:2})
   ],
@@ -262,17 +243,6 @@ BANK.sport.push(Q("sportx028","Sport",'choice',"U kojem se sportu koristi pojam 
 BANK.sport.push(Q("sportx029","Sport",'choice',"Koliko igrača jedne momčadi istodobno nastupa u vaterpolu, uključujući vratara?","7","Momčad čine šest igrača u polju i vratar.",{options:["6","7","8","9"],level:2}));
 BANK.sport.push(Q("sportx030","Sport",'choice',"Koja se disciplina tradicionalno održava kao završna utrka desetoboja?","Utrka na 1500 m","U muškom desetoboju na otvorenom posljednja je disciplina utrka na 1500 metara.",{options:["Utrka na 400 m","Utrka na 800 m","Utrka na 1500 m","Utrka na 3000 m"],level:3}));
 
-BANK.croatian=BANK.croatian||[];
-BANK.croatian.push(Q("croatianx031","Hrvatski jezik",'choice',"Kako se pravilno piše niječni oblik glagola „htjeti” u 1. licu jednine?","neću","U hrvatskom standardnom jeziku niječna čestica i glagol u ovom se slučaju pišu sastavljeno: neću.",{options:["neču","ne ću","neću","neću?"],level:2}));
-BANK.croatian.push(Q("croatianx032","Hrvatski jezik",'choice',"Koja je vrsta riječi riječ „jučer” u rečenici „Jučer smo trenirali”?","Prilog","Riječ „jučer” označuje vrijeme radnje i pripada prilozima.",{options:["Pridjev","Prilog","Imenica","Veznik"],level:2}));
-BANK.croatian.push(Q("croatianx033","Hrvatski jezik",'choice',"Koja je vrsta riječi riječ „brzo” u rečenici „Trkač brzo trči”?","Prilog","Riječ „brzo” pobliže određuje način vršenja glagolske radnje.",{options:["Pridjev","Prilog","Imenica","Prijedlog"],level:2}));
-BANK.croatian.push(Q("croatianx034","Hrvatski jezik",'choice',"Koji je superlativ pridjeva „dobar”?","Najbolji","Nepravilni komparativ i superlativ pridjeva „dobar” glase „bolji” i „najbolji”.",{options:["Dobriji","Najdobar","Najbolji","Viši"],level:2}));
-BANK.croatian.push(Q("croatianx035","Hrvatski jezik",'choice',"Koji je oblik pravilno napisan?","podatci i podaci su dopuštene inačice","U standardnom jeziku prihvaćeni su oblici „podatci” i „podaci”.",{options:["podatci i podaci su dopuštene inačice","podatcići","podatcih","podatakači"],level:3}));
-BANK.croatian.push(Q("croatianx036","Hrvatski jezik",'choice',"Koja je rečenica upitna?","Kada počinje utakmica?","Upitna rečenica izravno postavlja pitanje i završava upitnikom.",{options:["Utakmica počinje u pet.","Kada počinje utakmica?","Požuri na utakmicu!","Kakva sjajna utakmica."],level:1}));
-BANK.croatian.push(Q("croatianx037","Hrvatski jezik",'choice',"Koji je infinitiv glagola „vidio”?","vidjeti","Oblik „vidio” glagolski je pridjev radni glagola „vidjeti”.",{options:["vidjeti","vidjeti se","vidio","vidim"],level:2}));
-BANK.croatian.push(Q("croatianx038","Hrvatski jezik",'choice',"Koji je sinonim riječi „oprezan”?","obazriv","„Obazriv” znači pažljiv i oprezan.",{options:["nepažljiv","obazriv","nagao","nemaran"],level:2}));
-BANK.croatian.push(Q("croatianx039","Hrvatski jezik",'choice',"Koji se znak stavlja na kraju usklične rečenice?","Uskličnik","Uskličnik označava snažan osjećaj ili zapovijed.",{options:["Točka","Zarez","Dvotočka","Uskličnik"],level:1}));
-BANK.croatian.push(Q("croatianx040","Hrvatski jezik",'choice',"Koji je oblik pravilno napisan: „s obzirom na” ili „obzirom na”?","s obzirom na","Standardni prijedložni izraz glasi „s obzirom na”.",{options:["obzirom na","sa obzirom na","s obzirom na","obzirom"],level:2}));
 
 BANK.math=BANK.math||[];
 BANK.math.push(Q("mathx041","Matematika",'choice',"Koliko iznosi 5 na treću potenciju?","125","5 × 5 × 5 = 125.",{options:["25","75","100","125"],level:1}));
@@ -322,11 +292,9 @@ BANK.informatika.push(Q("informatikax079","Informatika",'choice',"Koja je svrha 
 BANK.informatika.push(Q("informatikax080","Informatika",'choice',"Koja je ekstenzija tipična za dokument u PDF formatu?",".pdf","PDF datoteke uobičajeno koriste ekstenziju .pdf.",{options:[".docx",".jpg",".pdf",".exe"],level:1}));
 
 BANK.kultura=BANK.kultura||[];
-BANK.kultura.push(Q("kulturax081","Kultura",'choice',"Tko je autor romana „Proces”?","Franz Kafka","„Proces” je roman Franza Kafke, objavljen posthumno.",{options:["Thomas Mann","Franz Kafka","Hermann Hesse","Albert Camus"],level:2}));
 BANK.kultura.push(Q("kulturax082","Kultura",'choice',"Koji je umjetnički pravac povezan s Claudeom Monetom?","Impresionizam","Monet je jedan od najpoznatijih predstavnika impresionizma.",{options:["Kubizam","Impresionizam","Nadrealizam","Barok"],level:2}));
 BANK.kultura.push(Q("kulturax083","Kultura",'choice',"U kojem se gradu nalazi opera La Scala?","Milano","Teatro alla Scala nalazi se u Milanu u Italiji.",{options:["Venecija","Rim","Milano","Firenca"],level:1}));
 BANK.kultura.push(Q("kulturax084","Kultura",'choice',"Koji je skladatelj napisao operu „Čarobna frula”?","Wolfgang Amadeus Mozart","Mozartova opera „Čarobna frula” praizvedena je 1791. godine.",{options:["Giuseppe Verdi","Richard Wagner","Wolfgang Amadeus Mozart","Gioachino Rossini"],level:2}));
-BANK.kultura.push(Q("kulturax085","Kultura",'choice',"Koja je hrvatska književnica napisala roman „U registraturi”?","Ante Kovačić","„U registraturi” napisao je Ante Kovačić; djelo je roman hrvatskog realizma.",{options:["August Šenoa","Ante Kovačić","Ksaver Šandor Gjalski","Vjenceslav Novak"],level:3}));
 BANK.kultura.push(Q("kulturax086","Kultura",'choice',"Koja je tehnika slikanja izvedena nanošenjem pigmenta na svježu žbuku?","Freska","Freska se izvodi na svježoj, vlažnoj žbuci.",{options:["Mozaik","Freska","Akvarel","Grafika"],level:2}));
 BANK.kultura.push(Q("kulturax087","Kultura",'choice',"Koji je arhitektonski stil obilježio šiljasti luk i vitraji?","Gotika","Gotiku obilježavaju šiljasti lukovi, rebrasti svodovi i veliki vitraji.",{options:["Romanika","Gotika","Renesansa","Klasicizam"],level:2}));
 BANK.kultura.push(Q("kulturax088","Kultura",'choice',"Tko je naslikao „Guernicu”?","Pablo Picasso","Picasso je naslikao „Guernicu” 1937. godine kao reakciju na bombardiranje Guernice.",{options:["Salvador Dalí","Pablo Picasso","Joan Miró","Francisco Goya"],level:2}));
