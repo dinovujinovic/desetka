@@ -406,11 +406,11 @@ function renderCloudStats(container,attempts){
   const ordered=[...attempts].sort((a,b)=>String(a.challenge_date).localeCompare(String(b.challenge_date)));
   let run=0,bestStreak=0;
   for(const attempt of ordered){for(const result of (Array.isArray(attempt.results)?attempt.results:[])){if(Number(result?.s)>=.999){run++;bestStreak=Math.max(bestStreak,run)}else run=0}}
-  el('h3',{className:'section-heading',textContent:'STATISTIKA IZ SUPABASEA'},container);
+  el('h3',{className:'section-heading',textContent:'STATISTIKA IGRAČA'},container);
   const stats=el('div',{className:'result-grid profile-stats-grid'},container);
   [[totalChallenges,'ODIGRANI IZAZOVI','purple'],[totalPoints,'UKUPNO BODOVA','cyan'],[`${accuracy}%`,'PROSJEČNA TOČNOST','blue'],[correct,'TOČNIH ODGOVORA','cyan'],[best,'OSOBNI REKORD','orange'],[bestStreak,'NAJBOLJI NIZ TOČNIH ODGOVORA','purple']].forEach(([v,l,tone])=>{const c=el('div',{className:`result-card stat-${tone}`},stats);el('strong',{textContent:v},c);el('span',{textContent:l},c)});
   el('h3',{className:'section-heading',textContent:'POVIJEST REZULTATA'},container);
-  if(!attempts.length)el('p',{className:'question-note',textContent:'Još nema spremljenih izazova na ovom računu. Rezultati dovršenih izazova spremat će se ovdje.'},container);
+  if(!attempts.length)el('p',{className:'question-note',textContent:'Još nema zabilježenih rezultata.'},container);
   attempts.slice(0,10).forEach(a=>{const row=el('div',{className:'result-row history-row'},container);el('span',{textContent:new Date(`${a.challenge_date}T12:00:00`).toLocaleDateString('hr-HR')},row);el('strong',{textContent:`${Number(a.total_score)||0}/${MAX_SCORE} bodova · ${Number(a.correct_count)||0}/10 točnih`},row)});
 }
 
@@ -420,10 +420,9 @@ function showStats(){
   document.body.classList.remove('home-mode');app.classList.remove('home-screen');document.getElementById('progress').hidden=true;
   stopTimer();const data=store.get(),days=Object.entries(data).filter(([,r])=>Array.isArray(r)&&r.length===TOTAL_QUESTIONS&&r.every(v=>!v.accountId));
   const scores=days.map(([d,r])=>({date:d,score:r.reduce((a,x)=>a+x.p,0),correct:r.filter(x=>x.s>=.999).length})).sort((a,b)=>b.date.localeCompare(a.date));
-  app.replaceChildren();el('p',{className:'eyebrow',textContent:'GOSTUJUĆA STATISTIKA · LOKALNA'},app);el('h2',{textContent:'STATISTIKA'},app);
+  app.replaceChildren();el('p',{className:'eyebrow',textContent:'STATISTIKA IGRAČA'},app);el('h2',{textContent:'STATISTIKA'},app);
   const total=scores.reduce((a,x)=>a+x.score,0),avg=scores.length?Math.round(total/scores.length):0,best=scores.length?Math.max(...scores.map(x=>x.score)):0;
   const grid=el('div',{className:'result-grid profile-stats-grid'},app);[[scores.length,'RIJEŠENIH DANA','purple'],[avg,'PROSJEK BODOVA','cyan'],[best,'NAJBOLJI REZULTAT','orange'],[scores.reduce((a,x)=>a+x.correct,0),'TOČNIH ODGOVORA','blue']].forEach(([v,l,tone])=>{const c=el('div',{className:`result-card stat-${tone}`},grid);el('strong',{textContent:v},c);el('span',{textContent:l},c)});
-  el('p',{className:'data-scope-note',textContent:'Ovo su lokalni rezultati gosta. Prijavi se kako bi se novi dovršeni izazovi trajno spremali na tvoj Supabase račun. Postojeći lokalni rezultati ostaju sačuvani u ovom pregledniku i ne prenose se automatski.'},app);
   el('h3',{className:'section-heading',textContent:'POSLJEDNJI REZULTATI'},app);
   if(!scores.length)el('p',{className:'question-note',textContent:'Još nema završenih dnevnih izazova.'},app);
   scores.slice(0,10).forEach(x=>{const r=el('div',{className:'result-row history-row'},app);el('span',{textContent:new Date(x.date+'T12:00:00').toLocaleDateString('hr-HR')},r);el('strong',{textContent:`${x.score} / ${MAX_SCORE} bodova · ${x.correct}/10 točnih`},r)});
@@ -446,14 +445,14 @@ function showLogin(){
     el('button',{className:'go',textContent:'SPREMI NADIMAK',onclick:async()=>{
       const value=nickname.value.trim();if(value.length<2||value.length>20){nickname.setCustomValidity('Nadimak mora imati 2–20 znakova.');nickname.reportValidity();return}nickname.setCustomValidity('');
       const {error}=await authClient.from('profiles').upsert({id:authUser.id,nickname:value,avatar_id:profile?.avatar_id||'bolt'},{onConflict:'id'});
-      if(error){alert('Spremanje profila nije uspjelo: '+error.message);return}
+      if(error){alert('Promjene profila trenutačno nije moguće spremiti. Pokušaj ponovno.');return}
       setProfile({...profile,nickname:value,email:authUser.email});showLogin();
     }},shell);
-    const cloudStats=el('section',{className:'cloud-profile-stats'},shell);el('p',{className:'question-note',textContent:'Učitavanje statistike s tvog Supabase računa…'},cloudStats);el('p',{className:'data-scope-note',textContent:'Raniji rezultati koji su nastali prije prijave ostaju sačuvani lokalno i nisu automatski preneseni na račun.'},shell);fetchCloudAttempts().then(({data,error})=>{if(!cloudStats.isConnected)return;if(error){cloudStats.replaceChildren();el('p',{className:'question-note',textContent:`Statistiku nije moguće dohvatiti: ${error}. Provjeri je li SQL migracija za statistiku pokrenuta.`},cloudStats);return}renderCloudStats(cloudStats,data)});
+    const cloudStats=el('section',{className:'cloud-profile-stats'},shell);el('p',{className:'question-note',textContent:'Učitavanje statistike…'},cloudStats);fetchCloudAttempts().then(({data,error})=>{if(!cloudStats.isConnected)return;if(error){cloudStats.replaceChildren();el('p',{className:'question-note',textContent:'Statistiku trenutačno nije moguće prikazati. Pokušaj ponovno kasnije.'},cloudStats);return}renderCloudStats(cloudStats,data)});
     el('button',{className:'secondary profile-logout',textContent:'ODJAVA',onclick:async()=>{const {error}=await authClient.auth.signOut();if(error){alert('Odjava nije uspjela: '+error.message);return}setProfile(null);showLogin()}},shell);
   }else{
     el('h2',{textContent:'PRIJAVA / IZRADA RAČUNA'},app);
-    if(!authClient){el('p',{className:'question-note',textContent:'Supabase Auth nije dostupan. Provjeri config.js i učitavanje Supabase biblioteke.'},app)}
+    if(!authClient){el('p',{className:'question-note',textContent:'Prijava trenutačno nije dostupna. Pokušaj ponovno kasnije.'},app)}
     el('p',{className:'hero-copy',textContent:'Prijavi se e-mail adresom i lozinkom ili izradi novi račun. Tvoj igrački identitet bit će dostupan na svim uređajima.'},app);
     const email=el('input',{type:'email',required:true,autocomplete:'email',placeholder:'E-mail adresa'},app);
     const password=el('input',{type:'password',required:true,minLength:6,autocomplete:'current-password',placeholder:'Lozinka (najmanje 6 znakova)'},app);
@@ -472,14 +471,14 @@ function showLogin(){
       message.textContent='Izrada računa u tijeku…';const avatarId=chooseAvatar();
       const {data,error}=await authClient.auth.signUp({email:email.value.trim(),password:password.value,options:{data:{nickname:name,avatar_id:avatarId}}});
       if(error){message.textContent='Registracija nije uspjela: '+error.message;return}
-      if(data.session){await loadAuthProfile(data.user);const {error:saveError}=await authClient.from('profiles').upsert({id:data.user.id,nickname:name,avatar_id:avatarId},{onConflict:'id'});if(saveError)message.textContent='Račun je izrađen, ali profil nije spremljen: '+saveError.message;else home()}
+      if(data.session){await loadAuthProfile(data.user);const {error:saveError}=await authClient.from('profiles').upsert({id:data.user.id,nickname:name,avatar_id:avatarId},{onConflict:'id'});if(saveError)message.textContent='Račun je izrađen, ali profil trenutačno nije moguće dovršiti. Pokušaj ponovno.';else home()}
       else message.textContent='Račun je izrađen. Provjeri e-mail i potvrdi adresu, zatim se prijavi.';
     }},app);
     el('button',{className:'secondary',textContent:'ZABORAVLJENA LOZINKA?',disabled:!authClient,onclick:async()=>{
       if(!email.reportValidity())return;const {error}=await authClient.auth.resetPasswordForEmail(email.value.trim());
-      message.textContent=error?'Slanje poveznice nije uspjelo: '+error.message:'Ako račun postoji, poslana je poruka za promjenu lozinke.';
+      message.textContent=error?'Poveznicu trenutačno nije moguće poslati. Pokušaj ponovno.':'Ako račun postoji, poslana je poruka za promjenu lozinke.';
     }},app);
-    const legacy=getProfile();if(legacy?.nickname)el('p',{className:'question-note',textContent:`Pronađen je lokalni nadimak „${legacy.nickname}”. Nakon prijave možeš ga spremiti na račun.`},app);
+
   }
   el('button',{className:'secondary',textContent:'NAZAD NA POČETNU',onclick:home},app);
 }
@@ -501,7 +500,7 @@ async function summary(date,results){
   const categories=Object.entries(grouped).map(([name,v])=>({name,rate:v.sum/v.n})).sort((a,b)=>b.rate-a.rate),best=categories[0],weak=categories[categories.length-1];
   const all=Object.values(store.get()).filter(r=>r.length===TOTAL_QUESTIONS&&r.every(v=>(v.accountId||null)===(authUser?.id||null))),avgScore=Math.round(all.reduce((a,r)=>a+r.reduce((x,y)=>x+y.p,0),0)/(all.length||1));
   const url=`${location.href.split('#')[0]}#r=${date}.${total}.${code}`,message=`DESETKA ${date}\n${squares(code)} ${total}/${MAX_SCORE}\n${url}`;
-  app.replaceChildren();el('p',{className:'eyebrow',textContent:'DNEVNI IZAZOV ZAVRŠEN'},app);el('h2',{textContent:'TVOJ REZULTAT'},app);if(authUser){el('p',{className:'data-scope-note',textContent:cloudSave.saved?(cloudSave.duplicate?'Rezultat je već spremljen na tvoj Supabase račun.':'Rezultat je spremljen na tvoj Supabase račun.'):`Rezultat trenutačno nije sinkroniziran: ${cloudSave.reason}. Ostaje sačuvan u ovom pregledniku.`},app)}else{el('p',{className:'data-scope-note',textContent:'Igraš kao gost. Ovaj rezultat ostaje u ovom pregledniku i nije povezan s korisničkim računom.'},app)}const scoreHero=el('div',{className:'score-hero'},app);el('div',{className:'big',textContent:`${total} / ${MAX_SCORE}`},scoreHero);el('div',{className:'score-symbols',textContent:squares(code)},scoreHero);
+  app.replaceChildren();el('p',{className:'eyebrow',textContent:'DNEVNI IZAZOV ZAVRŠEN'},app);el('h2',{textContent:'TVOJ REZULTAT'},app);const scoreHero=el('div',{className:'score-hero'},app);el('div',{className:'big',textContent:`${total} / ${MAX_SCORE}`},scoreHero);el('div',{className:'score-symbols',textContent:squares(code)},scoreHero);
   const stats=el('div',{className:'result-grid'},app);
   [[correct,'TOČNO'],[partial,'DJELOMIČNO'],[wrong,'NETOČNO'],[`${avgTime.toFixed(1).replace('.',',')} s`,'PROSJEČNO VRIJEME']].forEach(([v,l])=>{const c=el('div',{className:'result-card'},stats);el('strong',{textContent:v},c);el('span',{textContent:l},c)});
   const details=el('div',{},app);[["Najbolja kategorija",best?.name||'—'],["Kategorija za napredak",weak?.name||'—'],["Tvoj prosjek svih riješenih dana",`${avgScore} bodova`],["Razlika prema tvom prosjeku",`${total>=avgScore?'+':''}${total-avgScore} bodova`],["Riješenih dnevnih izazova",String(all.length)]].forEach(([k,v])=>{const r=el('div',{className:'result-row'},details);el('span',{textContent:k},r);el('strong',{textContent:v},r)});
@@ -541,7 +540,7 @@ function home(){
   [[10,'PITANJA'],['00:35','PO PITANJU'],[MAX_SCORE,'MAKS. BODOVA']].forEach(([v,l])=>{const c=el('div',{className:'stat-tile'},tiles);el('strong',{textContent:v},c);el('span',{textContent:l},c)});
   const done=results.length>=TOTAL_QUESTIONS;
   const startButton=el('button',{className:'go',textContent:done?'POGLEDAJ DANAŠNJI REZULTAT':results.length?`NASTAVI IZAZOV (${results.length}/10)`:'UBACI ŽETON • ZAPOČNI',disabled:!!authUser&&!done,onclick:()=>done?summary(date,results):question(date)},app);
-  el('p',{className:'question-note',textContent:done?'Današnji pokušaj je iskorišten. Novi izazov stiže u ponoć po hrvatskom vremenu.':authUser?'Prijavljeni pokušaj sprema se na tvoj račun u Supabaseu.':'Pokušaj gosta sprema se u ovom pregledniku. Dnevni set pitanja isti je za sve igrače.'},app);
+  if(done)el('p',{className:'question-note',textContent:'Današnji pokušaj je iskorišten. Novi izazov stiže u ponoć po hrvatskom vremenu.'},app);else el('p',{className:'question-note',textContent:'Dnevni set pitanja isti je za sve igrače.'},app);
   if(authUser&&!done)restoreTodayAttempt(date);
 }
 async function initializeAuth(){
