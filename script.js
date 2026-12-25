@@ -13,7 +13,29 @@ function hash(s){let h=2166136261;for(const c of String(s)){h^=c.charCodeAt(0);h
 const pick=(pool,seed)=>shuffle(pool,rng(seed))[0];
 let activeRng=Math.random,activeTimer=null;
 const profileKey='desetka-profile';
-const getProfile=()=>{try{return JSON.parse(localStorage.getItem(profileKey))||null}catch{return null}};
+let authClient=null,authUser=null,currentProfile=null;
+try{
+  const cfg=window.DESETKA_CONFIG||{};
+  if(window.supabase?.createClient && cfg.SUPABASE_URL && cfg.SUPABASE_ANON_KEY){
+    authClient=window.supabase.createClient(cfg.SUPABASE_URL,cfg.SUPABASE_ANON_KEY);
+  }
+}catch(error){console.warn('DESETKA: Supabase Auth nije inicijaliziran.',error)}
+const getProfile=()=>currentProfile||(()=>{try{return JSON.parse(localStorage.getItem(profileKey))||null}catch{return null}})();
+function setProfile(profile){currentProfile=profile||null;if(profile)localStorage.setItem(profileKey,JSON.stringify(profile));const b=document.getElementById('login-button');if(b)b.textContent=authUser?(profile?.nickname?.toUpperCase()||'PROFIL'):'PRIJAVA'}
+async function loadAuthProfile(user){
+  authUser=user||null;
+  if(!user){setProfile(null);return}
+  let nickname=user.user_metadata?.nickname||'';
+  try{
+    const {data,error}=await authClient.from('profiles').select('nickname').eq('id',user.id).maybeSingle();
+    if(error)throw error;
+    if(data?.nickname)nickname=data.nickname;
+    else if(nickname){const {error:saveError}=await authClient.from('profiles').upsert({id:user.id,nickname},{onConflict:'id'});if(saveError)throw saveError}
+  }catch(error){console.warn('DESETKA: profil nije dohvaćen iz Supabasea.',error)}
+  if(!nickname){try{nickname=JSON.parse(localStorage.getItem(profileKey))?.nickname||''}catch{}}
+  setProfile({nickname:nickname||user.email?.split('@')[0]||'IGRAČ',email:user.email||''});
+}
+
 // Jednokratna prilagodba ranijih rezultata sa starog maksimuma 1300 na novi maksimum 1000.
 (function migrateLegacyScores(){try{if(localStorage.getItem('desetka-score-v2'))return;const data=store.get();for(const records of Object.values(data)){if(Array.isArray(records))for(const record of records)if(record&&Number.isFinite(record.p))record.p=Math.min(100,Math.round(record.p*100/130));}store.set(data);localStorage.setItem('desetka-score-v2','1')}catch(error){console.warn('Migracija rezultata nije uspjela:',error)}})();
 
@@ -290,14 +312,52 @@ function showStats(){
 }
 function showLogin(){
   document.body.classList.remove('home-mode');app.classList.remove('home-screen');document.getElementById('progress').hidden=true;
-  stopTimer();const profile=getProfile();app.replaceChildren();el('p',{className:'eyebrow',textContent:'IGRAČKI PROFIL'},app);el('h2',{textContent:profile?'TVOJ PROFIL':'PRIJAVA / IZRADA PROFILA'},app);
-  el('p',{className:'hero-copy',textContent:'Unesi nadimak koji će se prikazivati uz tvoje rezultate na ovom uređaju.'},app);
-  const input=el('input',{type:'text',maxLength:20,placeholder:'Tvoj nadimak',value:profile?.nickname||''},app);
-  const save=el('button',{className:'go',textContent:profile?'SPREMI PROMJENE':'SPREMI PROFIL',onclick:()=>{const nickname=input.value.trim();if(nickname.length<2){input.setCustomValidity('Nadimak mora imati najmanje 2 znaka.');input.reportValidity();return}localStorage.setItem(profileKey,JSON.stringify({nickname}));showLogin()}},app);
-  if(profile)el('button',{className:'secondary',textContent:'ODJAVI / UKLONI PROFIL S OVOG UREĐAJA',onclick:()=>{localStorage.removeItem(profileKey);showLogin()}},app);
-  el('p',{className:'question-note',textContent:'Ovo je lokalni profil spremljen u pregledniku, a ne sigurna internetska prijava. Za račune dostupne na više uređaja potrebna je poslužiteljska autentifikacija, primjerice Supabase.'},app);
+  stopTimer();const profile=getProfile();app.replaceChildren();
+  el('p',{className:'eyebrow',textContent:'IGRAČKI RAČUN'},app);
+  if(authUser){
+    el('h2',{textContent:'TVOJ PROFIL'},app);
+    el('p',{className:'hero-copy',textContent:`Prijavljen si kao ${authUser.email}. Nadimak: ${profile?.nickname||'IGRAČ'}.`},app);
+    const nickname=el('input',{type:'text',maxLength:20,placeholder:'Tvoj nadimak',value:profile?.nickname||''},app);
+    el('button',{className:'go',textContent:'SPREMI NADIMAK',onclick:async()=>{
+      const value=nickname.value.trim();if(value.length<2){nickname.setCustomValidity('Nadimak mora imati najmanje 2 znaka.');nickname.reportValidity();return}
+      const {error}=await authClient.from('profiles').upsert({id:authUser.id,nickname:value},{onConflict:'id'});
+      if(error){alert('Spremanje profila nije uspjelo: '+error.message);return}
+      setProfile({nickname:value,email:authUser.email});showLogin();
+    }},app);
+    el('button',{className:'secondary',textContent:'ODJAVA',onclick:async()=>{const {error}=await authClient.auth.signOut();if(error){alert('Odjava nije uspjela: '+error.message);return}setProfile(null);showLogin()}},app);
+  }else{
+    el('h2',{textContent:'PRIJAVA / IZRADA RAČUNA'},app);
+    if(!authClient){el('p',{className:'question-note',textContent:'Supabase Auth nije dostupan. Provjeri config.js i učitavanje Supabase biblioteke.'},app)}
+    el('p',{className:'hero-copy',textContent:'Prijavi se e-mail adresom i lozinkom ili izradi novi račun. Račun će biti dostupan na svim uređajima.'},app);
+    const email=el('input',{type:'email',required:true,autocomplete:'email',placeholder:'E-mail adresa'},app);
+    const password=el('input',{type:'password',required:true,minLength:6,autocomplete:'current-password',placeholder:'Lozinka (najmanje 6 znakova)'},app);
+    const nickname=el('input',{type:'text',maxLength:20,autocomplete:'nickname',placeholder:'Nadimak (samo za novi račun)'},app);
+    const message=el('p',{className:'question-note'},app);
+    el('button',{className:'go',textContent:'PRIJAVI SE',disabled:!authClient,onclick:async()=>{
+      if(!email.reportValidity()||!password.reportValidity())return;
+      message.textContent='Prijava u tijeku…';
+      const {data,error}=await authClient.auth.signInWithPassword({email:email.value.trim(),password:password.value});
+      if(error){message.textContent='Prijava nije uspjela: '+error.message;return}
+      await loadAuthProfile(data.user);home();
+    }},app);
+    el('button',{className:'secondary',textContent:'IZRADI NOVI RAČUN',disabled:!authClient,onclick:async()=>{
+      if(!email.reportValidity()||!password.reportValidity())return;
+      const name=nickname.value.trim();if(name.length<2){nickname.setCustomValidity('Nadimak mora imati najmanje 2 znaka.');nickname.reportValidity();return}nickname.setCustomValidity('');
+      message.textContent='Izrada računa u tijeku…';
+      const {data,error}=await authClient.auth.signUp({email:email.value.trim(),password:password.value,options:{data:{nickname:name}}});
+      if(error){message.textContent='Registracija nije uspjela: '+error.message;return}
+      if(data.session){await loadAuthProfile(data.user);const {error:saveError}=await authClient.from('profiles').upsert({id:data.user.id,nickname:name},{onConflict:'id'});if(saveError)message.textContent='Račun je izrađen, ali profil nije spremljen: '+saveError.message;else home()}
+      else message.textContent='Račun je izrađen. Provjeri e-mail i potvrdi adresu, zatim se prijavi.';
+    }},app);
+    el('button',{className:'secondary',textContent:'ZABORAVLJENA LOZINKA?',disabled:!authClient,onclick:async()=>{
+      if(!email.reportValidity())return;const {error}=await authClient.auth.resetPasswordForEmail(email.value.trim());
+      message.textContent=error?'Slanje poveznice nije uspjelo: '+error.message:'Ako račun postoji, poslana je poruka za promjenu lozinke.';
+    }},app);
+    const legacy=getProfile();if(legacy?.nickname)el('p',{className:'question-note',textContent:`Pronađen je lokalni nadimak „${legacy.nickname}”. Nakon prijave možeš ga spremiti na račun.`},app);
+  }
   el('button',{className:'secondary',textContent:'NAZAD NA POČETNU',onclick:home},app);
 }
+
 function summary(date,results){
   document.body.classList.remove('home-mode');app.classList.remove('home-screen');document.getElementById('progress').hidden=true;
   stopTimer();header(results,TOTAL_QUESTIONS);const total=results.reduce((a,r)=>a+r.p,0),code=results.map(r=>r.s>=.999?2:r.s>0?1:0).join('');
@@ -328,4 +388,13 @@ function home(){
   el('button',{className:'go',textContent:done?'POGLEDAJ DANAŠNJI REZULTAT':results.length?`NASTAVI IZAZOV (${results.length}/10)`:'ZAPOČNI DANAŠNJI IZAZOV',onclick:()=>done?summary(date,results):question(date)},app);
   el('p',{className:'question-note',textContent:done?'Današnji pokušaj je iskorišten. Novi izazov stiže u ponoć po hrvatskom vremenu.':'Pokušaj se sprema u ovom pregledniku. Dnevni set pitanja isti je za sve igrače.'},app);
 }
-home();
+async function initializeAuth(){
+  if(!authClient){home();return}
+  try{
+    const {data,error}=await authClient.auth.getSession();if(error)throw error;
+    await loadAuthProfile(data.session?.user||null);
+    authClient.auth.onAuthStateChange((_event,session)=>{setTimeout(()=>{loadAuthProfile(session?.user||null).then(()=>{const b=document.getElementById('login-button');if(b)b.textContent=getProfile()?.nickname?.toUpperCase()||'PRIJAVA'});},0)});
+  }catch(error){console.warn('DESETKA: inicijalizacija prijave nije uspjela.',error)}
+  home();
+}
+initializeAuth();
