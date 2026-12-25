@@ -34,6 +34,25 @@ function isValidQuestion(q){
   if(q.type==='reveal')return q.data&&typeof q.data.emoji==='string';
   return ['text'].includes(q.type)?(Array.isArray(q.answer)?q.answer.length>0:!!String(q.answer)):true;
 }
+let remoteDailyCache=new Map();
+async function loadDailyQuestions(date){
+  if(remoteDailyCache.has(date)) return remoteDailyCache.get(date);
+  const cfg=window.DESETKA_CONFIG||{};
+  const configured=cfg.SUPABASE_URL && !cfg.SUPABASE_URL.includes('YOUR_PROJECT') && cfg.SUPABASE_ANON_KEY && !cfg.SUPABASE_ANON_KEY.includes('YOUR_');
+  if(configured){
+    try{
+      const endpoint=`${cfg.SUPABASE_URL.replace(/\/$/,'')}/functions/v1/${cfg.DAILY_FUNCTION||'generate-daily'}?date=${encodeURIComponent(date)}`;
+      const response=await fetch(endpoint,{headers:{apikey:cfg.SUPABASE_ANON_KEY,Authorization:`Bearer ${cfg.SUPABASE_ANON_KEY}`}});
+      if(!response.ok) throw new Error(`Dnevni izazov: HTTP ${response.status}`);
+      const payload=await response.json();
+      if(payload.ready && Array.isArray(payload.questions) && payload.questions.length===TOTAL_QUESTIONS && payload.questions.every(isValidQuestion)){
+        const questions=payload.questions;remoteDailyCache.set(date,questions);return questions;
+      }
+      console.warn('DESETKA: udaljeni dnevni izazov još nije objavljen; koristi se pričuvna baza.');
+    }catch(error){console.warn('DESETKA: dohvat udaljenog izazova nije uspio; koristi se pričuvna baza.',error)}
+  }
+  const fallback=dailyQuestions(date);remoteDailyCache.set(date,fallback);return fallback;
+}
 function dailyQuestions(date){
   const seed=dayNo(date), all=Object.values(BANK).flat().filter(q=>{
     const valid=isValidQuestion(q);
@@ -223,7 +242,10 @@ async function question(date){
   document.body.classList.remove('home-mode');app.classList.remove('home-screen');document.getElementById('progress').hidden=false;
   stopTimer();const results=store.get()[date]||[],i=results.length;
   if(i>=TOTAL_QUESTIONS)return summary(date,results);
-  const qs=dailyQuestions(date),q=qs[i];header(results,i);app.replaceChildren();
+  header(results,i);app.replaceChildren();
+  el('p',{className:'question-note',textContent:'Učitavanje dnevnog izazova…'},app);
+  let qs;try{qs=await loadDailyQuestions(date)}catch(error){console.error(error);qs=dailyQuestions(date)}
+  const q=qs[i];app.replaceChildren();
   const top=el('div',{className:'question-top'},app);el('div',{className:'question-count',textContent:`PITANJE ${String(i+1).padStart(2,'0')} / ${TOTAL_QUESTIONS}`},top);el('div',{className:'category-tag',textContent:q.cat},top);
   const timerRow=el('div',{className:'timer-row'},app),timer=el('div',{className:'timer',textContent:'00:30'},timerRow),track=el('div',{className:'timer-track'},timerRow),fill=el('div',{className:'timer-fill'},track),scoreChip=el('div',{className:'score-chip',textContent:`DO ${MAX_QUESTION_SCORE} BODOVA`},timerRow);el('p',{className:'question-note',textContent:'Prvih 10 sekundi osvajaš puni broj bodova. Nakon toga bodovi se postupno smanjuju.'},app);
   el('h2',{className:'question-title',textContent:q.text},app);const box=el('div',{},app);let grade;
