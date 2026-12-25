@@ -437,6 +437,7 @@ function showLogin(){
     avatarNode(profile?.avatar_id,identity,true);
     const nameBlock=el('div',{className:'profile-name-block'},identity);el('span',{className:'profile-kicker',textContent:'IGRAČKI IDENTITET'},nameBlock);el('h2',{textContent:profile?.nickname||'IGRAČ'},nameBlock);el('p',{className:'profile-email',textContent:authUser.email||''},nameBlock);
     const created=profile?.created_at?new Date(profile.created_at).toLocaleDateString('hr-HR'):'—';el('span',{className:'profile-since',textContent:`ČLAN OD ${created}`},hero);
+    el('button',{className:'go',textContent:'MOJE GRUPE',onclick:()=>showGroups()},shell);
     el('h3',{className:'section-heading',textContent:'ODABERI SVOJ AVATAR'},shell);
     const picker=el('div',{className:'avatar-picker',role:'group','aria-label':'Odabir avatara'},shell);
     AVATARS.forEach(a=>{const b=el('button',{type:'button',className:`avatar-choice tone-${a.tone}${a.id===(profile?.avatar_id||'bolt')?' selected':''}`,title:a.name,'aria-label':`Odaberi avatar ${a.name}`,onclick:()=>saveAvatar(a.id)},picker);el('span',{className:'avatar-symbol',textContent:a.symbol},b);el('small',{textContent:a.name},b)});

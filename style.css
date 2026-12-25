@@ -228,3 +228,27 @@ button.go:hover:not(:disabled){box-shadow:0 0 28px #32e6dc44,inset 0 1px #ffffff
 .home-screen .eyebrow{display:inline-block;width:auto;padding:9px 13px;border:1px solid #6b59ad;border-radius:5px;background:#171534cc;color:#a9fff5;box-shadow:0 0 16px #8d5aff22;letter-spacing:1.4px}
 .home-screen .hero-copy{line-height:1.5;text-wrap:pretty}
 @media(max-width:600px){.brand{gap:9px}.brand-mark{width:45px;height:45px;font-size:15px}.brand-sub{font-size:7px;letter-spacing:1px}.brand-name{font-size:12px}}
+
+/* Arkadna pozadina početne: samo dekoracija */
+body.home-mode main.home-screen{isolation:isolate;background:
+ radial-gradient(circle at 80% 30%,#8d5aff40,transparent 34%),radial-gradient(circle at 8% 75%,#32e6dc26,transparent 30%),
+ radial-gradient(#b9a7ff55 1px,transparent 1.6px) 0 0/47px 47px,radial-gradient(#32e6dc44 1px,transparent 1.6px) 23px 31px/83px 83px,
+ linear-gradient(#060716,#11113a 62%,#090a1c)}
+body.home-mode main.home-screen::after{content:'';position:absolute;z-index:-1;pointer-events:none;left:-60%;right:-60%;bottom:0;height:38%;
+ background:repeating-linear-gradient(90deg,#32e6dc55 0 2px,transparent 2px 80px),repeating-linear-gradient(#8d5aff77 0 2px,transparent 2px 40px);
+ transform-origin:bottom;transform:perspective(300px) rotateX(55deg);-webkit-mask:linear-gradient(transparent,#000);mask:linear-gradient(transparent,#000);animation:grid-run 2s linear infinite}
+body.home-mode::after{content:'';position:fixed;inset:0;pointer-events:none;box-shadow:inset 0 0 120px #000a,inset 0 0 40px #8d5aff33}
+@keyframes grid-run{to{background-position:0 0,0 40px}}
+@media(prefers-reduced-motion:reduce){body.home-mode main.home-screen::after{animation:none}}
+
+/* Grupe */
+.grp-form{display:flex;flex-wrap:wrap;gap:10px;margin:12px 0}.grp-form input{flex:1;min-width:180px}.grp-form p{width:100%}
+.grp-row,.grp-member{display:flex;flex-wrap:wrap;align-items:center;gap:10px;width:100%;text-align:left;color:inherit;font:inherit;cursor:pointer;background:none;border:0;padding:12px}
+.grp-row{justify-content:space-between;border:2px solid #8d5aff;margin:10px 0;box-shadow:4px 4px 0 #32e6dc55}
+.grp-card{border:2px solid #384477;margin:10px 0;background:#10152e}
+.grp-member strong{flex:1;overflow-wrap:anywhere}.grp-member em{font-style:normal;font-weight:700;color:#32e6dc}.grp-member span{width:100%;opacity:.8}
+.place-1{border-color:#ffd84d;box-shadow:0 0 16px #ffd84d66}.place-2{border-color:#cfd8e8;box-shadow:0 0 12px #cfd8e855}.place-3{border-color:#d88a4a;box-shadow:0 0 12px #d88a4a55}
+.grp-admin{display:flex;gap:8px;padding:0 12px 10px}
+.grp-code{display:flex;flex-wrap:wrap;gap:12px;align-items:center}.grp-code strong{font:18px 'Press Start 2P',monospace;color:#32e6dc;user-select:all}
+.grp-chart{display:flex;align-items:flex-end;gap:3px;height:120px;border-bottom:2px solid #32e6dc;margin:14px 0}.grp-chart i{flex:1;max-width:28px;background:#8d5aff}
+.grp-day{margin:8px 0}.grp-day summary{cursor:pointer;padding:10px;border:1px solid #384477}
