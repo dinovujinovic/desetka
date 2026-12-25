@@ -1,24 +1,30 @@
 <!doctype html>
 <html lang="hr">
 <head>
-<meta charset="utf-8">
-<meta name="viewport" content="width=device-width, initial-scale=1">
-<title>PETICA – dnevna igra znanja i logike</title>
-<link href="https://fonts.googleapis.com/css2?family=Baloo+2:wght@600;800&family=Nunito+Sans:wght@400;700&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="style.css">
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#090b1c">
+  <meta name="description" content="DESETKA – dnevni retro izazov znanja, logike i procjene.">
+  <title>DESETKA – dnevni izazov</title>
+  <link href="https://fonts.googleapis.com/css2?family=Press+Start+2P&family=Rajdhani:wght@500;600;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="style.css">
 </head>
 <body>
-<header>
-  <svg width="44" height="44" viewBox="0 0 100 100" aria-hidden="true"><path d="M50 4 96 38 78 94H22L4 38Z" fill="#ffc933" stroke="#ff5a4e" stroke-width="7" stroke-linejoin="round"/><text x="50" y="76" text-anchor="middle" font-size="62" font-weight="800" fill="#1d1b4b" font-family="Baloo 2,sans-serif">5</text></svg>
-  <h1>PETICA</h1>
-  <div id="streak"></div>
-</header>
-<nav id="progress" aria-label="Napredak"></nav>
-<main id="app" aria-live="polite"></main>
-<script src="https://cdn.jsdelivr.net/npm/d3@7.9.0/dist/d3.min.js"></script>
-<script src="https://cdn.jsdelivr.net/npm/topojson-client@3.1.0/dist/topojson-client.min.js"></script>
-<script src="questions.js"></script>
-<script src="map.js"></script>
-<script src="script.js"></script>
+  <div class="scanlines" aria-hidden="true"></div>
+  <header class="topbar">
+    <a class="brand" href="#" aria-label="DESETKA – početna stranica" onclick="location.hash='';location.reload();return false">
+      <span class="brand-mark" aria-hidden="true">10</span>
+      <span class="brand-name">DESETKA<span class="brand-sub">DAILY ARCADE CHALLENGE</span></span>
+    </a>
+    <div class="streak-wrap"><span class="streak-icon">✦</span><span id="streak">NIZ: 0</span></div>
+  </header>
+  <nav id="progress" class="progress" aria-label="Napredak kroz deset pitanja"></nav>
+  <main id="app" aria-live="polite" aria-atomic="false"></main>
+  <footer>DESETKA <span>•</span> NOVI IZAZOV SVAKI DAN U 00:00</footer>
+  <script src="https://cdn.jsdelivr.net/npm/d3@7.9.0/dist/d3.min.js"></script>
+  <script src="https://cdn.jsdelivr.net/npm/topojson-client@3.1.0/dist/topojson-client.min.js"></script>
+  <script src="questions.js"></script>
+  <script src="map.js"></script>
+  <script src="script.js"></script>
 </body>
 </html>

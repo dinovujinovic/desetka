@@ -1,6 +1,6 @@
 /* BAZA PITANJA
    Svako pitanje: {id, cat, type, text, answer, options, explain, level, data}
-   Tipovi: map, choice, flags, shape, text, clues, reveal, slider, order, match, sort
+   Tipovi: map, choice, flags, shape, text, clues, reveal, slider, order, match, sort, multi
    Novo pitanje = novi redak. Nova država = novi redak u COUNTRIES
    (iz nje nastaju 4 pitanja: karta, glavni grad, zastava, oblik). */
 
@@ -88,6 +88,13 @@ const BANK={
  ],
  reveal:[['🐘','slon'],['🦒','žirafa'],['🐙','hobotnica'],['🚲','bicikl'],['🎸','gitara'],['🐧','pingvin'],['⚓','sidro'],['☂️','kišobran']]
    .map(([e,a],i)=>Q('r'+i,V,'reveal','Što se krije iza pločica? Što manje ih otvoriš, to bolje.',[a],'Odgovor: '+a+'.',{data:{emoji:e}})),
+ multi:[
+  Q('x1',Z,'multi','Koje su od navedenih životinja sisavci?',['Dupin','Šišmiš'],'Dupin i šišmiš su sisavci; pingvin i krokodil nisu.',{options:['Dupin','Pingvin','Šišmiš','Krokodil']}),
+  Q('x2',Z,'multi','Koje su tvrdnje o Sunčevu sustavu točne?',['Zemlja kruži oko Sunca.','Jupiter je najveći planet.'],'Zemlja kruži oko Sunca, a Jupiter je najveći planet Sunčeva sustava.',{options:['Zemlja kruži oko Sunca.','Sunce kruži oko Zemlje.','Jupiter je najveći planet.','Mars je najveći planet.']}),
+  Q('x3',L,'multi','Koji su od navedenih brojeva prosti?',['2','11','17'],'Prosti brojevi imaju točno dva pozitivna djelitelja.',{options:['2','9','11','17']}),
+  Q('x4',Z,'multi','Koje su države članice Europske unije?',['Hrvatska','Slovenija','Austrija'],'Hrvatska, Slovenija i Austrija članice su Europske unije.',{options:['Hrvatska','Srbija','Slovenija','Austrija']}),
+  Q('x5',Z,'multi','Koje su od navedenih veličina SI jedinice?',['metar','sekunda','kilogram'],'Metar, sekunda i kilogram osnovne su SI jedinice.',{options:['metar','litra','sekunda','kilogram']})
+ ],
  clues:[
   Q('t1',V,'clues','Koja je to građevina?',['Koloseum','Kolosej'],'Koloseum je dovršen u 1. stoljeću.',{data:['Stara je gotovo 2000 godina.','Primala je desetke tisuća gledatelja.','Nalazi se u Rimu.']}),
   Q('t2',V,'clues','Koja je to životinja?',['klokan','kengur'],'Mladunče klokana razvija se u majčinoj tobolici.',{data:['Dobar sam boksač.','Mlade nosim u tobolcu.','Skačem po Australiji.']}),
