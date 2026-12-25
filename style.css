@@ -215,3 +215,16 @@ body.home-mode .home-screen .go{max-width:600px}
 .progress i.mid{background:linear-gradient(135deg,#a78bfa,#7c3aed);border-color:#d0bfff;box-shadow:0 0 11px #9c7bfa55}
 .progress i.bad{background:linear-gradient(135deg,#fb6485,#be345f);border-color:#ffb1c5;box-shadow:0 0 10px #fb557244}
 .progress i.now{background:linear-gradient(135deg,#42e5d7,#1596b7);border-color:#c3fffb;box-shadow:0 0 14px #32e6dc88;animation:pulse 1s infinite}
+
+
+/* DESETKA: profinjeniji postojeći logotip i hrvatski arkadni identitet. */
+.brand{gap:15px;filter:drop-shadow(0 5px 12px #0005)}
+.brand-mark{position:relative;width:61px;height:61px;border-radius:8px;background:linear-gradient(145deg,#65fff0 0%,#39b9f4 52%,#7957ef 100%);border:2px solid #d9fffc;box-shadow:4px 4px 0 #8d55ed,0 0 18px #32e6dc55,inset 0 0 0 3px #ffffff22;font-size:21px;text-shadow:1px 2px 0 #ffffff66;transform:rotate(-3deg)}
+.brand-mark:after{content:'';position:absolute;inset:5px;border:1px solid #ffffff55;border-radius:3px;pointer-events:none}
+.brand-name{letter-spacing:0;text-shadow:2px 2px 0 #5530a5,0 0 13px #a855f766}
+.brand-sub{margin-top:7px;font-size:9px;font-weight:700;letter-spacing:2px;color:#75f7ec;text-shadow:0 0 10px #32e6dc66}
+button.go{background:linear-gradient(100deg,#7438d5 0%,#3b55d9 48%,#078e9e 100%);box-shadow:0 0 22px #6844d533,inset 0 1px #ffffff33}
+button.go:hover:not(:disabled){box-shadow:0 0 28px #32e6dc44,inset 0 1px #ffffff55}
+.home-screen .eyebrow{display:inline-block;width:auto;padding:9px 13px;border:1px solid #6b59ad;border-radius:5px;background:#171534cc;color:#a9fff5;box-shadow:0 0 16px #8d5aff22;letter-spacing:1.4px}
+.home-screen .hero-copy{line-height:1.5;text-wrap:pretty}
+@media(max-width:600px){.brand{gap:9px}.brand-mark{width:45px;height:45px;font-size:15px}.brand-sub{font-size:7px;letter-spacing:1px}.brand-name{font-size:12px}}
