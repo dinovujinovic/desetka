@@ -12,6 +12,8 @@ function shuffle(a,r){a=[...a];for(let i=a.length-1;i>0;i--){const j=r()*(i+1)|0
 function hash(s){let h=2166136261;for(const c of String(s)){h^=c.charCodeAt(0);h=Math.imul(h,16777619)}return h>>>0}
 const pick=(pool,seed)=>shuffle(pool,rng(seed))[0];
 let activeRng=Math.random,activeTimer=null;
+const profileKey='desetka-profile';
+const getProfile=()=>{try{return JSON.parse(localStorage.getItem(profileKey))||null}catch{return null}};
 
 // Svaki dan ima stabilan izbor pitanja. Odabir je isti za sve igrače i ne ovisi o lokalnoj nasumičnosti.
 function dailyQuestions(date){
@@ -80,14 +82,25 @@ const TYPES={
     return()=>{range.disabled=true;const delta=Math.abs(Number(range.value)-q.answer);return Math.max(0,1-delta/q.data.tol)};
   },
   order(q,box){
-    el('p',{className:'question-note',textContent:'Povuci kartice u ispravan redoslijed.'},box);const list=el('div',{},box);let items=shuffle(q.answer,activeRng);if(items.join('|')===q.answer.join('|'))items.push(items.shift());
-    items.forEach(text=>{const b=el('button',{textContent},list);draggable(b,t=>{const other=t.closest('.drag');if(!other||other===b||other.parentNode!==list)return;const after=b.compareDocumentPosition(other)&Node.DOCUMENT_POSITION_FOLLOWING;after?other.after(b):other.before(b)})});
-    return()=>{const now=[...list.children];now.forEach(b=>b.disabled=true);return now.filter((b,i)=>b.textContent===q.answer[i]).length/now.length};
+    el('p',{className:'question-note',textContent:'Poredaj kartice povlačenjem ili pomoću strelica.'},box);
+    const list=el('div',{className:'order-list'},box);let items=shuffle(q.answer,activeRng);
+    if(items.join('|')===q.answer.join('|'))items=items.slice(1).concat(items[0]);
+    const refresh=()=>{const rows=[...list.children];rows.forEach((row,i)=>{row.querySelector('.move-up').disabled=i===0;row.querySelector('.move-down').disabled=i===rows.length-1})};
+    items.forEach(text=>{
+      const row=el('div',{className:'order-item'},list);
+      const card=el('button',{type:'button',className:'order-card',textContent:text},row);
+      draggable(card,target=>{const targetRow=target.closest('.order-item');if(!targetRow||targetRow===row||targetRow.parentNode!==list)return;list.insertBefore(row,targetRow);refresh()});
+      const controls=el('span',{className:'order-controls'},row);
+      el('button',{type:'button',className:'move-btn move-up',textContent:'↑',title:'Pomakni gore',onclick:()=>{const prev=row.previousElementSibling;if(prev)list.insertBefore(row,prev);refresh()}},controls);
+      el('button',{type:'button',className:'move-btn move-down',textContent:'↓',title:'Pomakni dolje',onclick:()=>{const next=row.nextElementSibling;if(next)list.insertBefore(next,row);refresh()}},controls);
+    });
+    refresh();
+    return()=>{const cards=[...list.querySelectorAll('.order-card')];cards.forEach(b=>b.disabled=true);return cards.filter((b,i)=>b.textContent===q.answer[i]).length/cards.length};
   },
   sort(q,box){
     el('p',{className:'question-note',textContent:'Razvrstaj sve kartice u odgovarajuće skupine.'},box);const source=el('div',{},box),grid=el('div',{className:'grid'},box);
     const bins=Object.keys(q.answer).map(name=>{const b=el('div',{className:'bin',textContent:name},grid);b.dataset.name=name;return b});
-    const chips=shuffle(Object.values(q.answer).flat(),activeRng).map(text=>{const c=el('button',{textContent},source);draggable(c,t=>t.closest('.bin')?.append(c));return c});
+    const chips=shuffle(Object.values(q.answer).flat(),activeRng).map(text=>{const c=el('button',{textContent:text},source);draggable(c,t=>t.closest('.bin')?.append(c));return c});
     return()=>{if(chips.some(c=>!bins.includes(c.parentNode)))return null;chips.forEach(c=>c.disabled=true);return chips.filter(c=>q.answer[c.parentNode.dataset.name].includes(c.textContent)).length/chips.length};
   },
   match(q,box){
@@ -119,10 +132,12 @@ function stopTimer(){if(activeTimer){clearInterval(activeTimer);activeTimer=null
 function streakCount(){const days=store.get();let n=0,d=dayNo(today());const done=x=>days[new Date(x*864e5).toISOString().slice(0,10)]?.length===TOTAL_QUESTIONS;if(!done(d))d--;while(done(d)){n++;d--}return n}
 function header(results,current=results.length){
   document.getElementById('streak').textContent=`NIZ: ${streakCount()}`;
+  const profile=getProfile();const loginButton=document.getElementById('login-button');if(loginButton)loginButton.textContent=profile?profile.nickname.toUpperCase():'PRIJAVA';
   document.getElementById('progress').replaceChildren(...Array.from({length:TOTAL_QUESTIONS},(_,i)=>{const r=results[i];return el('i',{className:r?(r.s>=.999?'ok':r.s>0?'mid':'bad'):i===current?'now':''})}));
 }
 function lockQuestion(){app.querySelectorAll('button,input').forEach(x=>x.disabled=true)}
 async function question(date){
+  document.body.classList.remove('home-mode');app.classList.remove('home-screen');document.getElementById('progress').hidden=false;
   stopTimer();const results=store.get()[date]||[],i=results.length;
   if(i>=TOTAL_QUESTIONS)return summary(date,results);
   const qs=dailyQuestions(date),q=qs[i];header(results,i);app.replaceChildren();
@@ -151,7 +166,29 @@ async function question(date){
   activeTimer=setInterval(()=>{remaining=Math.max(0,remaining-1);updateTimer();if(remaining===0)submit(true)},1000);
 }
 const squares=code=>[...code].map(c=>({2:'🟩',1:'🟨',0:'🟥'}[c])).join('');
+function showStats(){
+  document.body.classList.remove('home-mode');app.classList.remove('home-screen');document.getElementById('progress').hidden=true;
+  stopTimer();const data=store.get(),days=Object.entries(data).filter(([,r])=>Array.isArray(r)&&r.length===TOTAL_QUESTIONS);
+  const scores=days.map(([d,r])=>({date:d,score:r.reduce((a,x)=>a+x.p,0),correct:r.filter(x=>x.s>=.999).length})).sort((a,b)=>b.date.localeCompare(a.date));
+  app.replaceChildren();el('p',{className:'eyebrow',textContent:'TVOJI PODACI'},app);el('h2',{textContent:'STATISTIKA'},app);
+  const total=scores.reduce((a,x)=>a+x.score,0),avg=scores.length?Math.round(total/scores.length):0,best=scores.length?Math.max(...scores.map(x=>x.score)):0;
+  const grid=el('div',{className:'result-grid'},app);[[scores.length,'RIJEŠENIH DANA'],[avg,'PROSJEK BODOVA'],[best,'NAJBOLJI REZULTAT'],[scores.reduce((a,x)=>a+x.correct,0),'TOČNIH ODGOVORA']].forEach(([v,l])=>{const c=el('div',{className:'result-card'},grid);el('strong',{textContent:v},c);el('span',{textContent:l},c)});
+  if(!scores.length)el('p',{className:'question-note',textContent:'Još nema završenih dnevnih izazova. Rezultati će se prikazati nakon prvog dovršenog izazova.'},app);
+  scores.slice(0,10).forEach(x=>{const r=el('div',{className:'result-row'},app);el('span',{textContent:new Date(x.date+'T12:00:00').toLocaleDateString('hr-HR')},r);el('strong',{textContent:`${x.score} bodova · ${x.correct}/10 točnih`},r)});
+  el('button',{className:'go',textContent:'NAZAD NA POČETNU',onclick:home},app);
+}
+function showLogin(){
+  document.body.classList.remove('home-mode');app.classList.remove('home-screen');document.getElementById('progress').hidden=true;
+  stopTimer();const profile=getProfile();app.replaceChildren();el('p',{className:'eyebrow',textContent:'IGRAČKI PROFIL'},app);el('h2',{textContent:profile?'TVOJ PROFIL':'PRIJAVA / IZRADA PROFILA'},app);
+  el('p',{className:'hero-copy',textContent:'Unesi nadimak koji će se prikazivati uz tvoje rezultate na ovom uređaju.'},app);
+  const input=el('input',{type:'text',maxLength:20,placeholder:'Tvoj nadimak',value:profile?.nickname||''},app);
+  const save=el('button',{className:'go',textContent:profile?'SPREMI PROMJENE':'SPREMI PROFIL',onclick:()=>{const nickname=input.value.trim();if(nickname.length<2){input.setCustomValidity('Nadimak mora imati najmanje 2 znaka.');input.reportValidity();return}localStorage.setItem(profileKey,JSON.stringify({nickname}));showLogin()}},app);
+  if(profile)el('button',{className:'secondary',textContent:'ODJAVI / UKLONI PROFIL S OVOG UREĐAJA',onclick:()=>{localStorage.removeItem(profileKey);showLogin()}},app);
+  el('p',{className:'question-note',textContent:'Ovo je lokalni profil spremljen u pregledniku, a ne sigurna internetska prijava. Za račune dostupne na više uređaja potrebna je poslužiteljska autentifikacija, primjerice Supabase.'},app);
+  el('button',{className:'secondary',textContent:'NAZAD NA POČETNU',onclick:home},app);
+}
 function summary(date,results){
+  document.body.classList.remove('home-mode');app.classList.remove('home-screen');document.getElementById('progress').hidden=true;
   stopTimer();header(results,TOTAL_QUESTIONS);const total=results.reduce((a,r)=>a+r.p,0),code=results.map(r=>r.s>=.999?2:r.s>0?1:0).join('');
   const avgTime=results.length?results.reduce((a,r)=>a+r.seconds,0)/results.length:0,correct=results.filter(r=>r.s>=.999).length,partial=results.filter(r=>r.s>0&&r.s<.999).length,wrong=results.length-correct-partial;
   const grouped={};results.forEach(r=>{const g=grouped[r.cat]||(grouped[r.cat]={sum:0,n:0});g.sum+=r.s;g.n++});
@@ -167,12 +204,13 @@ function summary(date,results){
   el('button',{className:'secondary',textContent:'NATRAG NA POČETNU',onclick:home},app);
 }
 function home(){
+  document.body.classList.add('home-mode');app.classList.add('home-screen');document.getElementById('progress').hidden=true;
   stopTimer();const date=today(),results=store.get()[date]||[];header(results,results.length);app.replaceChildren();
   const friend=location.hash.match(/^#r=(\d{4}-\d\d-\d\d)\.(\d{1,4})\.([012]{10})$/);
   if(friend)el('p',{className:'question-note',textContent:`Prijatelj je ${friend[1]} osvojio ${friend[2]}/${MAX_SCORE} ${squares(friend[3])}. Možeš li bolje?`},app);
   el('p',{className:'eyebrow',textContent:'INSERT COIN • DAILY CHALLENGE'},app);
   el('h1',{className:'hero-title',innerHTML:'DOBRODOŠAO U <em>DESETKU</em>'},app);
-  el('p',{className:'hero-copy',textContent:'Deset pitanja. Trideset sekundi po pitanju. Znanje, logika, geografija i procjena. Svaki igrač danas dobiva isti izazov.'},app);
+  const profile=getProfile();el('p',{className:'hero-copy',textContent:`${profile?`Dobrodošao, ${profile.nickname}! `:''}Deset pitanja. Trideset sekundi po pitanju. Znanje, logika, geografija i procjena. Svi igrači danas dobivaju isti izazov.`},app);
   const tiles=el('div',{className:'hero-grid'},app);
   [[10,'PITANJA'],['00:30','PO PITANJU'],[MAX_SCORE,'MAKS. BODOVA']].forEach(([v,l])=>{const c=el('div',{className:'stat-tile'},tiles);el('strong',{textContent:v},c);el('span',{textContent:l},c)});
   const done=results.length>=TOTAL_QUESTIONS;

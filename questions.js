@@ -54,37 +54,37 @@ const slide=(id,text,ans,min,max,tol,unit,explain)=>Q(id,P,S,text,ans,explain,{d
 const BANK={
  map:[], capital:[], flags:[], shape:[],
  logic:[
-  Q('l1',L,T,'Nastavi niz: 2, 6, 12, 20, 30, …',['42'],'Razlike rastu za 2: +4, +6, +8, +10, +12.'),
+  Q('l1',L,T,'Nastavi niz: 2, 6, 12, 20, 30…',['42'],'Razlike rastu za 2: +4, +6, +8, +10, +12.'),
   Q('l2',L,C,'Koji pojam ne pripada ostalima?','Mjesec','Ostalo su planeti, a Mjesec je prirodni satelit.',{options:['Mars','Venera','Mjesec','Jupiter']}),
   Q('l3',L,C,'Ana je starija od Ive, a Marko je mlađi od Ive. Tko je najstariji?','Ana','Redoslijed je Ana, Iva, Marko.',{options:['Ana','Iva','Marko','Ne može se znati']}),
-  Q('l4',L,T,'5 strojeva za 5 minuta izradi 5 dijelova. Koliko minuta treba da 100 strojeva izradi 100 dijelova?',['5'],'Svaki stroj izradi jedan dio za 5 minuta.'),
-  Q('l5',L,T,'Lopoči svaki dan udvostruče površinu i prekriju jezero za 48 dana. Koji dan prekrivaju pola?',['47','47.'],'Dan prije punog jezera bila je prekrivena polovica.'),
-  Q('l6',L,T,'Koje slovo slijedi: P, U, S, Č, P, S, …',['N'],'To su početna slova dana u tjednu; zadnja je nedjelja.'),
+  Q('l4',L,T,'Pet strojeva u pet minuta izradi pet dijelova. Koliko je minuta potrebno da 100 strojeva izradi 100 dijelova?',['5'],'Svaki stroj izradi jedan dio za 5 minuta.'),
+  Q('l5',L,T,'Površina koju prekrivaju lopoči svakog se dana udvostručuje. Ako prekriju cijelo jezero za 48 dana, koji će dan prekriti polovicu jezera?',['47','47.'],'Dan prije potpunog prekrivanja jezera lopoči su zauzimali polovicu njegove površine.'),
+  Q('l6',L,T,'Koje slovo slijedi u nizu: P, U, S, Č, P, S…?',['N'],'To su početna slova dana u tjednu; zadnja je nedjelja.'),
   Q('l7',L,C,'Koji broj je uljez?','39','39 = 3 × 13, ostali su prosti brojevi.',{options:['17','23','29','39']}),
-  Q('l8',L,T,'Reket i loptica koštaju 1,10 €. Reket je 1 € skuplji. Koliko centi košta loptica?',['5'],'Loptica 0,05 € i reket 1,05 €.'),
+  Q('l8',L,T,'Reket i loptica zajedno stoje 1,10 €. Reket je 1 € skuplji od loptice. Koliko centi stoji loptica?',['5'],'Loptica 0,05 € i reket 1,05 €.'),
   Q('l9',L,T,'Nastavi niz: 81, 27, 9, 3, …',['1'],'Svaki se broj dijeli s 3.'),
  ],
  know:[
   Q('z1',Z,T,'U kojem je mjestu rođen Nikola Tesla?',['Smiljan','u Smiljanu'],'Tesla je rođen 1856. u Smiljanu kraj Gospića.'),
-  Q('z2',Z,C,'Koji je najveći organ ljudskog tijela?','Koža','Koža odrasle osobe ima površinu od oko 1,5 do 2 m².',{options:['Jetra','Koža','Pluća','Mozak']}),
-  Q('z3',Z,'order','Poredaj od najstarijeg prema najnovijem.',['Gutenbergov tisak','Kolumbov dolazak u Ameriku','Francuska revolucija','Prvi čovjek na Mjesecu'],'Oko 1450., 1492., 1789. i 1969.'),
-  Q('z4',Z,'match','Poveži autora i djelo.',[['Marko Marulić','Judita'],['Ivan Gundulić','Osman'],['Ivan Mažuranić','Smrt Smail-age Čengića'],['August Šenoa','Zlatarovo zlato']],'Četiri klasika hrvatske književnosti.'),
-  Q('z5',Z,'sort','Povuci životinje u pravu skupinu.',{'Sisavci':['Dupin','Šišmiš'],'Ptice':['Pingvin','Noj']},'Dupin i šišmiš doje mlade; pingvin i noj su ptice iako ne lete.'),
-  Q('z6',Z,T,'Koji je kemijski simbol za zlato?',['Au'],'Au dolazi od latinske riječi aurum.'),
-  Q('z7',Z,'order','Poredaj planete od najbližeg Suncu.',['Merkur','Venera','Zemlja','Mars'],'To su četiri stjenovita planeta.'),
-  Q('z8',Z,'match','Poveži osobu s izumom ili otkrićem.',[['Nikola Tesla','Indukcijski motor'],['Alexander G. Bell','Telefon'],['Alexander Fleming','Penicilin'],['Johannes Gutenberg','Tiskarski stroj']],'Fleming je penicilin otkrio 1928.'),
-  Q('z9',Z,'sort','Rijeka ili planina? Povuci na pravo mjesto.',{'Rijeke':['Drava','Kupa'],'Planine':['Velebit','Dinara']},'Na Dinari je najviši vrh Hrvatske (Sinjal).'),
-  Q('z10',Z,C,'Koje je godine Hrvatska ušla u Europsku uniju?','2013.','Hrvatska je članica od 1. srpnja 2013.',{options:['2004.','2007.','2013.','2023.']}),
+  Q('z2',Z,C,'Koji je najveći organ ljudskoga tijela?','Koža','Koža odrasle osobe ima površinu od oko 1,5 do 2 m².',{options:['Jetra','Koža','Pluća','Mozak']}),
+  Q('z3',Z,'order','Poredaj navedene događaje kronološki, od najstarijega prema najnovijemu.',['Gutenbergov tisak','Kolumbov dolazak u Ameriku','Francuska revolucija','Prvi čovjek na Mjesecu'],'Oko 1450., 1492., 1789. i 1969.'),
+  Q('z4',Z,'match','Poveži svakog autora s njegovim djelom.',[['Marko Marulić','Judita'],['Ivan Gundulić','Osman'],['Ivan Mažuranić','Smrt Smail-age Čengića'],['August Šenoa','Zlatarovo zlato']],'Četiri klasika hrvatske književnosti.'),
+  Q('z5',Z,'sort','Razvrstaj životinje u odgovarajuće skupine.',{'Sisavci':['Dupin','Šišmiš'],'Ptice':['Pingvin','Noj']},'Dupin i šišmiš doje mlade; pingvin i noj su ptice iako ne lete.'),
+  Q('z6',Z,T,'Koja je kemijska oznaka za zlato?',['Au'],'Au dolazi od latinske riječi aurum.'),
+  Q('z7',Z,'order','Poredaj planete prema udaljenosti od Sunca, od najbližega prema najudaljenijemu.',['Merkur','Venera','Zemlja','Mars'],'To su četiri stjenovita planeta.'),
+  Q('z8',Z,'match','Poveži svaku osobu s njezinim izumom ili otkrićem.',[['Nikola Tesla','Indukcijski motor'],['Alexander G. Bell','Telefon'],['Alexander Fleming','Penicilin'],['Johannes Gutenberg','Tiskarski stroj']],'Fleming je penicilin otkrio 1928.'),
+  Q('z9',Z,'sort','Razvrstaj navedene pojmove na rijeke i planine.',{'Rijeke':['Drava','Kupa'],'Planine':['Velebit','Dinara']},'Na Dinari je najviši vrh Hrvatske (Sinjal).'),
+  Q('z10',Z,C,'Koje je godine Republika Hrvatska postala članica Europske unije?','2013.','Hrvatska je članica od 1. srpnja 2013.',{options:['2004.','2007.','2013.','2023.']}),
  ],
  estimate:[
-  slide('p1','Koliko je visok Mount Everest?',8849,5000,11000,1500,'m','Službena visina iz 2020. je 8849 m.'),
+  slide('p1','Kolika je visina Mount Everesta?',8849,5000,11000,1500,'m','Službena visina iz 2020. je 8849 m.'),
   slide('p2','Kolika je zračna udaljenost od Zagreba do Splita?',260,50,600,150,'km','Oko 260 km; cestom je znatno dulje.'),
-  slide('p3','Koliko je visok Eiffelov toranj (s antenama)?',330,100,600,100,'m','Visok je oko 330 m.'),
-  slide('p4','Koje je godine predstavljen prvi iPhone?',2007,1995,2020,5,'. godine','Predstavljen je u siječnju 2007.'),
-  slide('p5','Koliko je stanovnika Hrvatske po popisu 2021.?',3872,2500,6000,700,'tisuća','Popisano je oko 3,87 milijuna stanovnika.'),
-  slide('p6','Koliko je Mjesec prosječno udaljen od Zemlje?',384,100,900,150,'tisuća km','Prosječno oko 384 400 km.'),
+  slide('p3','Kolika je visina Eiffelova tornja, uključujući antene?',330,100,600,100,'m','Visok je oko 330 m.'),
+  slide('p4','Koje je godine predstavljen prvi model iPhonea?',2007,1995,2020,5,'. godine','Predstavljen je u siječnju 2007.'),
+  slide('p5','Koliko je stanovnika imala Hrvatska prema popisu iz 2021. godine?',3872,2500,6000,700,'tisuća','Popisano je oko 3,87 milijuna stanovnika.'),
+  slide('p6','Kolika je prosječna udaljenost Mjeseca od Zemlje?',384,100,900,150,'tisuća km','Prosječno oko 384 400 km.'),
   slide('p7','Koliko kostiju ima odrasli čovjek?',206,100,400,60,'kostiju','Obično 206; novorođenče ih ima više.'),
-  slide('p8','Kolikom se brzinom širi zvuk zrakom pri 20 °C?',343,100,1000,200,'m/s','Približno 343 m/s.'),
+  slide('p8','Kolika je brzina zvuka u zraku pri temperaturi od 20 °C?',343,100,1000,200,'m/s','Približno 343 m/s.'),
  ],
  reveal:[['🐘','slon'],['🦒','žirafa'],['🐙','hobotnica'],['🚲','bicikl'],['🎸','gitara'],['🐧','pingvin'],['⚓','sidro'],['☂️','kišobran']]
    .map(([e,a],i)=>Q('r'+i,V,'reveal','Što se krije iza pločica? Što manje ih otvoriš, to bolje.',[a],'Odgovor: '+a+'.',{data:{emoji:e}})),
@@ -104,8 +104,8 @@ const BANK={
 
 // Pitanja generirana iz popisa država
 COUNTRIES.forEach(c=>{
-  BANK.map.push(Q('m'+c.num,'Geografija','map',`Klikni na državu: ${c.name}`,c.num,`${c.name}: ${c.cont}, glavni grad ${c.capital}.`));
-  BANK.capital.push(Q('g'+c.num,'Geografija',T,`Koji je glavni grad države ${c.name}?`,[c.capital],`Glavni grad je ${c.capital}.`,{data:{a2:c.a2}}));
-  BANK.flags.push(Q('f'+c.num,'Geografija','flags',`Odaberi zastavu države: ${c.name}`,c.a2,`${c.name}: ${c.cont}.`));
-  BANK.shape.push(Q('s'+c.num,V,'shape','Koju državu prikazuje ovaj oblik?',c.name,`To je ${c.name}.`,{data:{num:c.num}}));
+  BANK.map.push(Q('m'+c.num,'Geografija','map',`Odaberi državu ${c.name} na karti svijeta.`,c.num,`${c.name}: ${c.cont}, glavni grad ${c.capital}.`));
+  BANK.capital.push(Q('g'+c.num,'Geografija',T,`Koji je glavni grad ${c.name}?`,[c.capital],`Glavni grad je ${c.capital}.`,{data:{a2:c.a2}}));
+  BANK.flags.push(Q('f'+c.num,'Geografija','flags',`Koja od ponuđenih zastava pripada državi ${c.name}?`,c.a2,`${c.name}: ${c.cont}.`));
+  BANK.shape.push(Q('s'+c.num,V,'shape','Koju državu prikazuje ovaj geografski oblik?',c.name,`To je ${c.name}.`,{data:{num:c.num}}));
 });
