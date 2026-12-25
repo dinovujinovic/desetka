@@ -107,3 +107,6 @@ body.home-mode .home-screen .go{max-width:600px}
 .order-controls .move-btn{padding:3px 12px;min-width:42px;font-size:18px;line-height:1.2}
 @media(max-width:600px){.header-actions{gap:5px}.nav-btn{font-size:10px;padding:7px 8px}.streak-wrap{font-size:11px;padding:6px 7px}body.home-mode .topbar{top:12px;left:10px;right:10px;gap:6px}body.home-mode .brand-name{font-size:11px}body.home-mode .brand-sub{font-size:7px}body.home-mode main.home-screen{padding:120px 18px 35px}body.home-mode .home-screen .hero-grid{grid-template-columns:1fr 1fr}body.home-mode .home-screen .hero-grid .stat-tile:last-child{grid-column:1/-1}}
 .order-list{display:grid;gap:8px}.order-item{display:flex;align-items:center;gap:10px;padding:5px;border:1px solid #303b68;border-radius:8px;background:#0b1024}.order-card{flex:1;text-align:left;min-height:48px}.order-controls{display:flex;gap:5px}.order-controls .move-btn{min-width:42px;padding:7px 10px;font-size:18px}
+
+/* Povlačenje kartica u zadatku poredavanja. */
+.order-item[draggable="true"]{cursor:grab;touch-action:pan-y}.order-item.is-dragging{opacity:.45;border-color:var(--cyan)}.order-position{min-width:28px;color:var(--cyan);font:700 16px "Rajdhani",sans-serif}.order-card{cursor:grab}

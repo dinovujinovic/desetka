@@ -1,6 +1,6 @@
 /* DESETKA – dnevni izazov, deset pitanja, mjerač vremena i bodovanje. */
 const app=document.getElementById('app');
-const TOTAL_QUESTIONS=10, QUESTION_SECONDS=30, MAX_SCORE=1300;
+const TOTAL_QUESTIONS=10, QUESTION_SECONDS=30, MAX_SCORE=1000, MAX_QUESTION_SCORE=100;
 const today=()=>new Intl.DateTimeFormat('en-CA',{timeZone:'Europe/Zagreb'}).format(new Date());
 const dayNo=d=>Math.floor(Date.parse(`${d}T00:00:00Z`)/864e5);
 const store={
@@ -14,6 +14,8 @@ const pick=(pool,seed)=>shuffle(pool,rng(seed))[0];
 let activeRng=Math.random,activeTimer=null;
 const profileKey='desetka-profile';
 const getProfile=()=>{try{return JSON.parse(localStorage.getItem(profileKey))||null}catch{return null}};
+// Jednokratna prilagodba ranijih rezultata sa starog maksimuma 1300 na novi maksimum 1000.
+(function migrateLegacyScores(){try{if(localStorage.getItem('desetka-score-v2'))return;const data=store.get();for(const records of Object.values(data)){if(Array.isArray(records))for(const record of records)if(record&&Number.isFinite(record.p))record.p=Math.min(100,Math.round(record.p*100/130));}store.set(data);localStorage.setItem('desetka-score-v2','1')}catch(error){console.warn('Migracija rezultata nije uspjela:',error)}})();
 
 // Svaki dan ima stabilan izbor pitanja. Odabir je isti za sve igrače i ne ovisi o lokalnoj nasumičnosti.
 function dailyQuestions(date){
@@ -82,20 +84,41 @@ const TYPES={
     return()=>{range.disabled=true;const delta=Math.abs(Number(range.value)-q.answer);return Math.max(0,1-delta/q.data.tol)};
   },
   order(q,box){
-    el('p',{className:'question-note',textContent:'Poredaj kartice povlačenjem ili pomoću strelica.'},box);
-    const list=el('div',{className:'order-list'},box);let items=shuffle(q.answer,activeRng);
-    if(items.join('|')===q.answer.join('|'))items=items.slice(1).concat(items[0]);
-    const refresh=()=>{const rows=[...list.children];rows.forEach((row,i)=>{row.querySelector('.move-up').disabled=i===0;row.querySelector('.move-down').disabled=i===rows.length-1})};
+    if(!Array.isArray(q.answer)||q.answer.length<2)throw new Error('Pitanje za poredavanje nema ispravan popis odgovora.');
+    el('p',{className:'question-note',textContent:'Poredaj kartice od prvoga do posljednjega mjesta. Koristi strelice ili povuci karticu.'},box);
+    const list=el('div',{className:'order-list',role:'list'},box);
+    let items=shuffle(q.answer,activeRng);
+    if(items.every((value,index)=>value===q.answer[index]))items=items.slice(1).concat(items[0]);
+    const refresh=()=>{
+      const rows=[...list.querySelectorAll('.order-item')];
+      rows.forEach((row,index)=>{
+        row.setAttribute('aria-posinset',String(index+1));
+        row.setAttribute('aria-setsize',String(rows.length));
+        row.querySelector('.order-position').textContent=`${index+1}.`;
+        row.querySelector('.move-up').disabled=index===0;
+        row.querySelector('.move-down').disabled=index===rows.length-1;
+      });
+    };
+    let dragged=null;
     items.forEach(text=>{
-      const row=el('div',{className:'order-item'},list);
-      const card=el('button',{type:'button',className:'order-card',textContent:text},row);
-      draggable(card,target=>{const targetRow=target.closest('.order-item');if(!targetRow||targetRow===row||targetRow.parentNode!==list)return;list.insertBefore(row,targetRow);refresh()});
+      const row=el('div',{className:'order-item',draggable:true,role:'listitem'},list);
+      const position=el('strong',{className:'order-position'},row);
+      const card=el('button',{type:'button',className:'order-card',textContent:String(text)},row);
       const controls=el('span',{className:'order-controls'},row);
       el('button',{type:'button',className:'move-btn move-up',textContent:'↑',title:'Pomakni gore',onclick:()=>{const prev=row.previousElementSibling;if(prev)list.insertBefore(row,prev);refresh()}},controls);
       el('button',{type:'button',className:'move-btn move-down',textContent:'↓',title:'Pomakni dolje',onclick:()=>{const next=row.nextElementSibling;if(next)list.insertBefore(next,row);refresh()}},controls);
+      row.addEventListener('dragstart',event=>{dragged=row;row.classList.add('is-dragging');if(event.dataTransfer){event.dataTransfer.effectAllowed='move';event.dataTransfer.setData('text/plain',String(text))}});
+      row.addEventListener('dragend',()=>{row.classList.remove('is-dragging');dragged=null;refresh()});
+      row.addEventListener('dragover',event=>{if(dragged&&dragged!==row){event.preventDefault();if(event.dataTransfer)event.dataTransfer.dropEffect='move'}});
+      row.addEventListener('drop',event=>{event.preventDefault();if(!dragged||dragged===row)return;const rect=row.getBoundingClientRect();const after=event.clientY>rect.top+rect.height/2;list.insertBefore(dragged,after?row.nextSibling:row);refresh()});
+      card.addEventListener('keydown',event=>{if(event.altKey&&(event.key==='ArrowUp'||event.key==='ArrowDown')){event.preventDefault();(event.key==='ArrowUp'?row.querySelector('.move-up'):row.querySelector('.move-down')).click()}});
     });
     refresh();
-    return()=>{const cards=[...list.querySelectorAll('.order-card')];cards.forEach(b=>b.disabled=true);return cards.filter((b,i)=>b.textContent===q.answer[i]).length/cards.length};
+    return()=>{
+      const cards=[...list.querySelectorAll('.order-card')];
+      cards.forEach(button=>button.disabled=true);
+      return cards.length===q.answer.length?cards.filter((button,index)=>button.textContent===String(q.answer[index])).length/cards.length:0;
+    };
   },
   sort(q,box){
     el('p',{className:'question-note',textContent:'Razvrstaj sve kartice u odgovarajuće skupine.'},box);const source=el('div',{},box),grid=el('div',{className:'grid'},box);
@@ -142,16 +165,16 @@ async function question(date){
   if(i>=TOTAL_QUESTIONS)return summary(date,results);
   const qs=dailyQuestions(date),q=qs[i];header(results,i);app.replaceChildren();
   const top=el('div',{className:'question-top'},app);el('div',{className:'question-count',textContent:`PITANJE ${String(i+1).padStart(2,'0')} / ${TOTAL_QUESTIONS}`},top);el('div',{className:'category-tag',textContent:q.cat},top);
-  const timerRow=el('div',{className:'timer-row'},app),timer=el('div',{className:'timer',textContent:'00:30'},timerRow),track=el('div',{className:'timer-track'},timerRow),fill=el('div',{className:'timer-fill'},track),scoreChip=el('div',{className:'score-chip',textContent:'0 / 130'},timerRow);
+  const timerRow=el('div',{className:'timer-row'},app),timer=el('div',{className:'timer',textContent:'00:30'},timerRow),track=el('div',{className:'timer-track'},timerRow),fill=el('div',{className:'timer-fill'},track),scoreChip=el('div',{className:'score-chip',textContent:`DO ${MAX_QUESTION_SCORE} BODOVA`},timerRow);
   el('h2',{className:'question-title',textContent:q.text},app);const box=el('div',{},app);let grade;
   activeRng=rng(hash(`${date}:${q.id}:answers`));
-  try{grade=await TYPES[q.type](q,box)}catch(err){console.error(err);el('p',{textContent:'Zadatak se nije učitao. Provjeri internetsku vezu i pokušaj ponovno.'},box);el('button',{className:'go',textContent:'Pokušaj ponovno',onclick:()=>question(date)},app);return}
+  try{const renderer=TYPES[q.type];if(typeof renderer!=='function')throw new Error(`Nepoznata vrsta zadatka: ${q.type||'nije navedena'}`);grade=await renderer(q,box);if(typeof grade!=='function')throw new Error('Zadatak nije vratio funkciju za provjeru odgovora.')}catch(err){console.error(`DESETKA: pogreška pri učitavanju pitanja ${q.id} (${q.type})`,err);box.replaceChildren();el('p',{className:'question-note',textContent:'Ovaj zadatak nije se mogao prikazati zbog pogreške u njegovoj strukturi ili skripti. To nije nužno problem s internetskom vezom.'},box);el('p',{className:'question-note',textContent:`Pitanje: ${q.id} · Vrsta: ${q.type||'nepoznata'} · Detalj: ${err?.message||'nepoznata pogreška'}`},box);el('button',{className:'go',textContent:'Pokušaj ponovno',onclick:()=>question(date)},app);el('button',{className:'secondary',textContent:'Vrati se na početnu',onclick:home},app);return}
   let remaining=QUESTION_SECONDS,submitted=false;const start=Date.now();
   const confirm=el('button',{className:'go confirm-answer',textContent:'POTVRDI ODGOVOR'},app);
-  const updateTimer=()=>{timer.textContent=`00:${String(remaining).padStart(2,'0')}`;fill.style.width=`${remaining/QUESTION_SECONDS*100}%`;const warning=remaining<=10;timer.classList.toggle('warning',warning);fill.classList.toggle('warning',warning);scoreChip.textContent=`DO 130 BODOVA`};
+  const updateTimer=()=>{timer.textContent=`00:${String(remaining).padStart(2,'0')}`;fill.style.width=`${remaining/QUESTION_SECONDS*100}%`;const warning=remaining<=10;timer.classList.toggle('warning',warning);fill.classList.toggle('warning',warning);scoreChip.textContent=`DO ${MAX_QUESTION_SCORE} BODOVA`};
   const submit=timedOut=>{
     if(submitted)return;let s=grade();if(s===null&&!timedOut){confirm.textContent='Najprije dovrši odgovor';return}if(timedOut)s=s===null?0:s;
-    submitted=true;stopTimer();const elapsed=Math.min(QUESTION_SECONDS,(Date.now()-start)/1000);const speedBonus=s>0?Math.round(30*Math.max(0,remaining/QUESTION_SECONDS)):0;const points=Math.round(s*100)+Math.round(s*speedBonus/1);const safePoints=Math.min(130,points);
+    submitted=true;stopTimer();const elapsed=Math.min(QUESTION_SECONDS,(Date.now()-start)/1000);const speedBonus=s>0?Math.round(20*Math.max(0,remaining/QUESTION_SECONDS)):0;const points=Math.round(s*80)+Math.round(s*speedBonus);const safePoints=Math.min(MAX_QUESTION_SCORE,Math.max(0,points));
     const record={s:+Math.max(0,Math.min(1,s)).toFixed(3),p:safePoints,cat:q.cat,seconds:+elapsed.toFixed(1),timedOut:!!timedOut,level:q.level};
     const all=store.get();all[date]=[...(all[date]||[]),record];store.set(all);header(all[date],all[date].length);
     lockQuestion();confirm.remove();const f=el('div',{className:`feedback ${record.s===1?'ok':record.s>0?'mid':'bad'}`},app);
