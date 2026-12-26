@@ -379,3 +379,5 @@ body.home-mode main.home-screen{background:transparent}
 .special article{display:flex;flex-direction:column;gap:3px;padding:8px;border:1px solid #8d5aff;border-radius:8px;background:#10152e;font-size:12px}.special .locked{border-color:#384477}.special .locked svg{opacity:.75}
 .sparks::after{content:'';position:absolute;inset:0;pointer-events:none;background:radial-gradient(#fff 1.5px,#0000 3px) 0 0/73px 89px,radial-gradient(#5cc8ff 2px,#0000 4px) 31px 17px/113px 97px;animation:sparks 2.4s linear 2 forwards;opacity:0}@keyframes sparks{20%{opacity:.8}to{background-position:0 -178px,31px -177px;opacity:0}}
 @media(prefers-reduced-motion:reduce){.sparks::after{animation:none}}
+
+.picker[hidden],.parts[hidden]{display:none}

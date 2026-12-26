@@ -22,7 +22,7 @@ function shipSVG(c={}){
   ${c.extra==='1'?P('M36 24V8m-5 0h10M31 12h10','stroke="#32e6dc" stroke-width="1.5"'):c.extra==='2'?P('M84 14q18 18 0 36','fill="none" stroke="#5cc8ff" stroke-width="2.5"'):''}
   </svg>`;
 }
-const SLOTS={hull:'Trup',wings:'Krila',engine:'Motor',extra:'Oprema',decor:'Ukras',paint:'Boja'};
+const SLOTS={hull:'Trup',wings:'Krila',engine:'Motor',extra:'Oprema',decor:'Ukras',paint:'Boja letjelice',special:'Posebne boje'};
 function partPreview(part,config){return shipSVG({...config,[part.slot]:part.key.split(':')[1]})}
 async function hangarData(){const {data,error}=await authClient.rpc('my_hangar');if(error)throw error;return data}
 async function equip(config){const {error}=await authClient.rpc('save_ship',{p_config:config});if(error)throw error;if(typeof raceRefresh==='function')raceRefresh()}
@@ -31,9 +31,9 @@ FILL.hangar=async box=>{
   const data=await hangarData();if(!box.isConnected)return;
   let config={...data.config},slot='hull',busy=false;
   const stage=el('div',{className:'hangar'},box),status=el('p',{className:'question-note',role:'status'},box),tabs=el('div',{className:'tabs'},box),list=el('div',{className:'parts'},box);
-  const draw=()=>{
+  let draw=()=>{
     stage.innerHTML=shipSVG(config);tabs.replaceChildren();list.replaceChildren();
-    Object.entries(SLOTS).forEach(([key,textContent])=>el('button',{type:'button',textContent,className:key===slot?'active':'',onclick:()=>{slot=key;draw()}},tabs));
+    Object.entries(SLOTS).forEach(([key,textContent])=>el('button',{type:'button',textContent,className:key===slot?'active':'',onclick:()=>{slot=key;status.textContent='';draw()}},tabs));
     [{key:`${slot}:`,slot,name:'Osnovno',open:true},...data.parts.filter(p=>p.slot===slot&&!p.metric2)].forEach(p=>{
       const value=p.key.split(':')[1],on=(config[slot]||'')===value;
       const b=el('button',{type:'button',className:`${p.open?'':'locked'}${on?' active':''}`,disabled:!p.open},list);
@@ -57,12 +57,14 @@ FILL.hangar=async box=>{
     if(hex)color.value=hex;preview(hex)};
   const wear=async paint=>{if(busy)return;busy=true;try{await equip({...config,paint});config.paint=paint;status.textContent='Spremljeno. Isti brod leti u utrci.';draw();specials()}catch(error){console.warn(error);status.textContent='Boju trenutačno nije moguće spremiti.'}busy=false};
   el('button',{type:'button',className:'go',textContent:'SPREMI BOJU',onclick:()=>chosen&&wear(chosen)},picker);
-  el('h3',{className:'section-heading',textContent:'POSEBNE BOJE – OTKLJUČAJ SVOJ IZGLED'},box);
+  const title=el('h3',{className:'section-heading',textContent:'POSEBNE BOJE'},box);
   const grid=el('div',{className:'parts special'},box);
   const specials=()=>{grid.replaceChildren();data.parts.filter(p=>p.metric2).forEach(p=>{const value=p.key.split(':')[1],card=el('article',{className:p.open?'':'locked'},grid);
     el('div',{},card).innerHTML=shipSVG({...config,paint:value});el('strong',{textContent:p.name},card);el('span',{textContent:p.open?'Otključano':'Zaključano'},card);
     [[p.metric,p.have],[p.metric2,p.have2]].forEach(([cat,have])=>{const shown=p.open?p.need:have;el('span',{textContent:`${cat}: ${shown}/${p.need}`},card);el('progress',{max:p.need,value:shown},card)});
     if(p.open)el('button',{type:'button',textContent:config.paint===value?'OPREMLJENO':'OPREMI',onclick:()=>wear(value)},card)})};
+  const show=()=>{picker.hidden=slot!=='paint';title.hidden=grid.hidden=slot!=='special';list.hidden=slot==='special'};
+  const redraw=draw;draw=()=>{redraw();show()};
   draw();specials();showParts(data);
 };
 function showParts(data){
@@ -74,6 +76,3 @@ function showParts(data){
   now.onclick=async()=>{try{await equip({...data.config,[part.slot]:part.key.split(':')[1]});next();if(typeof baseRoom!=='undefined'&&baseRoom==='hangar')showLogin()}catch{now.textContent='NIJE SPREMLJENO, POKUŠAJ PONOVNO'}};
   el('button',{type:'button',className:'secondary',textContent:'KASNIJE',onclick:next},card);
 }
-// Na kraju runde: prvo titule, a dijelovi se prikazuju iznad njih.
-const titlesCelebration=celebrateTitles;
-celebrateTitles=async()=>{await titlesCelebration();const data=await hangarData();setTimeout(()=>showParts(data),1100)};
