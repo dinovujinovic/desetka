@@ -1,5 +1,5 @@
 // DESETKA: grupna svemirska utrka i animacija nove titule
-let raceBox=null,raceTimer=null,raceOwner='';
+let raceBox=null,raceTimer=null,raceOwner='',raceEnd=null;
 const raceOn=()=>!!authUser?.user_metadata?.race;
 
 function racePush(date){
@@ -11,10 +11,22 @@ function raceStop(){clearTimeout(raceTimer);raceTimer=null;raceBox?.remove()}
 function raceMount(date,parent){
   racePush(date);
   if(!raceOn()||date!==today()){raceStop();return}
-  if(!raceBox||raceOwner!==authUser.id){raceOwner=authUser.id;raceBox=document.createElement('section');raceBox.className='race';raceBox.setAttribute('aria-live','off');raceBox.setAttribute('aria-label','Grupna utrka')}
+  raceCreate();raceBox.classList.remove('final');
   parent.prepend(raceBox);raceRefresh();
 }
-function raceNote(text){raceBox.replaceChildren();el('p',{className:'race-note',textContent:text},raceBox)}
+function raceCreate(){
+  if(raceBox&&raceOwner===authUser.id)return;
+  raceOwner=authUser.id;raceBox=document.createElement('section');raceBox.className='race';raceBox.setAttribute('aria-live','off');raceBox.setAttribute('aria-label','Grupna utrka');
+}
+// Završni ekran: ista utrka (isti element i podaci) iznad rezultata, poredana po bodovima.
+function raceFinal(date){
+  raceEnd=null;
+  if(!authUser||!authClient||date!==today())return;
+  raceEnd=document.createElement('div');app.prepend(raceEnd);
+  if(!raceOn()){raceStop();return}
+  raceCreate();raceBox.classList.add('final');raceEnd.append(raceBox);raceRefresh();
+}
+function raceNote(text){raceBox.replaceChildren();if(raceBox.classList.contains('final'))return;el('p',{className:'race-note',textContent:text},raceBox)}
 let raceRequest=0;
 async function raceRefresh(){
   clearTimeout(raceTimer);
@@ -31,7 +43,9 @@ async function raceRefresh(){
       }
     }
   }catch(error){console.warn(error);if(!stale())raceNote('Utrka trenutačno nije dostupna.')}
-  if(!stale())raceTimer=setTimeout(raceRefresh,4000);
+  const final=box.classList.contains('final');
+  // Na kraju se osvježava rjeđe, a staje kad su svi u cilju.
+  if(!stale()&&!(final&&box.querySelector('.lane')&&!box.querySelector('.lane:not(.done)')))raceTimer=setTimeout(raceRefresh,final?10000:4000);
 }
 function raceDraw(group,rows,me){
   if(rows.length<2){raceNote(`${group.name}: još nema drugih članova za utrku.`);return}
@@ -40,16 +54,20 @@ function raceDraw(group,rows,me){
     raceBox.replaceChildren();el('p',{className:'race-title'},raceBox);track=el('div',{className:'race-track'},raceBox);track.dataset.group=group.id;
     el('p',{className:'race-note'},raceBox);
   }
-  raceBox.querySelector('.race-title').textContent=`UTRKA: ${group.name}`;
-  raceBox.querySelector('.race-note').textContent=rows.some(r=>r.id!==me&&r.status!=='idle')?'':'Nitko drugi danas još nije započeo rundu.';
+  const final=raceBox.classList.contains('final'),ranked=rows.filter(r=>r.status!=='idle').sort((a,b)=>b.points-a.points);
+  const place=r=>ranked.findIndex(x=>x.points===r.points)+1;
+  raceBox.querySelector('.race-title').textContent=`${final?'POREDAK UTRKE':'UTRKA'}: ${group.name}`;
+  raceBox.querySelector('.race-note').textContent=rows.some(r=>r.id!==me&&r.status!=='idle')?(final&&ranked.length&&rows.some(r=>r.status!=='done')?'Poredak je privremen dok svi ne završe.':''):'Nitko drugi danas još nije započeo rundu.';
   const lanes=new Map([...track.children].map(x=>[x.dataset.id,x]));
   [...rows].sort((a,b)=>(b.id===me)-(a.id===me)).forEach(r=>{
     let lane=lanes.get(r.id);lanes.delete(r.id);
     if(!lane){lane=el('div',{},track);lane.dataset.id=r.id;const pos=el('div',{className:'race-pos'},lane),ship=el('div',{className:'ship'},pos);el('i',{},ship);el('span',{},ship);lane.dataset.answered=r.answered}
     const faster=r.answered>Number(lane.dataset.answered);lane.dataset.answered=r.answered;
     lane.className=`lane ${r.status}${r.id===me?' me':''}${r.answered>=7&&r.status==='live'?' warp':''}`;
-    const status={idle:'neaktivan',paused:'stao',done:'cilj',live:''}[r.status];
-    lane.querySelector('span').textContent=`${r.id===me?'TI':r.nickname} · ${r.status==='idle'?status:`${r.answered}/10 · ${r.points}${status?' · '+status:''}`}`;
+    const status={idle:'neaktivan',paused:'stao',done:'cilj',live:final?'u utrci':''}[r.status];
+    lane.style.order=final?(r.status==='idle'?99:place(r)):'';
+    const rank=final&&r.status!=='idle'?`${place(r)}. `:'';
+    lane.querySelector('span').textContent=`${rank}${r.id===me?'TI':r.nickname} · ${r.status==='idle'?status:`${r.answered}/10 · ${r.points}${status?' · '+status:''}`}`;
     const pos=lane.querySelector('.race-pos');void pos.offsetWidth;pos.style.transform=`translateX(${r.answered*10}%)`;
     if(faster){lane.classList.add('boost');setTimeout(()=>lane.classList.remove('boost'),900)}
   });
@@ -65,7 +83,7 @@ async function raceSave(data){
   if(error){console.warn(error);el('p',{textContent:'Postavku trenutačno nije moguće spremiti.'},racePanel);return}
   authUser=result.user;raceMenuDraw();
   const question=app.querySelector('.timer-row');
-  if(raceOn()&&question)raceMount(today(),app);else if(!raceOn())raceStop();else raceRefresh();
+  if(raceOn()&&question)raceMount(today(),app);else if(raceOn()&&raceEnd?.isConnected)raceFinal(today());else if(!raceOn())raceStop();else raceRefresh();
 }
 async function raceMenuDraw(){
   racePanel.replaceChildren();

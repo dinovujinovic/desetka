@@ -329,3 +329,9 @@ body.home-mode main.home-screen{background:transparent}
 .logo-text .brand-sub,body.home-mode .logo-text .brand-sub{margin-top:4px;font-size:9px;letter-spacing:2px}
 @media(max-width:600px){.brand{gap:7px}.logo-mark{width:40px;height:40px}.logo-word{width:100px;height:20px}.logo-text .brand-sub,body.home-mode .logo-text .brand-sub{font-size:6.5px;letter-spacing:.6px;margin-top:2px}}
 @media(max-width:350px){.logo-mark{width:34px;height:34px}.logo-word{width:84px;height:17px}.logo-text .brand-sub{display:none}}
+
+/* Utrka na završnom ekranu */
+.race:empty{display:none}
+.race.final{margin-bottom:22px}.final .race-track{display:flex;flex-direction:column;max-height:none}.final .lane{flex:none;height:38px}.final .lane.me{position:relative;box-shadow:inset 3px 0 #32e6dc}
+.final .race-pos,.final .ship{--w:170px}.final .race-pos{width:calc(100% - var(--w))}.final .ship{width:var(--w)}.final .ship span{font-size:12px}
+.final .lane{height:auto;min-height:38px;padding-bottom:3px}.final .ship{position:relative}.final .ship span{white-space:normal;overflow:visible;overflow-wrap:anywhere;line-height:1.25;text-align:right}.final .ship i{align-self:flex-end}.final .ship:after{right:24px;bottom:4px;margin:0}
