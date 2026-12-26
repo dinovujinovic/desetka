@@ -476,7 +476,7 @@ const EMPTY_STATS='Još nemaš dovoljno odigranih igara. Odigraj dnevni izazov i
 // Padajuća statistika: sadržaj se učitava samo pri prvom otvaranju.
 function statsDropdown(parent,load){
   const button=el('button',{type:'button',className:'go stats-toggle'},parent);button.setAttribute('aria-expanded','false');
-  el('span',{textContent:'MOJA STATISTIKA'},button);el('i',{'aria-hidden':'true'},button);
+  el('span',{textContent:'MOJA STATISTIKA'},button);
   const panel=el('div',{className:'stats-panel'},parent),inner=el('div',{},panel);panel.inert=true;
   let loaded=false;
   button.onclick=()=>{
