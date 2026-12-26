@@ -34,9 +34,10 @@ const AVATARS=[
   {id:'lightning',name:'Munja II',symbol:'⚡',tone:'purple'},
   {id:'comet',name:'Komet',symbol:'☄',tone:'orange'}
 ];
+'Robot|Astronaut|Zeleni|NLO|Raketa|Kaciga|Hobotnica|Joystick|Planet|Komandant|Mačkonaut|Kristal|Meteor|Kiklop|Satelit|Kruna|Svemirac|Reaktor|Droid|Zvijezda'.split('|').forEach((name,i)=>AVATARS.push({id:`px${String(i+1).padStart(2,'0')}`,name,tone:'cyan',symbol:'',img:true}));
 const avatarFor=id=>AVATARS.find(a=>a.id===id)||AVATARS[0];
 function chooseAvatar(){return AVATARS[Math.floor(Math.random()*AVATARS.length)].id}
-function avatarNode(id,parent,large=false){const a=avatarFor(id);return el('div',{className:`player-avatar tone-${a.tone}${large?' avatar-large':''}`,textContent:a.symbol,title:a.name,'aria-label':`Avatar: ${a.name}`},parent)}
+function avatarNode(id,parent,large=false){const a=avatarFor(id),node=el('div',{className:`player-avatar tone-${a.tone}${large?' avatar-large':''}`,textContent:a.symbol,title:a.name,'aria-label':`Avatar: ${a.name}`},parent);if(a.img)el('img',{src:`avatars/${a.id}.svg`,alt:''},node);return node}
 try{
   const cfg=window.DESETKA_CONFIG||{};
   if(window.supabase?.createClient && cfg.SUPABASE_URL && cfg.SUPABASE_ANON_KEY){
@@ -508,7 +509,7 @@ function showLogin(){
     statsDropdown(shell,loadProfileStats);
     el('h3',{className:'section-heading',textContent:'ODABERI SVOJ AVATAR'},shell);
     const picker=el('div',{className:'avatar-picker',role:'group','aria-label':'Odabir avatara'},shell);
-    AVATARS.forEach(a=>{const b=el('button',{type:'button',className:`avatar-choice tone-${a.tone}${a.id===(profile?.avatar_id||'bolt')?' selected':''}`,title:a.name,'aria-label':`Odaberi avatar ${a.name}`,onclick:()=>saveAvatar(a.id)},picker);el('span',{className:'avatar-symbol',textContent:a.symbol},b);el('small',{textContent:a.name},b)});
+    AVATARS.filter(a=>a.img||a.id==='bolt').forEach(a=>{const b=el('button',{type:'button',className:`avatar-choice tone-${a.tone}${a.id===(profile?.avatar_id||'bolt')?' selected':''}`,title:a.name,'aria-label':`Odaberi avatar ${a.name}`,onclick:()=>saveAvatar(a.id)},picker);const icon=el('span',{className:'avatar-symbol',textContent:a.symbol},b);if(a.img)el('img',{src:`avatars/${a.id}.svg`,alt:''},icon);el('small',{textContent:a.name},b)});
     el('h3',{className:'section-heading',textContent:'POSTAVKE PROFILA'},shell);
     const nickname=el('input',{type:'text',maxLength:20,placeholder:'Tvoj nadimak',value:profile?.nickname||''},shell);
     el('button',{className:'go',textContent:'SPREMI NADIMAK',onclick:async()=>{

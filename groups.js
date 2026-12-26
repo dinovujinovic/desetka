@@ -49,6 +49,25 @@ async function showGroup(id){
     setTimeout(load,30000);
   };
   load();
+  groupStats(id,el('div',{},s));
+}
+async function groupStats(id,box){
+  try{
+    const d=await rpc('grp_stats',{p_group:id});if(!box.isConnected)return;
+    box.replaceChildren();el('h3',{className:'section-heading',textContent:'STATISTIKA GRUPE'},box);
+    el('p',{textContent:'Današnji rezultati (jedan izazov dnevno)'},box);
+    const played=d.members.filter(m=>m.today!==null);
+    d.members.forEach(m=>{const place=m.today===null?0:1+played.filter(x=>x.today>m.today).length;
+      const row=el('div',{className:`stat-row place-${place}`},box);el('b',{textContent:place?`${place}.`:'–'},row);avatarNode(m.avatar_id,row);el('strong',{textContent:m.nickname},row);
+      el('em',{textContent:place?`${m.today} bodova`:'Nije igrao danas'},row)});
+    el('h3',{className:'section-heading',textContent:'NAJBOLJI U KATEGORIJAMA'},box);
+    el('p',{textContent:'Najviši prosjek bodova, uz najmanje 3 pitanja u kategoriji otkako je član u grupi.'},box);
+    if(!d.best.length){el('p',{className:'question-note',textContent:'Još nema dovoljno podataka.'},box)}
+    const grid=el('div',{className:'best-grid'},box);
+    d.best.forEach(c=>{const card=el('article',{},grid);el('h4',{textContent:c.cat},card);
+      c.winners.forEach(w=>{const row=el('div',{className:'stat-row'},card);avatarNode(w.avatar_id,row);el('strong',{textContent:w.nickname},row);el('em',{textContent:`${w.avg} (${w.ok}/${w.n})`},row)})});
+  }catch{box.replaceChildren();fail(box,'Statistika grupe trenutačno nije dostupna.')}
+  setTimeout(()=>{if(box.isConnected)groupStats(id,box)},30000);
 }
 
 async function showMember(groupId,m){
