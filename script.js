@@ -44,7 +44,14 @@ try{
   }
 }catch(error){console.warn('DESETKA: Supabase Auth nije inicijaliziran.',error)}
 const getProfile=()=>currentProfile||(()=>{try{return JSON.parse(localStorage.getItem(profileKey))||null}catch{return null}})();
-function setProfile(profile){currentProfile=profile||null;if(profile)localStorage.setItem(profileKey,JSON.stringify(profile));const b=document.getElementById('login-button');if(b)b.textContent=authUser?(profile?.nickname?.toUpperCase()||'PROFIL'):'PRIJAVA'}
+function setProfile(profile){currentProfile=profile||null;if(profile)localStorage.setItem(profileKey,JSON.stringify(profile));paintProfileButton()}
+function paintProfileButton(){
+  const b=document.getElementById('login-button');if(!b)return;
+  const profile=authUser?currentProfile:null;b.replaceChildren();b.classList.toggle('signed-in',!!authUser);
+  if(!authUser){b.textContent='PRIJAVA';b.removeAttribute('aria-label');return}
+  avatarNode(profile?.avatar_id,b);el('span',{className:'nav-nick',textContent:profile?.nickname||''},b);el('span',{textContent:'PROFIL'},b);
+  b.setAttribute('aria-label',`Profil: ${profile?.nickname||'igrač'}`);
+}
 async function loadAuthProfile(user){
   authUser=user||null;
   if(!user){setProfile(null);return}
@@ -304,7 +311,7 @@ function stopTimer(){if(activeTimer){clearInterval(activeTimer);activeTimer=null
 function streakCount(){const days=store.get();let n=0,d=dayNo(today());const done=x=>{const r=days[new Date(x*864e5).toISOString().slice(0,10)]||[];return r.length===TOTAL_QUESTIONS&&r.every(v=>(v.accountId||null)===(authUser?.id||null))};if(!done(d))d--;while(done(d)){n++;d--}return n}
 function header(results,current=results.length){
   document.getElementById('streak').textContent=`NIZ: ${streakCount()}`;
-  const profile=getProfile();const loginButton=document.getElementById('login-button');if(loginButton)loginButton.textContent=profile?profile.nickname.toUpperCase():'PRIJAVA';
+  paintProfileButton();
   document.getElementById('progress').replaceChildren(...Array.from({length:TOTAL_QUESTIONS},(_,i)=>{const r=results[i];return el('i',{className:r?(r.s>=.999?'ok':r.s>0?'mid':'bad'):i===current?'now':''})}));
 }
 function showGrade(points){
@@ -460,8 +467,7 @@ function showLogin(){
   el('p',{className:'eyebrow',textContent:'IGRAČKI RAČUN · DESETKA'},app);
   if(authUser){
     const shell=el('section',{className:'profile-shell'},app),hero=el('div',{className:'profile-hero'},shell),identity=el('div',{className:'profile-identity'},hero);
-    avatarNode(profile?.avatar_id,identity,true);
-    const nameBlock=el('div',{className:'profile-name-block'},identity);el('span',{className:'profile-kicker',textContent:'IGRAČKI IDENTITET'},nameBlock);el('h2',{textContent:profile?.nickname||'IGRAČ'},nameBlock);el('p',{className:'profile-email',textContent:authUser.email||''},nameBlock);
+    const nameBlock=el('div',{className:'profile-name-block'},identity);el('span',{className:'profile-kicker',textContent:'IGRAČKI IDENTITET'},nameBlock);el('h2',{textContent:'MOJ PROFIL'},nameBlock);el('p',{className:'profile-email',textContent:authUser.email||''},nameBlock);
     const created=profile?.created_at?new Date(profile.created_at).toLocaleDateString('hr-HR'):'—';el('span',{className:'profile-since',textContent:`ČLAN OD ${created}`},hero);
     el('button',{className:'go',textContent:'MOJE GRUPE',onclick:()=>showGroups()},shell);
     statsDropdown(shell,loadProfileStats);
@@ -561,8 +567,8 @@ function home(){
   if(friend)el('p',{className:'question-note',textContent:`Prijatelj je ${friend[1]} osvojio ${friend[2]}/${MAX_SCORE} ${squares(friend[3])}. Možeš li bolje?`},app);
   el('p',{className:'eyebrow',textContent:'DNEVNI ARKADNI IZAZOV'},app);
   el('h1',{className:'hero-title',innerHTML:'DOBRODOŠAO U <em>DESETKU</em>'},app);
-  const profile=getProfile();if(authUser&&profile){const mini=el('div',{className:'home-player-chip'},app);avatarNode(profile.avatar_id,mini);el('strong',{textContent:profile.nickname},mini)}
-  const welcome=profile?`Dobrodošao natrag, ${profile.nickname}!`:'Spreman za izazov?';
+  const profile=getProfile();
+  const welcome=profile?'Dobrodošao natrag!':'Spreman za izazov?';
   el('p',{className:'hero-copy',textContent:`${welcome} Deset pitanja. Jedan izazov. Tvoja prilika za rekord. Imaš 35 sekundi za svako pitanje — razmišljaj brzo, odgovaraj precizno i osvoji što više bodova. Današnji izazov jednak je za sve. Pokaži što znaš i zauzmi svoje mjesto na vrhu!`},app);
   const tiles=el('div',{className:'hero-grid'},app);
   [[10,'PITANJA'],['00:35','PO PITANJU'],[MAX_SCORE,'MAKS. BODOVA']].forEach(([v,l])=>{const c=el('div',{className:'stat-tile'},tiles);el('strong',{textContent:v},c);el('span',{textContent:l},c)});
@@ -576,7 +582,7 @@ async function initializeAuth(){
   try{
     const {data,error}=await authClient.auth.getSession();if(error)throw error;
     await loadAuthProfile(data.session?.user||null);
-    authClient.auth.onAuthStateChange((_event,session)=>{setTimeout(()=>{loadAuthProfile(session?.user||null).then(()=>{const b=document.getElementById('login-button');if(b)b.textContent=getProfile()?.nickname?.toUpperCase()||'PRIJAVA'});},0)});
+    authClient.auth.onAuthStateChange((_event,session)=>{setTimeout(()=>{loadAuthProfile(session?.user||null).then(()=>{paintProfileButton();});},0)});
   }catch(error){console.warn('DESETKA: inicijalizacija prijave nije uspjela.',error)}
   home();
 }
