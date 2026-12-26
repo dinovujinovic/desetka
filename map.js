@@ -17,13 +17,20 @@ async function worldMap(box,onSelect){
     .attr('tabindex',0).attr('data-country',f=>isoNum(f.id)).attr('aria-label',f=>`Država ${isoNum(f.id)}`)
     .on('click',function(_,f){
       if(locked)return;
-      paths.classed('sel',false);d3.select(this).classed('sel',true);onSelect(isoNum(f.id));
+      paths.classed('sel',false);d3.select(this).classed('sel',true).raise();onSelect(isoNum(f.id));
     });
-  const zoom=d3.zoom().scaleExtent([1,40]).translateExtent([[0,0],[800,500]])
-    .on('zoom',e=>g.attr('transform',e.transform));
+  // Transformacija se primjenjuje najviše jednom po sličici; clickDistance dopušta lagani pomak prsta pri dodiru.
+  let frame=0,transform;
+  const zoom=d3.zoom().scaleExtent([1,40]).translateExtent([[0,0],[800,500]]).extent([[0,0],[800,500]]).clickDistance(8)
+    .on('zoom',e=>{
+      transform=e.transform;
+      if(e.sourceEvent&&e.sourceEvent.type!=='wheel')svg.classed('moving',true);
+      if(!frame)frame=requestAnimationFrame(()=>{frame=0;g.attr('transform',transform)});
+    })
+    .on('end',()=>svg.classed('moving',false));
   svg.call(zoom);
   const bar=d3.select(box).append('div').attr('class','map-controls');
-  [['Približi +',2],['Udalji −',.5]].forEach(([label,k])=>bar.append('button').text(label).on('click',()=>svg.transition().call(zoom.scaleBy,k)));
+  [['Približi +',2],['Udalji −',.5]].forEach(([label,k])=>bar.append('button').attr('type','button').text(label).on('click',()=>svg.transition().duration(250).call(zoom.scaleBy,k)));
   return(right,chosen)=>{
     locked=true;
     paths.classed('sel',false).classed('wrong',f=>isoNum(f.id)===chosen&&chosen!==right).classed('right',f=>isoNum(f.id)===right);

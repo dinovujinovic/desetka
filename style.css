@@ -65,8 +65,8 @@ input[type=range]{width:100%;accent-color:var(--cyan);margin:20px 0}
 .big{font:clamp(25px,5vw,42px) 'Press Start 2P',monospace;text-align:center;color:var(--cyan);margin:18px 0;line-height:1.5}
 .range-value{text-align:center;color:var(--orange);font:20px 'Press Start 2P',monospace}
 .map{width:100%;height:min(55vh,480px);min-height:300px;background:#0a1830;border:1px solid #344477;border-radius:8px;touch-action:none}
-.map path{fill:#4a5982;stroke:#9db0e7;stroke-width:.55;vector-effect:non-scaling-stroke;cursor:pointer;transition:fill .1s}
-.map path:hover{fill:#8c75d4}.map path.sel{fill:var(--orange)}.map path.wrong{fill:var(--red)}.map path.right{fill:var(--green)}
+.map path{fill:#4a5982;stroke:#9db0e7;stroke-width:.55;vector-effect:non-scaling-stroke;cursor:pointer}
+@media(hover:hover){.map path:hover{fill:#8c75d4}}.map path.sel{fill:var(--orange)}.map path.wrong{fill:var(--red)}.map path.right{fill:var(--green)}
 .shape{display:block;margin:10px auto;width:220px;height:220px;fill:var(--cyan);filter:drop-shadow(0 0 12px #32e6dc44)}
 .drag{touch-action:none;cursor:grab;user-select:none;margin:5px 0;display:block;width:100%}
 .bin{border:2px dashed #596b9f;border-radius:8px;padding:9px;min-height:110px;background:#0b1128;color:var(--cyan);font-weight:700}
@@ -172,9 +172,9 @@ body.home-mode .home-screen .go{max-width:600px}
 @media(max-width:600px){.profile-stats-grid{grid-template-columns:repeat(2,minmax(0,1fr))}}
 
 /* DESETKA: pregled odgovora nakon igre i ujednačene arkadne boje karte. */
-.map path.sel{fill:#35b8ff!important;filter:drop-shadow(0 0 3px #35b8ff)}
+.map path.sel{fill:#35b8ff!important;stroke:#fff;stroke-width:2}
 .map path.wrong{fill:#b85b91!important}
-.map path.right{fill:#2878f0!important;filter:drop-shadow(0 0 4px #2878f0)}
+.map path.right{fill:#2878f0!important;stroke:#bfe4ff;stroke-width:2}
 .review-heading{margin:30px 0 14px;color:#8fd7ff;font:14px 'Press Start 2P',monospace;line-height:1.9;text-shadow:0 0 12px #328dff66}
 .answer-review{display:grid;gap:12px;margin:12px 0 24px}
 .answer-review-card{background:linear-gradient(145deg,#111a36,#0a1024);border:1px solid #33436f;border-radius:12px;padding:15px;box-shadow:inset 0 0 18px #17244855}
@@ -256,7 +256,7 @@ body.home-mode::after{content:'';position:fixed;inset:0;pointer-events:none;box-
 /* Ocjena nakon odgovora */
 .grade-pop{position:fixed;left:50%;bottom:calc(16px + env(safe-area-inset-bottom,0px));translate:-50% 0;z-index:50;pointer-events:none;min-width:150px;padding:12px 22px;text-align:center;color:#fff;background:#111631f2;border:2px solid #8d5aff;border-radius:12px;box-shadow:0 0 24px #8d5aff88;animation:grade-pop 1.8s cubic-bezier(.2,.8,.2,1) forwards}
 .grade-pop small{display:block;color:#a9fff5;letter-spacing:2px}.grade-pop strong{font:700 30px 'Press Start 2P',monospace}
-.grade-pop.perfect{border-color:#ffd84d;box-shadow:0 0 18px #ffd84d,0 0 48px #32e6dc88}.grade-pop.perfect strong{font-size:40px;color:#ffd84d}
+.grade-pop.perfect{background:#050b1ff5;border-color:#2fa8ff;box-shadow:0 0 18px #2fa8ff,0 0 48px #2878f099,inset 0 0 16px #2878f055}.grade-pop.perfect small{color:#bfe4ff}.grade-pop.perfect strong{font-size:40px;color:#5cc8ff;text-shadow:0 0 8px #2fa8ff,0 0 22px #2878f0}
 @keyframes grade-pop{0%{transform:translateY(160%) scale(.8);opacity:0}15%,80%{transform:none;opacity:1}100%{transform:translateY(40%);opacity:0}}
 @media(prefers-reduced-motion:reduce){.grade-pop{animation:none}}
 
@@ -291,3 +291,9 @@ input[type=email],input[type=password]{width:100%;padding:13px 15px;border:1px s
 /* Pozadina profila i pitanja: samo dekoracija */
 #app:has(.profile-shell),#app:has(.timer-row){background:url("data:image/svg+xml,%3Csvg%20xmlns%3D%27http%3A//www.w3.org/2000/svg%27%20width%3D%27280%27%20height%3D%27280%27%20fill%3D%27none%27%20stroke-width%3D%272%27%20font-family%3D%27monospace%27%20font-weight%3D%27bold%27%3E%3Cg%20stroke%3D%27%238d5aff%27%20opacity%3D%27.3%27%3E%3Cpath%20d%3D%27M34%2028l24%2014v28L34%2084%2010%2070V42zM150%20232h46l18-18h52M196%2040h40v40M14%20180h34v34H14z%27/%3E%3Ccircle%20cx%3D%27150%27%20cy%3D%27130%27%20r%3D%2717%27/%3E%3C/g%3E%3Cg%20fill%3D%27%2332e6dc%27%20opacity%3D%27.17%27%3E%3Ctext%20x%3D%2796%27%20y%3D%2766%27%20font-size%3D%2746%27%3E%3F%3C/text%3E%3Ctext%20x%3D%27196%27%20y%3D%27168%27%20font-size%3D%2740%27%3E10%3C/text%3E%3Ctext%20x%3D%2758%27%20y%3D%27150%27%20font-size%3D%2722%27%3E10%3C/text%3E%3Ctext%20x%3D%27110%27%20y%3D%27256%27%20font-size%3D%2728%27%3E%3F%3C/text%3E%3Cpath%20d%3D%27M242%20116h6v12h12v6h-12v12h-6v-12h-12v-6h12zM88%20196h8v8h-8zM100%20208h8v8h-8z%27/%3E%3C/g%3E%3C/svg%3E") 0 0/280px 280px,radial-gradient(circle at 100% 0,#8d5aff2e,transparent 45%),radial-gradient(circle at 0 100%,#32e6dc1f,transparent 45%),linear-gradient(160deg,#10152e,#090c1d)}
 @media(max-width:600px){#app:has(.profile-shell),#app:has(.timer-row){background-size:210px 210px,auto,auto,auto}}
+
+/* Glatka karta */
+.map{user-select:none;-webkit-user-select:none;-webkit-tap-highlight-color:transparent;overscroll-behavior:contain;cursor:grab}
+.map.moving{cursor:grabbing;shape-rendering:optimizeSpeed}.map.moving path{pointer-events:none}
+.map path:focus{outline:none}.map path:focus-visible{stroke:#fff;stroke-width:2}
+.map-controls button{touch-action:manipulation}
