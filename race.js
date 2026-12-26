@@ -63,7 +63,7 @@ function raceDraw(group,rows,me){
   [...rows].sort((a,b)=>(b.id===me)-(a.id===me)).forEach(r=>{
     let lane=lanes.get(r.id);lanes.delete(r.id);
     if(!lane){lane=el('div',{},track);lane.dataset.id=r.id;const pos=el('div',{className:'race-pos'},lane),ship=el('div',{className:'ship'},pos);el('i',{},ship);const tag=el('span',{},ship);avatarNode(r.avatar_id,tag);el('b',{},tag);lane.dataset.points=r.points}
-    const art=shipSVG(r.ship);if(lane.shipArt!==art){lane.shipArt=art;lane.querySelector('i').innerHTML=art}
+    const look=JSON.stringify(r.ship||{});if(lane.look!==look){lane.look=look;lane.querySelector('i').innerHTML=shipSVG(r.ship)}
     const faster=r.points>Number(lane.dataset.points);lane.dataset.points=r.points;
     lane.className=`lane ${r.status}${r.id===me?' me':''}${r.points>=700&&r.status==='live'?' warp':''}`;
     const status={idle:'neaktivan',paused:'stao',done:'cilj',live:final?'u utrci':''}[r.status];

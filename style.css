@@ -373,3 +373,9 @@ body.home-mode main.home-screen{background:transparent}
 .parts{display:grid;grid-template-columns:repeat(auto-fill,minmax(130px,1fr));gap:8px;margin-top:10px}.parts button{display:flex;flex-direction:column;gap:4px;padding:8px;border:1px solid #384477;border-radius:8px;background:#10152e;color:#fff;font:inherit;font-size:12px;cursor:pointer}
 .parts .active{border-color:#32e6dc;box-shadow:0 0 12px #32e6dc66}.parts .locked{cursor:default;color:#9aa6cf}.parts .locked svg{filter:grayscale(1) brightness(.6)}.parts svg{width:100%}.parts progress{width:100%;accent-color:#32e6dc}
 .ship i{width:50px;height:32px}.unlock svg{width:220px;max-width:100%}
+
+/* Boje letjelice */
+.picker{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin:8px 0}.picker input[type=color]{width:56px;height:46px;padding:2px;border:1px solid #384477;border-radius:8px;background:#10152e;cursor:pointer}.picker input[type=text]{width:170px;margin:0}
+.special article{display:flex;flex-direction:column;gap:3px;padding:8px;border:1px solid #8d5aff;border-radius:8px;background:#10152e;font-size:12px}.special .locked{border-color:#384477}.special .locked svg{opacity:.75}
+.sparks::after{content:'';position:absolute;inset:0;pointer-events:none;background:radial-gradient(#fff 1.5px,#0000 3px) 0 0/73px 89px,radial-gradient(#5cc8ff 2px,#0000 4px) 31px 17px/113px 97px;animation:sparks 2.4s linear 2 forwards;opacity:0}@keyframes sparks{20%{opacity:.8}to{background-position:0 -178px,31px -177px;opacity:0}}
+@media(prefers-reduced-motion:reduce){.sparks::after{animation:none}}

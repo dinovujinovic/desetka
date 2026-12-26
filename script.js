@@ -612,7 +612,7 @@ function home(check=true){
   [[10,'PITANJA'],['00:35','PO PITANJU'],[MAX_SCORE,'MAKS. BODOVA']].forEach(([v,l])=>{const c=el('div',{className:'stat-tile'},tiles);el('strong',{textContent:v},c);el('span',{textContent:l},c)});
   const done=results.length>=TOTAL_QUESTIONS;
   const startButton=el('button',{className:'go',textContent:done?'POGLEDAJ DANAŠNJI REZULTAT':results.length?`NASTAVI IZAZOV (${results.length}/10)`:'UBACI ŽETON • ZAPOČNI',disabled:!!authUser&&!done&&check,onclick:()=>done?summary(date,results):question(date)},app);
-  if(done)el('p',{className:'question-note',textContent:'Današnji pokušaj je iskorišten. Novi izazov stiže u ponoć po hrvatskom vremenu.'},app);else el('p',{className:'question-note',textContent:'Dnevni set pitanja isti je za sve igrače.'},app);
+  if(done)el('p',{className:'question-note',textContent:'Današnji pokušaj je iskorišten. Novi izazov stiže u ponoć.'},app);else el('p',{className:'question-note',textContent:'Dnevni set pitanja isti je za sve igrače.'},app);
   if(authUser&&check)syncAttempts(date).then(()=>{if(startButton.isConnected)home(false)});
 }
 async function initializeAuth(){
@@ -625,3 +625,8 @@ async function initializeAuth(){
   home();
 }
 initializeAuth();
+
+// Kad prođe ponoć (Europe/Zagreb), otvorena početna sama prikazuje novi izazov.
+let shownDay=today();
+const newDayCheck=()=>{if(today()!==shownDay&&app.classList.contains('home-screen')){shownDay=today();home()}};
+setInterval(newDayCheck,15000);document.addEventListener('visibilitychange',newDayCheck);
