@@ -1,0 +1,90 @@
+// DESETKA: grupna svemirska utrka i animacija nove titule
+let raceBox=null,raceTimer=null,raceOwner='';
+const raceOn=()=>!!authUser?.user_metadata?.race;
+
+function racePush(date){
+  if(!authUser||!authClient)return;
+  const r=currentAttempt(date);
+  Promise.resolve(authClient.rpc('race_push',{p_date:date,p_answered:r.length,p_points:r.reduce((n,x)=>n+(Number(x.p)||0),0)})).then(({error}={})=>{if(error)console.warn(error);else raceRefresh()},console.warn);
+}
+function raceStop(){clearTimeout(raceTimer);raceTimer=null;raceBox?.remove()}
+function raceMount(date,parent){
+  racePush(date);
+  if(!raceOn()||date!==today()){raceStop();return}
+  if(!raceBox||raceOwner!==authUser.id){raceOwner=authUser.id;raceBox=document.createElement('section');raceBox.className='race';raceBox.setAttribute('aria-live','off');raceBox.setAttribute('aria-label','Grupna utrka')}
+  parent.prepend(raceBox);raceRefresh();
+}
+function raceNote(text){raceBox.replaceChildren();el('p',{className:'race-note',textContent:text},raceBox)}
+let raceRequest=0;
+async function raceRefresh(){
+  clearTimeout(raceTimer);
+  const box=raceBox,user=authUser;if(!box?.isConnected||!user||!raceOn())return;
+  const request=++raceRequest,stale=()=>request!==raceRequest||!box.isConnected||authUser?.id!==user.id;
+  try{
+    if(!document.hidden){
+      const groups=await authClient.rpc('grp_list');if(groups.error)throw groups.error;if(stale())return;
+      const group=groups.data.find(g=>g.id===user.user_metadata.race_group)||groups.data[0];
+      if(!group)raceNote('Nisi ni u jednoj grupi. Pridruži se grupi u profilu.');
+      else{
+        const state=await authClient.rpc('race_state',{p_group:group.id});if(state.error)throw state.error;if(stale())return;
+        raceDraw(group,state.data,user.id);
+      }
+    }
+  }catch(error){console.warn(error);if(!stale())raceNote('Utrka trenutačno nije dostupna.')}
+  if(!stale())raceTimer=setTimeout(raceRefresh,4000);
+}
+function raceDraw(group,rows,me){
+  if(rows.length<2){raceNote(`${group.name}: još nema drugih članova za utrku.`);return}
+  let track=raceBox.querySelector('.race-track');
+  if(!track||track.dataset.group!==group.id){
+    raceBox.replaceChildren();el('p',{className:'race-title'},raceBox);track=el('div',{className:'race-track'},raceBox);track.dataset.group=group.id;
+    el('p',{className:'race-note'},raceBox);
+  }
+  raceBox.querySelector('.race-title').textContent=`UTRKA: ${group.name}`;
+  raceBox.querySelector('.race-note').textContent=rows.some(r=>r.id!==me&&r.status!=='idle')?'':'Nitko drugi danas još nije započeo rundu.';
+  const lanes=new Map([...track.children].map(x=>[x.dataset.id,x]));
+  [...rows].sort((a,b)=>(b.id===me)-(a.id===me)).forEach(r=>{
+    let lane=lanes.get(r.id);lanes.delete(r.id);
+    if(!lane){lane=el('div',{},track);lane.dataset.id=r.id;const pos=el('div',{className:'race-pos'},lane),ship=el('div',{className:'ship'},pos);el('i',{},ship);el('span',{},ship);lane.dataset.answered=r.answered}
+    const faster=r.answered>Number(lane.dataset.answered);lane.dataset.answered=r.answered;
+    lane.className=`lane ${r.status}${r.id===me?' me':''}${r.answered>=7&&r.status==='live'?' warp':''}`;
+    const status={idle:'neaktivan',paused:'stao',done:'cilj',live:''}[r.status];
+    lane.querySelector('span').textContent=`${r.id===me?'TI':r.nickname} · ${r.status==='idle'?status:`${r.answered}/10 · ${r.points}${status?' · '+status:''}`}`;
+    const pos=lane.querySelector('.race-pos');void pos.offsetWidth;pos.style.transform=`translateX(${r.answered*10}%)`;
+    if(faster){lane.classList.add('boost');setTimeout(()=>lane.classList.remove('boost'),900)}
+  });
+  lanes.forEach(x=>x.remove());
+}
+
+// Postavke: mali bočni izbornik, spremljen u korisnički račun.
+const raceMenu=document.createElement('div');raceMenu.className='race-menu';raceMenu.hidden=true;
+const raceToggle=el('button',{type:'button',className:'race-gear',textContent:'🚀',title:'Grupna utrka'},raceMenu);raceToggle.setAttribute('aria-label','Postavke grupne utrke');
+const racePanel=el('div',{className:'race-panel'},raceMenu);racePanel.hidden=true;document.body.append(raceMenu);
+async function raceSave(data){
+  const {data:result,error}=await authClient.auth.updateUser({data});
+  if(error){console.warn(error);el('p',{textContent:'Postavku trenutačno nije moguće spremiti.'},racePanel);return}
+  authUser=result.user;raceMenuDraw();
+  const question=app.querySelector('.timer-row');
+  if(raceOn()&&question)raceMount(today(),app);else if(!raceOn())raceStop();else raceRefresh();
+}
+async function raceMenuDraw(){
+  racePanel.replaceChildren();
+  [['UKLJUČI GRUPNU UTRKU',true],['ISKLJUČI GRUPNU UTRKU',false]].forEach(([textContent,race])=>{const b=el('button',{type:'button',textContent,className:raceOn()===race?'active':'',onclick:()=>raceSave({race})},racePanel);b.setAttribute('aria-pressed',String(raceOn()===race))});
+  const {data}=await authClient.rpc('grp_list');
+  if(data?.length>1&&!racePanel.querySelector('select')){const s=el('select',{onchange:()=>raceSave({race_group:s.value})},racePanel);s.setAttribute('aria-label','Grupa za utrku');data.forEach(g=>el('option',{value:g.id,textContent:g.name},s));s.value=authUser.user_metadata.race_group||data[0].id}
+}
+raceToggle.onclick=()=>{racePanel.hidden=!racePanel.hidden;if(!racePanel.hidden)raceMenuDraw()};
+function raceMenuSync(){raceMenu.hidden=!authUser;if(!authUser){racePanel.hidden=true;raceStop()}}
+raceMenuSync();
+
+// Nova titula: my_knowledge vraća 'fresh' samo pri prvom upisu u bazu, pa se ne ponavlja.
+async function celebrateTitles(){
+  const userId=authUser?.id;const {data,error}=await authClient.rpc('my_knowledge');
+  if(error){console.warn(error);return}
+  if(!data?.fresh?.length||authUser?.id!==userId)return;
+  setTimeout(()=>{
+    const back=el('div',{className:'unlock'},document.body),card=el('div',{role:'dialog'},back);card.setAttribute('aria-label','Nova titula');
+    el('p',{textContent:'NOVA TITULA OTKLJUČANA!'},card);data.fresh.forEach(t=>el('strong',{textContent:t},card));
+    const close=el('button',{type:'button',className:'go',textContent:'SUPER!',onclick:()=>back.remove()},card);close.focus();
+  },900);
+}

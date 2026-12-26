@@ -46,6 +46,7 @@ try{
 const getProfile=()=>currentProfile||(()=>{try{return JSON.parse(localStorage.getItem(profileKey))||null}catch{return null}})();
 function setProfile(profile){currentProfile=profile||null;if(profile)localStorage.setItem(profileKey,JSON.stringify(profile));paintProfileButton()}
 function paintProfileButton(){
+  if(typeof raceMenuSync==='function')raceMenuSync();
   const b=document.getElementById('login-button');if(!b)return;
   const profile=authUser?currentProfile:null;b.replaceChildren();b.classList.toggle('signed-in',!!authUser);
   if(!authUser){b.textContent='PRIJAVA';b.removeAttribute('aria-label');return}
@@ -338,6 +339,7 @@ async function question(date){
   let qs;try{qs=await loadDailyQuestions(date)}catch(error){console.error(error);qs=dailyQuestions(date)}
   if(!loading.isConnected)return;
   const q=qs[i];app.replaceChildren();
+  if(typeof raceMount==='function')raceMount(date,app);
   const top=el('div',{className:'question-top'},app);el('div',{className:'question-count',textContent:`PITANJE ${String(i+1).padStart(2,'0')} / ${TOTAL_QUESTIONS}`},top);el('div',{className:'category-tag',textContent:q.cat},top);
   const timerRow=el('div',{className:'timer-row'},app),timer=el('div',{className:'timer',textContent:'00:35'},timerRow),track=el('div',{className:'timer-track'},timerRow),fill=el('div',{className:'timer-fill'},track),scoreChip=el('div',{className:'score-chip',textContent:`DO ${MAX_QUESTION_SCORE} BODOVA`},timerRow);el('p',{className:'question-note',textContent:'Imaš 35 sekundi za odgovor. Bodovi se postupno smanjuju nakon prvih 10 sekundi.'},app);
   el('h2',{className:'question-title',textContent:q.text},app);const box=el('div',{},app);let grade;
@@ -357,6 +359,7 @@ async function question(date){
     submitted=true;stopTimer();const elapsed=Math.min(QUESTION_SECONDS,(Date.now()-start)/1000);const timeFactor=scoreTimeFactor(elapsed);const safePoints=Math.min(MAX_QUESTION_SCORE,Math.max(0,Math.round(Math.max(0,Math.min(1,s))*MAX_QUESTION_SCORE*timeFactor)));
     const record={accountId:authUser?.id||null,s:+Math.max(0,Math.min(1,s)).toFixed(3),p:safePoints,cat:q.cat,seconds:+elapsed.toFixed(1),timedOut:!!timedOut,level:q.level,questionId:q.id,questionType:q.type,questionText:q.text,userAnswer,correctAnswer:correctText(q),explanation:q.explain,mapCode:q.type==='map'?String(q.answer).padStart(3,'0'):null,mapUserCode:q.type==='map'?(box.dataset.selectedCountry||null):null};
     const all=store.get();all[date]=[...currentAttempt(date),record];store.set(all);header(all[date],all[date].length);showGrade(safePoints);
+    if(typeof racePush==='function')racePush(date);
     lockQuestion();confirm.remove();const scoreTone=safePoints>=100?'score-blue':safePoints>=75?'score-cyan':safePoints>=50?'score-purple':safePoints>0?'score-orange':'score-red';const f=el('div',{className:`feedback ${record.s===1?'ok':record.s>0?'mid':'bad'} ${scoreTone}`},app);
     el('h3',{textContent:timedOut?'VRIJEME JE ISTEKLO':record.s===1?'TOČNO!':record.s>0?'DJELOMIČNO TOČNO':'NETOČNO'},f);
     el('p',{textContent:`+${safePoints} BODOVA  •  ${elapsed.toFixed(1).replace('.',',')} s`},f);
@@ -559,6 +562,7 @@ async function summary(date,results){
   if(questionEnterHandler){document.removeEventListener('keydown',questionEnterHandler);questionEnterHandler=null;}
   let cloudSave={saved:false,reason:'guest'};
   if(authUser)cloudSave=await saveCompletedAttempt(date,results);
+  if(cloudSave.saved&&typeof celebrateTitles==='function')celebrateTitles().catch(console.warn);
   if(cloudSave.duplicate){await syncAttempts(date);const stored=currentAttempt(date);if(stored.length===TOTAL_QUESTIONS)results=stored}
   document.body.classList.remove('home-mode');app.classList.remove('home-screen');document.getElementById('progress').hidden=true;
   stopTimer();header(results,TOTAL_QUESTIONS);const total=results.reduce((a,r)=>a+r.p,0),code=results.map(r=>r.s>=.999?2:r.s>0?1:0).join('');

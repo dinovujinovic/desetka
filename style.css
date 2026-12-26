@@ -298,3 +298,27 @@ main,#app{background:#0e1330e6}
 body.home-mode main.home-screen{background:transparent}
 #app.home-screen{background:transparent}
 .profile-hero::after{display:none}.profile-hero{background:#141a3a}
+
+/* Grupna utrka */
+.race{margin:0 0 14px;padding:8px 10px;border:1px solid #2878f0;border-radius:10px;overflow:hidden;background:radial-gradient(#fff8 1px,#0000 1.5px) 0 0/43px 29px,#060a1c}
+.race p{margin:0;font-size:13px}.race-title{color:#32e6dc;font-weight:700}.race-note{color:#aab4dd}
+.race-track{max-height:138px;overflow-y:auto}.lane{position:relative;height:34px}.lane.me{position:sticky;top:0;z-index:1;background:#0c1638}
+.race-pos{width:calc(100% - 132px);transition:transform 1s cubic-bezier(.45,0,.2,1)}
+.ship{display:flex;flex-direction:column;width:132px}.ship span{font-size:11px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.ship i{order:2;position:relative;align-self:flex-start;margin-left:30px;width:22px;height:11px;background:#8d5aff;clip-path:polygon(0 0,45% 18%,100% 50%,45% 82%,0 100%,18% 50%)}
+.ship:after{content:'';position:absolute;margin:19px 0 0;width:30px;height:3px;background:linear-gradient(90deg,#0000,#32e6dc);transform-origin:right;transition:transform .4s}
+.me .ship i{background:#32e6dc}.me .ship span{color:#32e6dc;font-weight:700}.idle{opacity:.45}.idle .ship:after,.done .ship:after,.paused .ship:after{display:none}
+.boost .ship:after{transform:scaleX(2.2)}.boost .ship i{filter:brightness(1.8)}
+.warp{background:repeating-linear-gradient(90deg,#0000 0 40px,#5cc8ff55 40px 70px,#0000 70px 90px) 0 8px/90px 1px,repeating-linear-gradient(90deg,#0000 0 10px,#8d5aff66 10px 50px,#0000 50px 130px) 0 27px/130px 1px;background-repeat:repeat-x;animation:warp .7s linear infinite}.me.warp{background-color:#0c1638}
+@keyframes warp{to{background-position:-90px 8px,-130px 27px}}
+.race-menu{position:fixed;right:max(8px,env(safe-area-inset-right,0px));bottom:calc(12px + env(safe-area-inset-bottom,0px));z-index:40;display:flex;flex-direction:column-reverse;align-items:flex-end;gap:8px}
+.race-menu[hidden],.race-panel[hidden]{display:none}.race-gear{width:44px;height:44px;border-radius:12px;border:1px solid #8d5aff;background:#111631;font-size:20px;cursor:pointer}
+.race-panel{display:flex;flex-direction:column;gap:6px;padding:10px;border:1px solid #8d5aff;border-radius:10px;background:#0e1330;font-size:13px}
+.race-panel button,.race-panel select{font:inherit;padding:9px 12px;border:1px solid #384477;border-radius:7px;background:#141b37;color:#fff;cursor:pointer}.race-panel .active{border-color:#32e6dc;color:#32e6dc}
+/* Nova titula */
+.unlock{position:fixed;inset:0;z-index:60;display:grid;place-items:center;padding:18px;background:#02040ecc;animation:flash .6s ease}
+.unlock>div{max-width:460px;width:100%;text-align:center;padding:30px 20px;border:2px solid #2fa8ff;border-radius:14px;background:#050b1f;box-shadow:0 0 18px #2fa8ff,0 0 60px #2878f099,inset 0 0 18px #2878f055;animation:rise .7s cubic-bezier(.2,.9,.25,1.3)}
+.unlock p{color:#bfe4ff;letter-spacing:2px}.unlock strong{display:block;margin:14px 0;font-size:clamp(24px,7vw,40px);overflow-wrap:anywhere;color:#5cc8ff;text-shadow:0 0 8px #2fa8ff,0 0 22px #2878f0;animation:shine 1.1s ease .5s 3}
+@keyframes flash{0%{background:#5cc8ff}}@keyframes rise{from{opacity:0;transform:translateY(60px) scale(.7)}}@keyframes shine{50%{transform:scale(1.07);filter:brightness(1.6)}}
+@media(prefers-reduced-motion:reduce){.race-pos{transition:none}.warp,.unlock,.unlock>div,.unlock strong{animation:none}}
+@media(max-width:600px){.race-menu{right:0;bottom:42%}.race-gear{width:24px;height:44px;padding:0;font-size:14px;border-radius:10px 0 0 10px}}
