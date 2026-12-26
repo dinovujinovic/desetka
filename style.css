@@ -348,3 +348,23 @@ body.home-mode main.home-screen{background:transparent}
 .best-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(230px,1fr));gap:10px}.best-grid article{border:1px solid #8d5aff;border-radius:10px;padding:8px}.best-grid h4{margin:2px 0 6px}
 @media(prefers-reduced-motion:reduce){.flame{animation:none!important}}
 .race .ship i,.race .me .ship i{background:none}.race .me .ship i svg{filter:drop-shadow(0 0 4px #32e6dc)}.race-track{max-height:230px}
+
+/* Svemirska baza */
+.base-head{color:#32e6dc;letter-spacing:2px}.ship-map{display:grid;grid-template-columns:repeat(6,1fr);gap:8px;padding:14px;border:3px solid #384477;border-radius:60px 60px 24px 24px;background:#080c20;transition:transform .4s ease-in,opacity .4s}
+.ship-map[hidden],.room-view[hidden]{display:none}.ship-map.zoom{transform:scale(2.4);opacity:0}
+.room{grid-column:span 2;position:relative;padding:0;border:3px solid #384477;border-radius:10px;overflow:hidden;background:#111737;color:#fff;cursor:pointer;font:inherit}.room svg{display:block;width:100%}.room span{display:block;padding:7px 4px;font-size:13px;font-weight:700;overflow-wrap:anywhere}
+.room-bridge{grid-column:1/-1}.room-bridge svg{max-height:230px}.room:hover,.room:focus-visible{border-color:#32e6dc}
+.tier-1 .ship-map{border-color:#3b82f6}.tier-2 .ship-map{border-color:#8d5aff;box-shadow:0 0 22px #8d5aff66}.tier-2 .room{border-color:#8d5aff}
+.tier-3 .ship-map{border-color:#32e6dc;box-shadow:0 0 30px #32e6dc77,inset 0 0 30px #8d5aff55}.tier-3 .room{border-color:#32e6dc;border-style:double;border-width:6px}.tier-0 .blink{opacity:.25}
+.tier-2 .blink,.tier-3 .blink{animation:blink 2.4s steps(2) infinite}@keyframes blink{50%{opacity:.25}}
+.room-view{animation:enter .4s ease-out}@keyframes enter{from{opacity:0;transform:scale(.82)}}
+.holo{display:grid;grid-template-columns:repeat(auto-fit,minmax(140px,1fr));gap:8px;margin:10px 0}.holo div{padding:10px;border:1px solid #32e6dc88;border-radius:8px;background:#32e6dc12}.holo small{display:block;color:#a9fff5}.holo strong{font-size:18px;overflow-wrap:anywhere}
+.captain{text-align:center}.captain .player-avatar{margin:auto}
+.hangar{padding:30px 10%;border:2px solid #384477;border-radius:12px;background:repeating-linear-gradient(90deg,#0000 0 38px,#38447766 38px 40px),#080c20}.hangar svg{width:100%;max-height:200px;animation:hover 3s ease-in-out infinite}.hangar .flame{animation:flame .3s steps(2) infinite}@keyframes hover{50%{transform:translateY(-10px)}}
+.shelf{display:grid;grid-template-columns:repeat(auto-fill,minmax(110px,1fr));gap:0}.shelf button{background:none;border:0;border-bottom:6px solid #5b4a9e;color:#fff;padding:12px 4px 6px;cursor:pointer;font:inherit;font-size:11px;opacity:.4}.shelf .won{opacity:1;filter:drop-shadow(0 0 8px #2fa8ff)}.shelf i{display:block;font-style:normal;font-size:34px}
+.grp-chart button{flex:1;max-width:28px;min-width:4px;padding:0;border:0;background:#8d5aff;cursor:pointer}.grp-chart button:hover{background:#32e6dc}
+.deck{display:flex;flex-wrap:wrap;gap:18px 40px;align-items:flex-end;min-height:170px;padding:20px;border:2px solid #384477;border-radius:12px;background:linear-gradient(#03050f 45%,#232b57 45%)}
+.crew{display:flex;flex-direction:column;align-items:center;background:none;border:0;color:#fff;cursor:pointer;font:inherit;font-size:11px;min-width:48px;animation:walk var(--d) ease-in-out infinite alternate}.crew i{width:18px;height:20px;border-radius:6px 6px 0 0;background:#b79bff}.crew:hover,.crew:focus{animation-play-state:paused}@keyframes walk{to{transform:translateX(var(--w))}}
+.tabs{display:flex;flex-wrap:wrap;gap:6px}.tabs button{padding:9px 12px;border:1px solid #384477;border-radius:7px;background:#141b37;color:#fff;cursor:pointer}.tabs .active{border-color:#32e6dc;color:#32e6dc}
+@media(max-width:600px){.ship-map{grid-template-columns:1fr 1fr;border-radius:30px 30px 14px 14px;padding:8px}.room{grid-column:auto}.room-bridge{grid-column:1/-1}}
+@media(prefers-reduced-motion:reduce){.ship-map{transition:none}.room-view,.crew,.blink,.hangar svg{animation:none!important}}
