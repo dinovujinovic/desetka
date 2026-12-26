@@ -4,20 +4,6 @@ let baseRoom=null,baseData=null;
 const classicProfile=showLogin;
 showLogin=function(){classicProfile();if(authUser)showBase()};
 
-// Jednostavna ilustracija prostorije: prozor u svemir i predmet po kojem se prepoznaje.
-function roomArt(id){
-  const R=(x,y,w,h,c)=>`<rect x="${x}" y="${y}" width="${w}" height="${h}" fill="${c}"/>`,P=(d,c)=>`<path d="${d}" fill="${c}"/>`,a='#32e6dc',b='#8d5aff',o='#ffb35c';
-  const item={
-   bridge:P('M20 70l20-14h80l20 14z',b)+R(45,60,20,5,a)+R(72,60,16,5,o)+R(95,60,20,5,a),
-   hangar:P('M45 55h25l15-14h12l-5 14 30 7-30 7 5 12H85l-15-14H45z','#b79bff')+P('M25 62l20-6v12z',o),
-   trophy:P('M68 40h24v8q0 14-12 15-12-1-12-15z',o)+R(76,63,8,8,o)+R(30,72,100,4,b)+R(36,58,10,14,a)+R(112,54,10,18,b),
-   stats:R(42,58,12,18,a)+R(60,46,12,30,b)+R(78,52,12,24,a)+R(96,38,12,38,o),
-   cabin:P('M62 76q0-20 18-20t18 20z',b)+`<circle cx="80" cy="47" r="10" fill="#eef2ff"/>`+R(74,44,13,6,'#10132b')+R(112,52,22,24,'#384477'),
-   comms:[40,70,100].map((x,i)=>`<circle cx="${x+8}" cy="54" r="7" fill="#eef2ff"/>`+R(x,62,16,14,[a,b,o][i])).join(''),
-   nav:`<circle cx="80" cy="58" r="22" fill="none" stroke="${a}" stroke-width="2"/><ellipse cx="80" cy="58" rx="34" ry="9" fill="none" stroke="${b}" stroke-width="2"/>`+P('M80 45l4 9 9 1-7 6 2 10-8-5-8 5 2-10-7-6 9-1z',o)
-  }[id];
-  return `<svg viewBox="0 0 160 90" aria-hidden="true">${R(0,0,160,90,'#111737')}${R(8,8,144,30,'#03050f')}${[18,37,59,83,104,127,143].map((x,i)=>R(x,13+i*11%19,2,2,'#dfe3ff')).join('')}${R(52,8,3,30,'#384477')}${R(104,8,3,30,'#384477')}${R(0,76,160,14,'#232b57')}${item}<g class="blink">${R(8,46,5,5,a)}${R(8,56,5,5,o)}${R(147,46,5,5,b)}</g></svg>`;
-}
 async function loadBase(){
   const [attempts,knowledge]=await Promise.all([fetchCloudAttempts(),authClient.rpc('my_knowledge')]);
   if(attempts.error)throw attempts.error;
@@ -41,7 +27,10 @@ function showBase(){
     try{const data=await baseData;if(!box.isConnected)return;box.textContent='';await FILL[id](box,data)}
     catch(error){console.warn(error);box.textContent='Podaci trenutačno nisu dostupni.'}
   };
-  ROOMS.forEach(([id,name])=>{const b=el('button',{type:'button',className:`room room-${id}`},map);b.innerHTML=roomArt(id);el('span',{textContent:name},b);b.onclick=()=>open(id,b)});
+  const stage=el('div',{className:'ship-stage'},map);stage.innerHTML=SHIP_SVG;
+  SHIP_ROOMS.forEach(([id,x,y,w,h])=>{const name=ROOMS.find(r=>r[0]===id)[1],b=el('button',{type:'button',className:`room room-${id}`},stage);
+    b.style.cssText=`left:${x/3.2}%;top:${y/2}%;width:${w/3.2}%;height:${h/2}%`;b.setAttribute('aria-label',name);el('span',{textContent:name},b);b.onclick=()=>open(id,b)});
+  if(!baseRoom)el('p',{className:'ship-hint',textContent:'Dodirni prostoriju. Na mobitelu povuci brod lijevo ili desno.'},map);
   baseData=loadBase();
   // Izgled baze raste s postojećim titulama i odigranim izazovima.
   baseData.then(({attempts,know})=>{const t=know?.titles.filter(x=>x.unlocked).length||0,n=attempts.length;
