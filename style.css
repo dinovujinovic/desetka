@@ -368,3 +368,8 @@ body.home-mode main.home-screen{background:transparent}
 .crew{display:flex;flex-direction:column;align-items:center;background:none;border:0;color:#fff;cursor:pointer;font:inherit;font-size:11px;min-width:48px;animation:walk var(--d) ease-in-out infinite alternate}.crew i{width:18px;height:20px;border-radius:6px 6px 0 0;background:#b79bff}.crew:hover,.crew:focus{animation-play-state:paused}@keyframes walk{to{transform:translateX(var(--w))}}
 .tabs{display:flex;flex-wrap:wrap;gap:6px}.tabs button{padding:9px 12px;border:1px solid #384477;border-radius:7px;background:#141b37;color:#fff;cursor:pointer}.tabs .active{border-color:#32e6dc;color:#32e6dc}
 @media(prefers-reduced-motion:reduce){.ship-map{transition:none}.room-view,.crew,.lamp,.flame,.hangar svg{animation:none!important}}
+
+/* Hangar */
+.parts{display:grid;grid-template-columns:repeat(auto-fill,minmax(130px,1fr));gap:8px;margin-top:10px}.parts button{display:flex;flex-direction:column;gap:4px;padding:8px;border:1px solid #384477;border-radius:8px;background:#10152e;color:#fff;font:inherit;font-size:12px;cursor:pointer}
+.parts .active{border-color:#32e6dc;box-shadow:0 0 12px #32e6dc66}.parts .locked{cursor:default;color:#9aa6cf}.parts .locked svg{filter:grayscale(1) brightness(.6)}.parts svg{width:100%}.parts progress{width:100%;accent-color:#32e6dc}
+.ship i{width:50px;height:32px}.unlock svg{width:220px;max-width:100%}

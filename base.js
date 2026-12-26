@@ -50,7 +50,6 @@ function rankList(box,rows){
 }
 const FILL={
   bridge(box,data){const h=hero(box);el('p',{textContent:data.know?.main.title||''},h);facts(box,summaryOf(data))},
-  hangar(box,data){const ship=el('div',{className:'hangar'},box);ship.innerHTML=shipArt([...authUser.id].reduce((n,c)=>n+c.charCodeAt(0),0)%36);el('h3',{textContent:currentProfile?.nickname||'IGRAČ'},box);el('p',{textContent:data.know?.main.title||''},box)},
   trophy(box,{know}){
     if(!know)throw new Error('titles');
     const shelf=el('div',{className:'shelf'},box),info=el('p',{className:'question-note',role:'status',textContent:'Dodirni trofej za uvjet.'},box);

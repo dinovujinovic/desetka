@@ -39,7 +39,8 @@ async function raceRefresh(){
       if(!group)raceNote('Nisi ni u jednoj grupi. Pridruži se grupi u profilu.');
       else{
         const state=await authClient.rpc('race_state',{p_group:group.id});if(state.error)throw state.error;if(stale())return;
-        raceDraw(group,state.data,user.id);
+        const ships=await authClient.rpc('group_ships',{p_group:group.id});if(ships.error)console.warn(ships.error);if(stale())return;
+        raceDraw(group,state.data.map(r=>({...r,ship:ships.data?.find(s=>s.user_id===r.id)?.config})),user.id);
       }
     }
   }catch(error){console.warn(error);if(!stale())raceNote('Utrka trenutačno nije dostupna.')}
@@ -47,12 +48,7 @@ async function raceRefresh(){
   // Na kraju se osvježava rjeđe, a staje kad su svi u cilju.
   if(!stale()&&!(final&&box.querySelector('.lane')&&!box.querySelector('.lane:not(.done)')))raceTimer=setTimeout(raceRefresh,final?10000:4000);
 }
-// Šest trupova x boje: brod je stalan za pojedinog člana.
-const HULLS=['M4 7h10l8-5h5l-3 6 14 2-14 2 3 6h-5l-8-5H4z','M5 6l9-1 4-4h8l-2 6 12 1v4l-12 1 2 6h-8l-4-4-9-1z','M3 3l13 4h10c8 0 13 2 13 3s-5 3-13 3H16L3 17l5-7z','M6 8h8V2h14v3h-6v3h10l7 2-7 2H22v3h6v3H14v-6H6z','M5 9l12-2 6-6 3 7 13 2-13 2-3 7-6-6-12-2z','M4 4h18l-4 3h12l9 3-9 3H18l4 3H4l5-4V8z'];
-const INK=['#32e6dc','#b79bff','#5ca8ff','#ff6fb5','#ffb35c','#6ee7a0'];
-function shipArt(n){return `<svg viewBox="0 0 44 20" aria-hidden="true"><path class="flame" fill="#ffb35c" d="M0 10l8-3v6z"/><path fill="${INK[(n+Math.floor(n/6))%6]}" stroke="#eef2ff" stroke-width=".6" d="${HULLS[n%6]}"/><path fill="#10132b" d="M22 8h6l3 2-3 2h-6z"/><path fill="#eef2ff" d="M25 9h3l1 1h-4z"/></svg>`}
 function raceDraw(group,rows,me){
-  const order=rows.map(r=>r.id).sort();
   if(rows.length<2){raceNote(`${group.name}: još nema drugih članova za utrku.`);return}
   let track=raceBox.querySelector('.race-track');
   if(!track||track.dataset.group!==group.id){
@@ -66,7 +62,8 @@ function raceDraw(group,rows,me){
   const lanes=new Map([...track.children].map(x=>[x.dataset.id,x]));
   [...rows].sort((a,b)=>(b.id===me)-(a.id===me)).forEach(r=>{
     let lane=lanes.get(r.id);lanes.delete(r.id);
-    if(!lane){lane=el('div',{},track);lane.dataset.id=r.id;const pos=el('div',{className:'race-pos'},lane),ship=el('div',{className:'ship'},pos);el('i',{},ship).innerHTML=shipArt(order.indexOf(r.id));const tag=el('span',{},ship);avatarNode(r.avatar_id,tag);el('b',{},tag);lane.dataset.points=r.points}
+    if(!lane){lane=el('div',{},track);lane.dataset.id=r.id;const pos=el('div',{className:'race-pos'},lane),ship=el('div',{className:'ship'},pos);el('i',{},ship);const tag=el('span',{},ship);avatarNode(r.avatar_id,tag);el('b',{},tag);lane.dataset.points=r.points}
+    const art=shipSVG(r.ship);if(lane.shipArt!==art){lane.shipArt=art;lane.querySelector('i').innerHTML=art}
     const faster=r.points>Number(lane.dataset.points);lane.dataset.points=r.points;
     lane.className=`lane ${r.status}${r.id===me?' me':''}${r.points>=700&&r.status==='live'?' warp':''}`;
     const status={idle:'neaktivan',paused:'stao',done:'cilj',live:final?'u utrci':''}[r.status];
