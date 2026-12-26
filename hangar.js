@@ -22,6 +22,7 @@ function shipSVG(c={}){
   ${c.extra==='1'?P('M36 24V8m-5 0h10M31 12h10','stroke="#32e6dc" stroke-width="1.5"'):c.extra==='2'?P('M84 14q18 18 0 36','fill="none" stroke="#5cc8ff" stroke-width="2.5"'):''}
   </svg>`;
 }
+const COLORS=[['Zelena','#22c55e'],['Crna','#111318'],['Bijela','#f4f6fb'],['Ljubičasta','#8d5aff'],['Plava','#2563eb'],['Crvena','#ef4444'],['Žuta','#facc15'],['Narančasta','#f97316'],['Tirkizna','#14b8a6'],['Ružičasta','#ec4899'],['Siva','#8b93a7']];
 const SLOTS={hull:'Trup',wings:'Krila',engine:'Motor',extra:'Oprema',decor:'Ukras',paint:'Boja letjelice',special:'Posebne boje'};
 function partPreview(part,config){return shipSVG({...config,[part.slot]:part.key.split(':')[1]})}
 async function hangarData(){const {data,error}=await authClient.rpc('my_hangar');if(error)throw error;return data}
@@ -45,25 +46,16 @@ FILL.hangar=async box=>{
         try{await equip(next);config=next;status.textContent='Spremljeno. Isti brod leti u utrci.';draw()}catch(error){console.warn(error);status.textContent='Promjenu trenutačno nije moguće spremiti.'}busy=false};
     });
   };
-  // Slobodan odabir boje: pregled uživo, sprema se tek gumbom.
-  const picker=el('div',{className:'picker'},box);box.insertBefore(picker,tabs);
-  const color=el('input',{type:'color',value:/^#/.test(config.paint)?config.paint:'#8d5aff'},picker),text=el('input',{type:'text',value:color.value,maxLength:18},picker);
-  color.setAttribute('aria-label','Birač boje');text.setAttribute('aria-label','HEX ili RGB vrijednost');
-  let chosen=color.value;
-  const preview=value=>{chosen=value;stage.innerHTML=shipSVG({...config,paint:value});status.textContent=value?'Pregled. Spremi boju ako ti se sviđa.':'Upiši npr. #ff8800 ili 255,136,0.'};
-  color.oninput=()=>{text.value=color.value;preview(color.value)};
-  text.oninput=()=>{const t=text.value.trim().toLowerCase(),rgb=t.match(/^(?:rgb\()?\s*(\d{1,3})\s*,\s*(\d{1,3})\s*,\s*(\d{1,3})\s*\)?$/);
-    const hex=/^#?[0-9a-f]{6}$/.test(t)?'#'+t.replace('#',''):rgb&&rgb.slice(1).every(v=>v<=255)?'#'+rgb.slice(1).map(v=>(+v).toString(16).padStart(2,'0')).join(''):'';
-    if(hex)color.value=hex;preview(hex)};
   const wear=async paint=>{if(busy)return;busy=true;try{await equip({...config,paint});config.paint=paint;status.textContent='Spremljeno. Isti brod leti u utrci.';draw();specials()}catch(error){console.warn(error);status.textContent='Boju trenutačno nije moguće spremiti.'}busy=false};
-  el('button',{type:'button',className:'go',textContent:'SPREMI BOJU',onclick:()=>chosen&&wear(chosen)},picker);
   const title=el('h3',{className:'section-heading',textContent:'POSEBNE BOJE'},box);
   const grid=el('div',{className:'parts special'},box);
   const specials=()=>{grid.replaceChildren();data.parts.filter(p=>p.metric2).forEach(p=>{const value=p.key.split(':')[1],card=el('article',{className:p.open?'':'locked'},grid);
     el('div',{},card).innerHTML=shipSVG({...config,paint:value});el('strong',{textContent:p.name},card);el('span',{textContent:p.open?'Otključano':'Zaključano'},card);
     [[p.metric,p.have],[p.metric2,p.have2]].forEach(([cat,have])=>{const shown=p.open?p.need:have;el('span',{textContent:`${cat}: ${shown}/${p.need}`},card);el('progress',{max:p.need,value:shown},card)});
     if(p.open)el('button',{type:'button',textContent:config.paint===value?'OPREMLJENO':'OPREMI',onclick:()=>wear(value)},card)})};
-  const show=()=>{picker.hidden=slot!=='paint';title.hidden=grid.hidden=slot!=='special';list.hidden=slot==='special'};
+  // Standardne boje: samo gumbi.
+  const swatches=()=>{list.replaceChildren();COLORS.forEach(([name,hex])=>{const on=(config.paint||'#8d5aff')===hex,b=el('button',{type:'button',className:on?'active':'',onclick:()=>wear(hex)},list);b.setAttribute('aria-pressed',String(on));el('i',{className:'swatch'},b).style.background=hex;el('strong',{textContent:name},b);el('span',{textContent:on?'✓ Odabrano':'Odaberi'},b)})};
+  const show=()=>{if(slot==='paint')swatches();title.hidden=grid.hidden=slot!=='special';list.hidden=slot==='special'};
   const redraw=draw;draw=()=>{redraw();show()};
   draw();specials();showParts(data);
 };

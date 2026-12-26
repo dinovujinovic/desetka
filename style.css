@@ -381,3 +381,4 @@ body.home-mode main.home-screen{background:transparent}
 @media(prefers-reduced-motion:reduce){.sparks::after{animation:none}}
 
 .picker[hidden],.parts[hidden]{display:none}
+.parts .swatch{display:block;height:38px;border:2px solid #aab4dd;border-radius:5px}
