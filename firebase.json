@@ -1,0 +1,11 @@
+{
+  "hosting": {
+    "site": "desetka-873fb",
+    "public": ".",
+    "ignore": [
+      "firebase.json",
+      "**/.*",
+      "**/node_modules/**"
+    ]
+  }
+}
