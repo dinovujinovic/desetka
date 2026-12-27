@@ -412,3 +412,22 @@ body.home-mode main.home-screen{background:transparent}
 @media(prefers-reduced-motion:reduce){.clue,.chain li{animation:none!important}}
 .solved-count{font-size:18px;font-weight:700;color:#32e6dc}.mystery-progress{width:100%;accent-color:#8d5aff}.mystery-card p{margin:6px 0 0}
 .parts em{font-style:normal;font-weight:700;color:#32e6dc}.parts .locked em{color:#9aa6cf}.parts .locked{cursor:pointer}
+
+/* Postavke na Kontrolnom mostu */
+.settings section{margin:10px 0;padding:12px;border:1px solid #2878f0;border-radius:10px;background:#0b1028}.settings section>div{display:flex;align-items:center;gap:10px;flex-wrap:wrap}.settings i svg{display:block;width:28px;height:28px}.settings h3{flex:1;margin:0;font-size:16px}.settings p{margin:6px 0;font-size:13px;color:#aab4dd}
+.switch{min-width:126px;padding:9px 12px;border:1px solid #384477;border-radius:20px;background:#141b37;color:#aab4dd;font:700 12px inherit;cursor:pointer}.switch[aria-checked=true]{border-color:#32e6dc;color:#32e6dc;box-shadow:0 0 10px #32e6dc66}
+.volume{display:flex;align-items:center;gap:10px;margin:8px 0}.volume input{flex:1;min-width:0;accent-color:#32e6dc}
+/* Vizualni efekti */
+body.no-fx *,body.no-fx *::before,body.no-fx *::after{animation:none!important;transition:none!important}
+.fx-flash{position:fixed;inset:0;z-index:70;pointer-events:none;opacity:0;box-shadow:inset 0 0 90px var(--c);--c:#32e6dc}.fx-flash.right{--c:#4ade80}.fx-flash.wrong{--c:#ff4d5e}.fx-flash.gold{--c:#ffd166}.fx-flash.violet{--c:#8d5aff}
+@media(prefers-reduced-motion:no-preference){
+body.fx .fx-flash{animation:fx-glow .7s ease}@keyframes fx-glow{30%{opacity:1}}
+body.fx #app:not(.home-screen)>:not(.race){animation:fx-in .35s ease both}@keyframes fx-in{from{opacity:0;translate:24px 0}}
+body.fx button:active:not(:disabled){scale:.96}
+body.fx .clue,body.fx .world{animation:fx-pop .45s ease both}@keyframes fx-pop{from{opacity:0;scale:.7}}
+body.fx .clue:nth-of-type(2),body.fx .world:nth-child(3n+2){animation-delay:.15s}body.fx .clue:nth-of-type(3),body.fx .world:nth-child(3n){animation-delay:.3s}body.fx .clue:nth-of-type(4){animation-delay:.45s}body.fx .clue:nth-of-type(5){animation-delay:.6s}
+body.fx .chain{animation:fx-link .8s ease}@keyframes fx-link{from{background-size:0 2px}}
+body.fx .mystery h3.solved{animation:fx-solve 1s ease .4s both}@keyframes fx-solve{0%{opacity:0;scale:2;filter:blur(8px)}}
+body.fx .planet-view>.planet{animation:fx-pop .6s ease,float 5s ease-in-out .6s infinite}
+body.fx .hangar svg{animation:fx-equip .5s ease,hover 3s ease-in-out .5s infinite}@keyframes fx-equip{from{filter:brightness(2.5) drop-shadow(0 0 12px #5cc8ff);scale:.9}}
+}
