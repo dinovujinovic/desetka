@@ -11,7 +11,7 @@ const percent=t=>t.n?Math.floor(100*t.ok/t.n):null;
 function planetNode(p,i,parent,attempts){
   const planet=el('span',{className:`planet${p[5]?' ringed':''}`},parent),t=totals(categoryRows(attempts,p[0]));
   planet.style.cssText=`--a:${p[2]};--b:${p[3]};--s:${p[4]}px;--d:${-i*.7}s;--glow:${8+(percent(t)||0)/5}px`;
-  planet.innerHTML=`<svg viewBox="-3 -3 14 14" aria-hidden="true"><path d="${EMBLEM[i]}" fill="none" stroke="#fff" stroke-width=".7" opacity=".75"/></svg>`;
+  planet.innerHTML=surfaceSVG(p[0])+iconSVG(p[0]);
 }
 function galaxyCard(parent,attempts){
   const card=el('button',{type:'button',className:'galaxy-card',onclick:()=>openGalaxy(attempts)},parent);
