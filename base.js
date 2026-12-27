@@ -1,5 +1,5 @@
 // DESETKA: profil kao svemirska baza. Koristi postojeće podatke i funkcije.
-const ROOMS=[['bridge','Kontrolni most'],['hangar','Hangar'],['trophy','Trofeji i arhiva titula'],['stats','Statistički centar'],['cabin','Kabina igrača'],['comms','Komunikacijski centar'],['nav','Navigacijski centar']];
+const ROOMS=[['bridge','Kontrolni most'],['hangar','Hangar'],['trophy','Arhiva titula'],['stats','Statistički centar'],['cabin','Kabina igrača'],['comms','Komunikacijski centar'],['nav','Navigacijski centar']];
 let baseRoom=null,baseData=null;
 const classicProfile=showLogin;
 showLogin=function(){classicProfile();if(authUser)showBase()};
@@ -52,8 +52,8 @@ const FILL={
   bridge(box,data){const h=hero(box);el('p',{textContent:data.know?.main.title||''},h);facts(box,summaryOf(data))},
   trophy(box,{know}){
     if(!know)throw new Error('titles');
-    const shelf=el('div',{className:'shelf'},box),info=el('p',{className:'question-note',role:'status',textContent:'Dodirni trofej za uvjet.'},box);
-    know.titles.forEach(t=>{const b=el('button',{type:'button',className:t.unlocked?'won':'',onclick:()=>{info.textContent=`${t.title}: ${t.unlocked?'otključano':'zaključano'}. Uvjet: ${t.cats.length>3?'sve kategorije':t.cats.join(' + ')}, najmanje ${t.min} %, po 10 pitanja.`}},shelf);el('i',{textContent:t.unlocked?'🏆':'?'},b);el('span',{textContent:t.title},b)});
+    const shelf=el('div',{className:'shelf'},box),info=el('p',{className:'question-note',role:'status',textContent:'Dodirni titulu za uvjet.'},box);
+    know.titles.forEach(t=>{const b=el('button',{type:'button',className:t.unlocked?'won':'',onclick:()=>{info.textContent=`${t.title}: ${t.unlocked?'otključano':'zaključano'}. Uvjet: ${t.cats.length>3?'sve kategorije':t.cats.join(' + ')}, najmanje ${t.min} %, po 10 pitanja.`}},shelf);el('i',{textContent:t.unlocked?'★':'🔒'},b);el('span',{textContent:t.title},b)});
   },
   async stats(box,data){
     galaxyCard(box,data.attempts);

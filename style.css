@@ -402,3 +402,11 @@ body.home-mode main.home-screen{background:transparent}
 .planet::before{content:'';position:absolute;inset:0;z-index:1;border-radius:50%;background:radial-gradient(circle at 30% 28%,#fff5,#0000 34%),radial-gradient(circle at 34% 34%,#0000 48%,#02030ccc)}
 .planet .mark{position:relative;z-index:2;width:58%;height:58%;filter:drop-shadow(0 2px 3px #000c);transition:scale .2s,filter .2s}.planet.ringed::after{z-index:3;top:70%;bottom:8%}
 .world:hover .mark,.world:focus-visible .mark,.world:active .mark{scale:1.18;filter:drop-shadow(0 0 7px #fff)}.world:active .planet{scale:1.12}.world:hover strong,.world:active strong{color:#32e6dc}
+
+/* Misterij dana */
+.modes{display:grid;grid-template-columns:1fr 1fr;gap:14px}.modes article{display:flex;flex-direction:column;justify-content:space-between;gap:8px;padding:16px;border:2px solid #32e6dc88;border-radius:14px;background:#10152ecc}.modes h2{margin:0;font-size:20px}.modes .go{width:100%}.modes .mystery-card{border-color:#8d5aff}
+.mystery h3.solved{color:#32e6dc}.chain{display:flex;justify-content:space-between;list-style:none;padding:0;margin:14px 0;background:linear-gradient(#384477,#384477) center/100% 2px no-repeat}
+.chain li{display:grid;place-items:center;width:34px;height:34px;border:2px solid #384477;border-radius:8px;background:#0b0f2a;font-weight:700}.chain .done{border-color:#32e6dc;color:#32e6dc;animation:enter .4s}.chain .now{border-color:#8d5aff;box-shadow:0 0 12px #8d5aff}.chain li:last-child{width:46px;height:46px;border-color:#ffb35c;color:#ffb35c}
+.clue{margin:8px 0;padding:10px;border:1px dashed #384477;border-radius:8px;background:#0b0f2a;animation:enter .4s}.clue p{margin:4px 0}.clue.ok{border-color:#32e6dc}.clue small{color:#a9fff5}.riddle{font-size:20px;line-height:1.4}.mystery form{display:flex;flex-direction:column;gap:10px}
+@media(max-width:700px){.modes{grid-template-columns:1fr}}
+@media(prefers-reduced-motion:reduce){.clue,.chain li{animation:none!important}}

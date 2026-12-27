@@ -6,7 +6,4 @@ async function renderKnowledge(parent){
   const hero=el('div',{className:`title-hero${data.fresh.length?' fresh':''}`},box);
   el('span',{className:'title-badge',textContent:'★','aria-hidden':'true'},hero);el('h3',{textContent:data.main.title},hero);el('p',{textContent:data.main.why},hero);
   if(data.fresh.length)el('p',{role:'status',textContent:`NOVO OTKLJUČANO: ${data.fresh.join(', ')}`},hero);
-  const all=el('details',{className:'title-list'},box);el('summary',{textContent:`POSEBNE TITULE (${data.titles.filter(t=>t.unlocked).length}/${data.titles.length})`},all);
-  data.titles.forEach(t=>{const row=el('p',{className:t.unlocked?'on':''},all);el('strong',{textContent:`${t.unlocked?'★':'🔒'} ${t.title}`},row);
-    el('span',{textContent:`${t.cats.length>3?'Sve kategorije':t.cats.join(' + ')}: najmanje ${t.min} %, po 10 pitanja`},row)});
 }
