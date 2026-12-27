@@ -56,6 +56,7 @@ const FILL={
     know.titles.forEach(t=>{const b=el('button',{type:'button',className:t.unlocked?'won':'',onclick:()=>{info.textContent=`${t.title}: ${t.unlocked?'otključano':'zaključano'}. Uvjet: ${t.cats.length>3?'sve kategorije':t.cats.join(' + ')}, najmanje ${t.min} %, po 10 pitanja.`}},shelf);el('i',{textContent:t.unlocked?'🏆':'?'},b);el('span',{textContent:t.title},b)});
   },
   async stats(box,data){
+    galaxyCard(box,data.attempts);
     facts(box,summaryOf(data));
     const from=new Date(Date.now()-30*864e5).toISOString().slice(0,10),recent=data.attempts.filter(a=>a.challenge_date>=from).sort((a,b)=>a.challenge_date.localeCompare(b.challenge_date));
     [['Bodovi, zadnjih 30 dana',a=>a.total_score,10],['Točnost (%), zadnjih 30 dana',a=>Number(a.accuracy_percent),1]].forEach(([title,value,scale])=>{

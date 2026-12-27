@@ -382,3 +382,16 @@ body.home-mode main.home-screen{background:transparent}
 
 .picker[hidden],.parts[hidden]{display:none}
 .parts .swatch{display:block;height:38px;border:2px solid #aab4dd;border-radius:5px}
+
+/* Galaksija znanja */
+.galaxy{position:fixed;inset:0;z-index:55;overflow:auto;text-align:center;background:radial-gradient(#fff9 1px,#0000 1.6px) 0 0/97px 89px,radial-gradient(#5cc8ff88 1px,#0000 1.8px) 41px 37px/151px 131px,radial-gradient(ellipse at 70% 20%,#3b1f7a66,#0000 55%),#050616}
+.galaxy canvas{position:fixed;inset:0;width:100%;height:100%;animation:enter .8s}.skip{position:fixed;right:16px;bottom:16px}
+.universe,.planet-view{max-width:1100px;margin:auto;padding:14px;animation:enter .5s}.universe[hidden],.planet-view[hidden]{display:none}
+.sky{display:grid;grid-template-columns:repeat(5,1fr);gap:6px 10px;align-items:center}.world{display:flex;flex-direction:column;align-items:center;gap:4px;padding:6px 2px;background:none;border:0;color:#fff;font:inherit;cursor:pointer}.world:nth-child(even){translate:0 22px}.world small{color:#a9fff5}.world strong{font-size:13px}
+.world:hover .planet,.world:focus-visible .planet{scale:1.12}
+.planet{position:relative;display:grid;place-items:center;flex:none;width:var(--s);height:var(--s);border-radius:50%;background:radial-gradient(circle at 30% 30%,#fff7,#0000 35%),repeating-linear-gradient(160deg,#0000 0 11px,#0002 11px 17px),radial-gradient(circle at 35% 35%,var(--a),var(--b) 75%);box-shadow:0 0 var(--glow) var(--a),inset -10px -10px 18px #0008;animation:float 5s var(--d) ease-in-out infinite;transition:scale .25s}
+.planet svg{width:62%}.planet.ringed::after{content:'';position:absolute;left:-18%;right:-18%;top:38%;bottom:38%;border:3px solid var(--a);border-radius:50%;rotate:-18deg;opacity:.8}@keyframes float{50%{translate:0 -7px}}
+.planet-view .planet{margin:14px auto}.ring{display:grid;place-items:center;width:150px;height:150px;margin:auto;border-radius:50%;font-size:30px;font-weight:700;background:radial-gradient(#0a0d20 58%,#0000 60%),conic-gradient(#32e6dc calc(var(--p)*1%),#6b3f9e 0);animation:enter .7s}.planet-view .grp-chart,.planet-view .tabs{justify-content:center}
+.galaxy-card{display:flex;flex-direction:column;align-items:center;gap:8px;width:100%;margin:0 0 14px;padding:18px;border:2px solid #8d5aff;border-radius:14px;background:radial-gradient(#fff8 1px,#0000 1.5px) 0 0/43px 37px,#0b0f2a;color:#fff;font:inherit;cursor:pointer;transition:box-shadow .2s,scale .2s}.galaxy-card:hover,.galaxy-card:focus-visible{box-shadow:0 0 22px #8d5aff;scale:1.02}.galaxy-card:active{scale:.98}.galaxy-card strong{font-size:20px;color:#32e6dc}
+@media(max-width:700px){.sky{grid-template-columns:repeat(3,1fr)}.planet{width:calc(var(--s)*.66);height:calc(var(--s)*.66)}.world strong{font-size:11px;overflow-wrap:anywhere}.world:nth-child(even){translate:0 10px}}
+@media(prefers-reduced-motion:reduce){.planet,.universe,.planet-view,.ring{animation:none;transition:none}}
