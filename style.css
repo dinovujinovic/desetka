@@ -411,3 +411,4 @@ body.home-mode main.home-screen{background:transparent}
 @media(max-width:700px){.modes{grid-template-columns:1fr}}
 @media(prefers-reduced-motion:reduce){.clue,.chain li{animation:none!important}}
 .solved-count{font-size:18px;font-weight:700;color:#32e6dc}.mystery-progress{width:100%;accent-color:#8d5aff}.mystery-card p{margin:6px 0 0}
+.parts em{font-style:normal;font-weight:700;color:#32e6dc}.parts .locked em{color:#9aa6cf}.parts .locked{cursor:pointer}
