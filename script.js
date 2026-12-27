@@ -515,6 +515,7 @@ function showLogin(){
     el('button',{className:'go',textContent:'SPREMI NADIMAK',onclick:async()=>{
       const value=nickname.value.trim();if(value.length<2||value.length>20){nickname.setCustomValidity('Nadimak mora imati 2–20 znakova.');nickname.reportValidity();return}nickname.setCustomValidity('');
       const {error}=await authClient.from('profiles').upsert({id:authUser.id,nickname:value,avatar_id:profile?.avatar_id||'bolt'},{onConflict:'id'});
+      if(error?.code==='23505'){nickname.setCustomValidity('Ovaj nadimak već koristi drugi igrač. Odaberi neki drugi.');nickname.reportValidity();return}
       if(error){alert('Promjene profila trenutačno nije moguće spremiti. Pokušaj ponovno.');return}
       setProfile({...profile,nickname:value,email:authUser.email});showLogin();
     }},shell);
@@ -538,6 +539,7 @@ function showLogin(){
       if(!email.reportValidity()||!password.reportValidity())return;
       const name=nickname.value.trim();if(name.length<2||name.length>20){nickname.setCustomValidity('Nadimak mora imati 2–20 znakova.');nickname.reportValidity();return}nickname.setCustomValidity('');
       message.textContent='Izrada računa u tijeku…';const avatarId=chooseAvatar();
+      if((await authClient.rpc('nickname_free',{p_name:name})).data===false){nickname.setCustomValidity('Ovaj nadimak već koristi drugi igrač. Odaberi neki drugi.');nickname.reportValidity();return}
       const {data,error}=await authClient.auth.signUp({email:email.value.trim(),password:password.value,options:{data:{nickname:name,avatar_id:avatarId}}});
       if(error){message.textContent='Registracija nije uspjela: '+error.message;return}
       if(data.session){await loadAuthProfile(data.user);const {error:saveError}=await authClient.from('profiles').upsert({id:data.user.id,nickname:name,avatar_id:avatarId},{onConflict:'id'});if(saveError)message.textContent='Račun je izrađen, ali profil trenutačno nije moguće dovršiti. Pokušaj ponovno.';else home()}

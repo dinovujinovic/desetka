@@ -410,3 +410,4 @@ body.home-mode main.home-screen{background:transparent}
 .clue{margin:8px 0;padding:10px;border:1px dashed #384477;border-radius:8px;background:#0b0f2a;animation:enter .4s}.clue p{margin:4px 0}.clue.ok{border-color:#32e6dc}.clue small{color:#a9fff5}.riddle{font-size:20px;line-height:1.4}.mystery form{display:flex;flex-direction:column;gap:10px}
 @media(max-width:700px){.modes{grid-template-columns:1fr}}
 @media(prefers-reduced-motion:reduce){.clue,.chain li{animation:none!important}}
+.solved-count{font-size:18px;font-weight:700;color:#32e6dc}.mystery-progress{width:100%;accent-color:#8d5aff}.mystery-card p{margin:6px 0 0}

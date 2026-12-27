@@ -11,20 +11,22 @@ function shipSVG(c={}){
   const P=(d,a)=>`<path d="${d}" ${a}/>`;
   const decor=!c.decor?'':c.decor==='star'?P('M46 26l2 4h4l-3 3 1 4-4-2-4 2 1-4-3-3h4z','fill="#ffb35c"'):c.decor==='crown'?P('M40 36v-9l4 4 3-6 3 6 4-4v9z','fill="#ffd9a0"')
     :`<circle cx="44" cy="32" r="16" fill="#0d1130" stroke="#eef2ff" stroke-width="1.6"/><g transform="translate(30.4 18.4) scale(.85)">${ICONS[DECOR_CATEGORY[n(c.decor)]]||''}</g>`;
+  const [under,over]=addonLayers(c.addons);
   return `<svg viewBox="0 0 100 64" aria-hidden="true"${colors?` style="filter:drop-shadow(0 0 3px ${colors[1]})"`:''}>
   ${colors?`<defs><linearGradient id="${gradient}" x1="0" y1="0" x2="1" y2="1">${colors.map((x,i)=>`<stop offset="${i/2}" stop-color="${x}"/>`).join('')}</linearGradient></defs>`:''}
-  <g class="flame">${P(`M${engine===2?0:5} 32L22 ${25-engine}v${14+engine*2}z`,`fill="${flame}"`)}${engine?P('M2 22h14M2 42h14',`stroke="${flame}" stroke-width="2"`):''}</g>
+  ${under}<g class="flame">${P(`M${engine===2?0:5} 32L22 ${25-engine}v${14+engine*2}z`,`fill="${flame}"`)}${engine?P('M2 22h14M2 42h14',`stroke="${flame}" stroke-width="2"`):''}</g>
   ${P(WING[n(c.wings)],`fill="${paint}" opacity=".85" stroke="#eef2ff" stroke-width=".6"`)}
   <rect x="16" y="${27-engine}" width="8" height="${10+engine*2}" fill="#46539a"/>
   ${P(HULL[n(c.hull)],`fill="${paint}" stroke="#eef2ff" stroke-width="1"`)}
   ${P('M62 28h9l7 4-7 4h-9z','fill="#10132b" stroke="#32e6dc"')}${decor}
-  ${c.extra==='1'?P('M36 24V8m-5 0h10M31 12h10','stroke="#32e6dc" stroke-width="1.5"'):c.extra==='2'?P('M84 14q18 18 0 36','fill="none" stroke="#5cc8ff" stroke-width="2.5"'):''}
+  ${c.extra==='1'?P('M36 24V8m-5 0h10M31 12h10','stroke="#32e6dc" stroke-width="1.5"'):c.extra==='2'?P('M84 14q18 18 0 36','fill="none" stroke="#5cc8ff" stroke-width="2.5"'):''}${over}
   </svg>`;
 }
 const COLORS=[['Zelena','#22c55e'],['Crna','#111318'],['Bijela','#f4f6fb'],['Ljubičasta','#8d5aff'],['Plava','#2563eb'],['Crvena','#ef4444'],['Žuta','#facc15'],['Narančasta','#f97316'],['Tirkizna','#14b8a6'],['Ružičasta','#ec4899'],['Siva','#8b93a7']];
 const SLOTS={hull:'Trup',wings:'Krila',engine:'Motor',extra:'Oprema',decor:'Ukras',paint:'Boja letjelice',special:'Posebne boje'};
 function partPreview(part,config){return shipSVG({...config,[part.slot]:part.key.split(':')[1]})}
-async function hangarData(){const {data,error}=await authClient.rpc('my_hangar');if(error)throw error;return data}
+async function hangarData(){const {data,error}=await authClient.rpc('my_hangar');if(error)throw error;
+  const extra=await authClient.rpc('mystery_stats');if(extra.data?.chosen)data.config={...data.config,addons:extra.data.chosen};return data}
 async function equip(config){const {error}=await authClient.rpc('save_ship',{p_config:config});if(error)throw error;if(typeof raceRefresh==='function')raceRefresh()}
 
 FILL.hangar=async box=>{
