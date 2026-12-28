@@ -34,7 +34,7 @@ function flash(kind){if(!prefs.fx)return;const f=el('div',{className:`fx-flash $
 
 // Povezivanje s postojećim radnjama (bez mijenjanja njihove logike).
 document.addEventListener('click',e=>{const b=e.target.closest('button,summary');if(!b)return;
-  play(b.closest('.parts,.gear')?'mech':b.classList.contains('room')?'menu':b.textContent.includes('POVRATAK NA PROFIL')?'return':b.textContent.includes('NAZAD')?'close':'click')},true);
+  play(b.closest('.parts,.gear')?'mech':b.closest('.id-keys')?'menu':b.textContent.includes('POVRATAK NA PROFIL')?'return':b.textContent.includes('NAZAD')?'close':'click')},true);
 const baseQuestion=question;question=function(date){const i=currentAttempt(date).length;if(i<10)play(i?'next':'start');return baseQuestion(date)};
 const baseSummary=summary;summary=async function(...args){await baseSummary(...args);play('finish');flash('gold')};
 const baseGrade=showGrade;showGrade=points=>{baseGrade(points);if(points===MAX_SCORE){play('title');flash('gold');return}const kind=points>0?'right':'wrong';play(kind);flash(kind)};
@@ -58,7 +58,7 @@ const basePaint=paintProfileButton;paintProfileButton=function(){basePaint();
   else if(syncedUser!==authUser.id&&authClient?.auth?.updateUser)Promise.resolve(authClient.auth.updateUser({data:{prefs}})).catch(console.warn);
   syncedUser=authUser.id;
 };
-raceMenu.remove(); // postavka utrke sada je na Kontrolnom mostu
+raceMenu.remove(); // postavka utrke sada je u postavkama profila
 
 function settingsPanel(box){
   const draft={...prefs,race:raceOn()};box.replaceChildren();box.className='settings';
@@ -79,4 +79,3 @@ function settingsPanel(box){
     status.textContent='Postavke su spremljene.';play('saved');
   };
 }
-FILL.bridge=box=>settingsPanel(box);

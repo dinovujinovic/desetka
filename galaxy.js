@@ -8,25 +8,46 @@ function categoryRows(attempts,cat){
 }
 const totals=rows=>rows.reduce((t,d)=>({n:t.n+d.n,ok:t.ok+d.ok}),{n:0,ok:0});
 const percent=t=>t.n?Math.floor(100*t.ok/t.n):null;
+const catTotals=(attempts,cat)=>totals(categoryRows(attempts,cat));
+// Prsten oko planeta je točnost; planet bez odgovora ostaje u sjeni.
 function planetNode(p,i,parent,attempts){
-  const planet=el('span',{className:`planet${p[5]?' ringed':''}`},parent),t=totals(categoryRows(attempts,p[0]));
-  planet.style.cssText=`--a:${p[2]};--b:${p[3]};--s:${p[4]}px;--d:${-i*.7}s;--glow:${8+(percent(t)||0)/5}px`;
-  planet.innerHTML=surfaceSVG(p[0])+iconSVG(p[0]);
+  const t=catTotals(attempts,p[0]),planet=el('span',{className:`planet${p[5]?' ringed':''}${t.n?'':' dark'}`},parent);
+  planet.style.cssText=`--a:${p[2]};--b:${p[3]};--s:${p[4]}px;--d:${-i*.7}s;--glow:${t.n?8+percent(t)/5:0}px;--p:${percent(t)||0}`;
+  planet.innerHTML=`<i class="gauge"></i>${surfaceSVG(p[0])}${iconSVG(p[0])}`;
 }
+// Spiralna galaksija iscrtana jednom u niskoj rezoluciji; nagib i vrtnju radi CSS.
+function galaxyDisc(parent){
+  const box=el('span',{className:'disc'},parent),c=el('canvas',{width:220,height:220},box),g=c.getContext('2d');box.setAttribute('aria-hidden','true');let seed=7;const rnd=()=>(seed=seed*16807%2147483647)/2147483647;
+  for(let i=0;i<5200;i++){const r=Math.pow(rnd(),.7)*108,a=(i%3)*2.094+r*.052+(rnd()+rnd()-1)*(.95-r*.004),q=1-r/112;
+    g.globalAlpha=.12+q*.55*rnd();g.fillStyle=r<26?'#fff1c2':['#8d5aff','#5cc8ff','#ff6fb5','#46539a','#b9a7ff'][i*7%5];const d=rnd()>.93?2:1;g.fillRect(Math.round(110+Math.cos(a)*r),Math.round(110+Math.sin(a)*r),d,d)}
+}
+const explored=attempts=>PLANETS.filter(p=>catTotals(attempts,p[0]).n).length;
 function galaxyCard(parent,attempts){
-  const card=el('button',{type:'button',className:'galaxy-card',onclick:()=>openGalaxy(attempts)},parent);
-  planetNode(PLANETS[5],5,card,attempts);el('strong',{textContent:'GALAKSIJA ZNANJA'},card);el('span',{textContent:'Istraži svoje znanje kroz galaksiju kategorija'},card);
+  const card=el('button',{type:'button',className:'galaxy-card',onclick:()=>openGalaxy(attempts)},parent),view=el('span',{className:'mini'},card);
+  galaxyDisc(view);const i=Math.max(0,PLANETS.findIndex(p=>catTotals(attempts,p[0]).n));planetNode(PLANETS[i],i,view,attempts);el('strong',{textContent:'GALAKSIJA ZNANJA'},card);el('span',{textContent:`Istraženo planeta: ${explored(attempts)} / ${PLANETS.length}`},card);
 }
 function openGalaxy(attempts){
-  const layer=el('div',{className:'galaxy'},document.body);layer.setAttribute('role','dialog');layer.setAttribute('aria-label','Galaksija znanja');
-  document.documentElement.style.overflow='hidden';
-  const close=()=>{layer.remove();document.documentElement.style.overflow=''};
+  const opener=document.activeElement,layer=el('div',{className:'galaxy'},document.body);layer.setAttribute('role','dialog');layer.setAttribute('aria-modal','true');layer.setAttribute('aria-label','Galaksija znanja');
+  document.documentElement.style.overflow='hidden';let back=null;
+  const close=()=>{removeEventListener('keydown',keys);layer.remove();document.documentElement.style.overflow='';opener?.focus?.()};
+  const keys=e=>{if(!layer.isConnected)return removeEventListener('keydown',keys);
+    if(e.key==='Escape')back?back():close();
+    if(e.key==='Tab'){const all=[...layer.querySelectorAll('button')].filter(b=>b.offsetParent),end=e.shiftKey?0:all.length-1;if(all.length&&(document.activeElement===all[end]||!layer.contains(document.activeElement))){e.preventDefault();all[e.shiftKey?all.length-1:0].focus()}}};
+  addEventListener('keydown',keys);
   warp(layer,()=>{
     layer.replaceChildren();const map=el('div',{className:'universe'},layer),detail=el('div',{className:'planet-view'},layer);detail.hidden=true;
-    el('button',{type:'button',className:'secondary',textContent:'◀ POVRATAK NA PROFIL',onclick:close},map);el('h2',{textContent:'GALAKSIJA ZNANJA'},map);
-    const sky=el('div',{className:'sky'},map);
-    PLANETS.forEach((p,i)=>{const b=el('button',{type:'button',className:'world',onclick:()=>{const at=layer.scrollTop;map.hidden=true;detail.hidden=false;planetDetail(detail,p,i,attempts,()=>{detail.hidden=true;map.hidden=false;layer.scrollTop=at;b.focus()});layer.scrollTop=0}},sky);
-      planetNode(p,i,b,attempts);el('strong',{textContent:p[0]},b);el('small',{textContent:p[1]},b)});
+    const exit=el('button',{type:'button',className:'secondary',textContent:'◀ POVRATAK NA PROFIL',onclick:close},map);el('h2',{textContent:'GALAKSIJA ZNANJA'},map);
+    const list=PLANETS.map(p=>[p,catTotals(attempts,p[0])]),all=list.reduce((s,[,t])=>({n:s.n+t.n,ok:s.ok+t.ok}),{n:0,ok:0}),top=list.filter(([,t])=>t.n>=3&&t.ok).sort((a,b)=>b[1].ok/b[1].n-a[1].ok/a[1].n||b[1].n-a[1].n)[0];
+    el('p',{className:'question-note',textContent:all.n?'Svaki planet je jedna kategorija. Prsten pokazuje tvoju točnost; dodirni planet za detalje.':'Planeti se pale kad odgovoriš na prvo pitanje iz njihove kategorije.'},map);
+    facts(map,[['Istraženi planeti',`${explored(attempts)} / ${PLANETS.length}`],['Odgovorena pitanja',all.n],['Točni odgovori',all.ok],['Najjači planet',top?.[0][0]]]);
+    const sky=el('div',{className:'sky'},map);galaxyDisc(sky);['orbit in','orbit'].forEach(className=>el('i',{className},sky));
+    const sun=el('div',{className:'sun'},sky);el('strong',{textContent:all.n?`${percent(all)} %`:'—'},sun);el('small',{textContent:'ukupna točnost'},sun);
+    const worlds=PLANETS.map((p,i)=>{const t=list[i][1],inner=i<4,a=(inner?45+i*90:-90+(i-4)*40)*Math.PI/180;
+      const b=el('button',{type:'button',className:`world${t.n?'':' new'}`,onclick:()=>{const at=layer.scrollTop;map.hidden=true;detail.hidden=false;
+        back=()=>{back=null;detail.hidden=true;map.hidden=false;layer.scrollTop=at;worlds[Number(detail.dataset.at)].focus({preventScroll:true})};planetDetail(detail,p,i,attempts,()=>back());layer.scrollTop=0}},sky);
+      b.style.cssText=`--x:${(50+Math.cos(a)*(inner?21:42)).toFixed(1)}%;--y:${(50+Math.sin(a)*(inner?19:41)).toFixed(1)}%;--k:${(.82+Math.sin(a)*(inner?.06:.14)).toFixed(2)}`;
+      planetNode(p,i,b,attempts);el('strong',{textContent:p[0]},b);el('small',{textContent:t.n?`${percent(t)} % · ${t.ok}/${t.n}`:'NEISTRAŽENO'},b);return b});
+    exit.focus({preventScroll:true});
   });
 }
 // Kratki let kroz zvijezde (3,5 s), s preskakanjem.
@@ -44,14 +65,15 @@ function warp(layer,done){
   requestAnimationFrame(frame);setTimeout(finish,4200);
 }
 function planetDetail(box,p,i,attempts,back){
-  box.replaceChildren();el('button',{type:'button',className:'secondary',textContent:'◀ POVRATAK U GALAKSIJU',onclick:back},box);
-  planetNode(p,i,box,attempts);el('h2',{textContent:p[0]},box);el('p',{textContent:`Planet ${p[1]}`},box);
-  const rows=categoryRows(attempts,p[0]),t=totals(rows);
-  if(!t.n){el('p',{className:'question-note',textContent:'Ovaj planet još čeka tvoje prve odgovore. Postotak: nema dovoljno podataka.'},box);return}
-  const ring=el('div',{className:'ring',textContent:`${percent(t)} %`},box);ring.style.setProperty('--p',percent(t));ring.setAttribute('aria-label',`Točnih ${t.ok}, netočnih ili djelomičnih ${t.n-t.ok}`);
+  box.replaceChildren();box.dataset.at=i;const bar=el('div',{className:'planet-nav'},box);el('button',{type:'button',className:'secondary',textContent:'◀ POVRATAK U GALAKSIJU',onclick:back},bar).focus({preventScroll:true});
+  [[-1,'◀','Prethodni planet'],[1,'▶','Sljedeći planet']].forEach(([k,textContent,name])=>{const b=el('button',{type:'button',className:'secondary',textContent,onclick:()=>{const j=(i+k+PLANETS.length)%PLANETS.length;planetDetail(box,PLANETS[j],j,attempts,back);box.querySelector(`[aria-label="${name}"]`).focus({preventScroll:true})}},bar);b.setAttribute('aria-label',name)});
+  const rows=categoryRows(attempts,p[0]),t=totals(rows),side=el('div',{className:'planet-side'},box);planetNode(p,i,side,attempts);el('h2',{textContent:p[0]},side);el('p',{textContent:`Planet ${p[1]}`},side);
+  const main=el('div',{className:'planet-main'},box);
+  if(!t.n){el('p',{className:'question-note',textContent:'Ovaj planet još čeka tvoje prve odgovore. Upalit će se kad se kategorija pojavi u dnevnom izazovu i odgovoriš na pitanje.'},main);return}
+  el('strong',{className:'planet-pct',textContent:`${percent(t)} %`},side);el('small',{textContent:'točnost'},side);
   const day=ms=>new Date(Date.now()-ms*864e5).toISOString().slice(0,10),a=percent(totals(rows.filter(d=>d.date>day(30)))),b=percent(totals(rows.filter(d=>d.date<=day(30)&&d.date>day(60))));
-  facts(box,[['Odgovorenih',t.n],['Točnih',t.ok],['Netočnih i djelomičnih',t.n-t.ok],['Dnevnih izazova',rows.length],['Najbolji dan (prosjek bodova)',bod(Math.max(...rows.map(d=>d.points/d.n)))],['Posljednja aktivnost',rows.at(-1).date.split('-').reverse().join('.')+'.'],['Zadnjih 30 dana prema prethodnih 30',a===null||b===null?null:`${a>=b?'+':''}${a-b} postotnih bodova`]]);
-  const tabs=el('div',{className:'tabs'},box),chart=el('div',{className:'grp-chart'},box),out=el('p',{className:'question-note'},box);
+  facts(main,[['Odgovorenih',t.n],['Točnih',t.ok],['Netočnih i djelomičnih',t.n-t.ok],['Dnevnih izazova',rows.length],['Najbolji dan (prosjek bodova)',bod(Math.max(...rows.map(d=>d.points/d.n)))],['Posljednja aktivnost',rows.at(-1).date.split('-').reverse().join('.')+'.'],['Zadnjih 30 dana prema prethodnih 30',a===null||b===null?null:`${a>=b?'+':''}${a-b} postotnih bodova`]]);
+  const tabs=el('div',{className:'tabs'},main),chart=el('div',{className:'grp-chart'},main),out=el('p',{className:'question-note'},main);
   const monday=d=>{const x=new Date(`${d}T12:00:00Z`);x.setUTCDate(x.getUTCDate()-(x.getUTCDay()+6)%7);return x.toISOString().slice(0,10)};
   [['DNEVNO',d=>d],['TJEDNO',monday],['MJESEČNO',d=>d.slice(0,7)]].forEach(([label,key],k)=>{const button=el('button',{type:'button',textContent:label},tabs);button.onclick=()=>{
     tabs.querySelectorAll('button').forEach(x=>x.classList.toggle('active',x===button));chart.replaceChildren();out.textContent='Točnost kroz vrijeme. Dodirni stupac za vrijednost.';

@@ -31,7 +31,7 @@ Knowledge builds a ship. Daily answers grow a persistent space base: titles, shi
 
 - A new challenge appears at 00:00 Europe/Zagreb; an open home screen refreshes itself.
 - **Daily loop:** home, ten timed questions, result with answer review, share.
-- **Signed in:** profile as a ship with six rooms (Kontrolni most, Hangar, Arhiva titula, Kabina igrača, Komunikacijski centar, Navigacijski centar), Galaksija znanja, groups joined by invite code, optional live group race.
+- **Signed in:** profile with personal statistics and buttons to Hangar, Arhiva titula, Navigacijski centar (results of all players), Grupe and Uredi profil (identity and game settings), Galaksija znanja, groups joined by invite code, optional live group race.
 - **Misterij dana:** a separate daily mystery with five clues; requires an account.
 - A shared result link shows the friend's score on the home screen.
 
@@ -60,7 +60,7 @@ The current copy addresses the player informally as "ti".
 
 - `questions.js`: fallback question bank.
 - `avatars/`: 20 pixel avatars.
-- `ship3d.js`: pixel 3D ship model shared by the Hangar, part cards and the race. `bay3d.js`: the 3D hangar room drawn around that model on the profile deck and in the Hangar. `ship.js`: base interior. `hangar.js`, `galaxy.js`, `icons.js`: parts, planets and category icons.
+- `ship3d.js`: pixel 3D ship model shared by the Hangar, part cards and the race. `bay3d.js`: the 3D hangar room drawn around that model on the profile deck and in the Hangar. `hangar.js`, `galaxy.js`, `icons.js`: parts, planets and category icons.
 - `og-image.png`: social sharing image. `index.html`: logo mark and wordmark.
 - No player numbers, testimonials, press or benchmarks are in the repository. Do not invent any.
 

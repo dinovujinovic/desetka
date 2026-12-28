@@ -1,5 +1,5 @@
 // DESETKA: profil kao svemirska baza. Koristi postojeće podatke i funkcije.
-const ROOMS=[['bridge','Kontrolni most'],['hangar','Hangar'],['trophy','Arhiva titula'],['cabin','Kabina igrača'],['comms','Komunikacijski centar'],['nav','Navigacijski centar']];
+const ROOMS=[['hangar','Hangar'],['trophy','Arhiva titula'],['cabin','Uredi profil'],['comms','Grupe'],['nav','Navigacijski centar']];
 let baseRoom=null,baseData=null;
 const classicProfile=showLogin;
 showLogin=function(){classicProfile();if(authUser)showBase()};
@@ -13,28 +13,22 @@ function showBase(){
   // postojeći profil ostaje netaknut i seli se u kabinu
   const classic=document.createElement('div');classic.append(...app.childNodes);
   const base=el('div',{className:'base'},app),head=el('p',{className:'base-head',textContent:'TVOJA SVEMIRSKA BAZA'},base);
-  const deck=el('div',{className:'base-deck'},base),plan=el('h2',{className:'panel-title',textContent:'KARTA BAZE'},base),map=el('div',{className:'ship-map'},base),view=el('section',{className:'room-view'},base);view.hidden=true;
-  const open=async(id,button)=>{
+  const deck=el('div',{className:'base-deck'},base),view=el('section',{className:'room-view'},base);view.hidden=true;
+  const open=async id=>{
     baseRoom=id;
-    if(button){const m=map.getBoundingClientRect(),r=button.getBoundingClientRect();map.style.transformOrigin=`${r.left-m.left+r.width/2}px ${r.top-m.top+r.height/2}px`;map.classList.add('zoom');await new Promise(done=>setTimeout(done,380))}
-    if(!base.isConnected||baseRoom!==id)return;
-    deck.hidden=plan.hidden=map.hidden=true;view.hidden=false;view.replaceChildren();if(base.getBoundingClientRect().top<0)base.scrollIntoView();
-    el('button',{className:'secondary',textContent:'◀ NAZAD NA BROD',onclick:()=>{baseRoom=null;view.hidden=true;view.replaceChildren();deck.hidden=plan.hidden=map.hidden=false;fillDeck();void map.offsetWidth;map.classList.remove('zoom')}},view);
+    deck.hidden=true;view.hidden=false;view.replaceChildren();if(base.getBoundingClientRect().top<0)base.scrollIntoView();
+    el('button',{className:'secondary',textContent:'◀ NAZAD NA PROFIL',onclick:()=>{baseRoom=null;view.hidden=true;view.replaceChildren();deck.hidden=false;fillDeck()}},view);
     el('h2',{textContent:ROOMS.find(x=>x[0]===id)[1]},view);
     const box=el('div',{},view);
-    if(id==='cabin'){box.append(classic);return}
+    if(id==='cabin'){box.append(classic);let set=classic.querySelector('.settings');if(!set){set=el('section',{});classic.querySelector('.profile-logout').before(set)}settingsPanel(set);return}
     box.textContent='Učitavanje…';
     try{const data=await baseData;if(!box.isConnected)return;box.textContent='';await FILL[id](box,data)}
     catch(error){console.warn(error);box.textContent='Podaci trenutačno nisu dostupni.'}
   };
-  const stage=el('div',{className:'ship-stage'},map);stage.innerHTML=SHIP_SVG;
-  SHIP_ROOMS.forEach(([id,x,y,w,h])=>{const name=ROOMS.find(r=>r[0]===id)[1],b=el('button',{type:'button',className:`room room-${id}`},stage);
-    b.style.cssText=`left:${x/3.2}%;top:${y/2}%;width:${w/3.2}%;height:${h/2}%`;b.setAttribute('aria-label',name);el('span',{textContent:name},b);b.onclick=()=>open(id,b)});
-  if(!baseRoom)el('p',{className:'ship-hint',textContent:'Dodirni prostoriju. Na mobitelu povuci brod lijevo ili desno.'},map);
   baseData=loadBase();
-  // Izgled baze raste s postojećim titulama i odigranim izazovima.
+  // Naziv baze raste s postojećim titulama i odigranim izazovima.
   baseData.then(({attempts,know})=>{const t=know?.titles.filter(x=>x.unlocked).length||0,n=attempts.length;
-    const tier=t>=7?3:t>=3||n>=30?2:t>=1||n>=7?1:0;base.classList.add(`tier-${tier}`);head.textContent=`TVOJA SVEMIRSKA BAZA · ${['POČETNA','SREDNJA','NAPREDNA','ELITNA'][tier]}`}).catch(console.warn);
+    const tier=t>=7?3:t>=3||n>=30?2:t>=1||n>=7?1:0;head.textContent=`TVOJA SVEMIRSKA BAZA · ${['POČETNA','SREDNJA','NAPREDNA','ELITNA'][tier]}`}).catch(console.warn);
   // Paluba se puni kad se prvi put pokaže; kasnije se samo osvježi letjelica iz hangara.
   let ship=null;
   function fillDeck(){if(ship){if(hangarNow)ship.set(hangarNow);return}ship=baseDeck(deck,baseData,open)}
@@ -45,7 +39,7 @@ function baseDeck(deck,loading,open){
   const scene=el('div',{className:'bay-view deck-view'},deck),ship=shipStage(scene,()=>open('hangar')),plate=el('div',{className:'id-plate'},deck);
   avatarNode(currentProfile?.avatar_id,plate,true);const who=el('div',{},plate);el('h2',{textContent:currentProfile?.nickname||'IGRAČ'},who);const rank=el('p',{className:'id-rank',textContent:'Učitavanje…'},who);
   const since=currentProfile?.created_at;if(since)el('p',{className:'id-since',textContent:`Član od ${new Date(since).toLocaleDateString('hr-HR')}`},who);
-  const keys=el('div',{className:'id-keys'},plate);[['HANGAR','hangar','go'],['SVI REZULTATI','nav','secondary'],['UREDI PROFIL','cabin','secondary']].forEach(([textContent,id,className])=>el('button',{type:'button',className,textContent,onclick:()=>open(id)},keys));
+  const keys=el('div',{className:'id-keys'},plate);[['HANGAR','hangar','go'],['SVI REZULTATI','nav','secondary'],['GRUPE','comms','secondary'],['UREDI PROFIL','cabin','secondary']].forEach(([textContent,id,className])=>el('button',{type:'button',className,textContent,onclick:()=>open(id)},keys));
   el('h2',{className:'panel-title deck-title',textContent:'OSOBNA STATISTIKA'},deck);
   const desk=el('div',{className:'console'},deck),panel=title=>{const p=el('section',{className:'panel'},desk);el('h3',{className:'panel-title',textContent:title},p);return el('div',{textContent:'Učitavanje…'},p)};
   const stats=panel('UKUPNO'),cats=panel('KATEGORIJE'),log=panel('PRETHODNI IZAZOVI'),trend=panel('ZADNJIH 30 DANA'),won=panel('POSTIGNUĆA'),galaxy=panel('ZNANJE');
@@ -58,12 +52,11 @@ function baseDeck(deck,loading,open){
     const list=el('div',{className:'panel-list',tabIndex:0},cats);list.setAttribute('aria-label','Rezultati po kategorijama');known.forEach(([cat,c])=>statBar(list,(best.includes(cat)?'★ ':'')+cat,c.pct/100,`${c.pct} %`,`Točno ${c.ok} od ${c.n} pitanja`,'cat-row'));
     if(attempts.length){const days=el('div',{className:'panel-list',tabIndex:0},log);days.setAttribute('aria-label','Tvoji prethodni izazovi');attempts.forEach(a=>statBar(days,hrDate(a.challenge_date),a.total_score/MAX_SCORE,bod(a.total_score),`${a.correct_count}/${a.total_questions||10} točnih`))}else log.textContent=EMPTY_STATS;
     trendChart(trend,attempts);
-    const titles=know?.titles||[];facts(won,[['Titule',know?`${titles.filter(t=>t.unlocked).length} / ${titles.length}`:null],['Dijelovi letjelice',null]]);
-    if(know){el('p',{className:'won-list',textContent:know.main?.why||''},won);if(know.fresh?.length)el('p',{className:'won-list',role:'status',textContent:`★ NOVO OTKLJUČANO: ${know.fresh.join(', ')}`},won)}showCount();
+    const titles=know?.titles||[];facts(won,[['Titule',know?`${titles.filter(t=>t.unlocked).length} / ${titles.length}`:null]]);
+    if(know){el('p',{className:'won-list',textContent:know.main?.why||''},won);if(know.fresh?.length)el('p',{className:'won-list',role:'status',textContent:`★ NOVO OTKLJUČANO: ${know.fresh.join(', ')}`},won)}
     galaxyCard(galaxy,attempts);
   }).catch(error=>{console.warn(error);rank.textContent='';[stats,cats,log,trend,won,galaxy].forEach(x=>x.textContent='Podaci trenutačno nisu dostupni.')});
-  let count='';const showCount=()=>{const cell=won.querySelectorAll('.holo strong')[1];if(cell&&count)cell.textContent=count};
-  hangarData().then(data=>{hangarNow={...data.config,addons:(data.config.addons||[]).map(Number)};ship.set(hangarNow);count=`${data.parts.filter(p=>p.open).length} / ${data.parts.length}`;showCount();showParts(data)}).catch(console.warn);
+  hangarData().then(data=>{hangarNow={...data.config,addons:(data.config.addons||[]).map(Number)};ship.set(hangarNow);showParts(data)}).catch(console.warn);
   return ship;
 }
 function facts(box,rows){const g=el('div',{className:'holo'},box);rows.forEach(([label,value])=>{const c=el('div',{},g);el('small',{textContent:label},c);el('strong',{textContent:value??'—'},c)})}
