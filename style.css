@@ -95,7 +95,7 @@ footer{text-align:center;color:#69769c;font:9px 'Press Start 2P',monospace;lette
 /* Zasebna početna stranica preko cijelog zaslona */
 body.home-mode{max-width:none;padding:0;min-height:100vh;overflow-x:hidden}
 body.home-mode .topbar{position:absolute;z-index:12;top:18px;left:clamp(16px,4vw,54px);right:clamp(16px,4vw,54px);max-width:none;margin:0}
-body.home-mode .progress,body.home-mode footer{display:none!important}
+body.home-mode .progress{display:none!important}
 body.home-mode main.home-screen{width:100%;max-width:none;min-height:100vh;margin:0;padding:125px clamp(22px,8vw,130px) 65px;border:0;border-radius:0;box-shadow:none;display:flex;flex-direction:column;justify-content:center;align-items:flex-start;background:radial-gradient(ellipse at 75% 42%,#29205f 0%,#111631 38%,#080a18 78%);overflow:hidden}
 body.home-mode main.home-screen:before{height:5px}
 body.home-mode .home-screen>*{width:min(900px,100%);position:relative;z-index:1}
@@ -431,3 +431,30 @@ body.fx .mystery h3.solved{animation:fx-solve 1s ease .4s both}@keyframes fx-sol
 body.fx .planet-view>.planet{animation:fx-pop .6s ease,float 5s ease-in-out .6s infinite}
 body.fx .hangar svg{animation:fx-equip .5s ease,hover 3s ease-in-out .5s infinite}@keyframes fx-equip{from{filter:brightness(2.5) drop-shadow(0 0 12px #5cc8ff);scale:.9}}
 }
+
+/* Podnožje i pravne stranice */
+.legal-links{display:flex;justify-content:center;flex-wrap:wrap;gap:4px 34px;margin-bottom:16px}
+.legal-links a{position:relative;display:flex;align-items:center;min-height:44px;color:#b8c5e7;font:700 16px 'Rajdhani',sans-serif;letter-spacing:1px;text-decoration:none;transition:color .15s}
+.legal-links a::after{content:'';position:absolute;left:0;right:0;bottom:7px;height:2px;background:var(--cyan);scale:0 1;transition:scale .2s}
+.legal-links a:hover,.legal-links a[aria-current]{color:var(--cyan)}.legal-links a:hover::after,.legal-links a[aria-current]::after{scale:1 1}
+.legal-links a:focus-visible,.legal a:focus-visible,.legal-note a:focus-visible{outline:2px solid var(--cyan);outline-offset:4px;border-radius:3px}
+footer{line-height:1.8}body.home-mode footer{position:relative;padding:22px 18px 30px}
+.legal{overflow-wrap:break-word}
+.legal h1{margin:26px 0 14px;font:clamp(19px,3.6vw,30px)/1.45 'Press Start 2P',monospace;color:#fff;text-shadow:3px 3px 0 #5c36a5}
+.legal .hero-copy{margin-bottom:8px}
+.legal section{padding:24px 0 8px;border-top:1px solid var(--line)}.legal section:first-of-type{margin-top:24px}
+.legal h2{font-size:clamp(22px,3vw,27px);color:#fff}.legal h3{font-size:20px;color:#d9d4ff;margin:18px 0 8px}
+.legal p,.legal ul,.legal address{max-width:72ch;line-height:1.5}
+.legal ul{margin:0 0 16px;padding-left:22px;color:#c4cce5}.legal li{margin-bottom:7px}.legal li::marker{color:var(--cyan)}
+.legal strong{color:#fff}.legal address{margin-bottom:16px;font-style:normal;color:#c4cce5}
+.legal section a,.legal-note a{color:var(--cyan)}
+.legal-back{display:inline-block;padding:11px 15px;background:#111a35;border:1px solid #485783;border-bottom:4px solid #344477;border-radius:7px;color:var(--ink);font-weight:700;letter-spacing:.3px;text-decoration:none;transition:transform .12s,border-color .12s}
+.legal-back:hover{transform:translateY(-2px);border-color:var(--cyan)}section+.legal-back{margin-top:18px}
+.legal-table{margin-bottom:16px}.legal table{width:100%;border-collapse:collapse;font-size:18px;color:#c4cce5}
+.legal th,.legal td{padding:10px 12px;border:1px solid var(--line);text-align:left;vertical-align:top}.legal thead th{background:#0b1024;color:var(--cyan)}.legal tbody th{color:#fff;width:32%}
+.legal-check{padding:12px 14px;border:1px dashed var(--orange);border-radius:8px}.legal-check strong{color:var(--orange)}
+@media(max-width:600px){.legal-links{flex-direction:column;align-items:center;gap:0}.legal table,.legal tbody,.legal tr,.legal td,.legal tbody th{display:block;width:auto}.legal thead{display:none}.legal tr{margin-bottom:10px;border:1px solid var(--line);border-radius:8px}.legal tbody th,.legal td{border:0;padding:8px 12px}.legal tbody th{background:#0b1024}}
+@media(prefers-reduced-motion:reduce){.legal-links a,.legal-links a::after,.legal-back{transition:none}}
+
+/* Čista desetka */
+.score-hero.perfect{border-color:#ffd166;box-shadow:0 0 34px #ffd16655,inset 0 0 22px #ffd16622}.score-hero.perfect .big{color:#ffd166;text-shadow:0 0 18px #ffd16688,3px 3px #5536a5}

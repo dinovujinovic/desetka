@@ -37,7 +37,7 @@ document.addEventListener('click',e=>{const b=e.target.closest('button,summary')
   play(b.closest('.parts')?'mech':b.classList.contains('room')?'menu':b.textContent.includes('POVRATAK U STATISTIČKI')?'return':b.textContent.includes('NAZAD')?'close':'click')},true);
 const baseQuestion=question;question=function(date){const i=currentAttempt(date).length;if(i<10)play(i?'next':'start');return baseQuestion(date)};
 const baseSummary=summary;summary=async function(...args){await baseSummary(...args);play('finish');flash('gold')};
-const baseGrade=showGrade;showGrade=points=>{baseGrade(points);const kind=points>=100?'right':points>0?'confirm':'wrong';play(kind);flash(kind)};
+const baseGrade=showGrade;showGrade=points=>{baseGrade(points);if(points===MAX_SCORE){play('title');flash('gold');return}const kind=points>0?'right':'wrong';play(kind);flash(kind)};
 const baseDraw=drawMystery;drawMystery=(box,d,saved)=>{baseDraw(box,d,saved);const kind=d.done?'reveal':saved?'confirm':d.answered>=5?'final':d.answered?'clue':'dossier';play(kind);if(d.done||kind==='final')flash('violet')};
 const baseGalaxy=openGalaxy;openGalaxy=attempts=>{play('launch');baseGalaxy(attempts)};
 const baseWarp=warp;warp=(layer,done)=>{if(!prefs.fx){done();play('land');return}baseWarp(layer,()=>{done();play('land')});setTimeout(()=>{if(layer.querySelector('canvas'))play('fly')},450)};

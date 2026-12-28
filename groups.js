@@ -65,7 +65,7 @@ async function groupStats(id,box){
     if(!d.best.length){el('p',{className:'question-note',textContent:'Još nema dovoljno podataka.'},box)}
     const grid=el('div',{className:'best-grid'},box);
     d.best.forEach(c=>{const card=el('article',{},grid);el('h4',{textContent:c.cat},card);
-      c.winners.forEach(w=>{const row=el('div',{className:'stat-row'},card);avatarNode(w.avatar_id,row);el('strong',{textContent:w.nickname},row);el('em',{textContent:`${w.avg} (${w.ok}/${w.n})`},row)})});
+      c.winners.forEach(w=>{const row=el('div',{className:'stat-row'},card);avatarNode(w.avatar_id,row);el('strong',{textContent:w.nickname},row);el('em',{textContent:`${String(w.avg).replace('.',',')} (${w.ok}/${w.n})`},row)})});
   }catch{box.replaceChildren();fail(box,'Statistika grupe trenutačno nije dostupna.')}
   setTimeout(()=>{if(box.isConnected)groupStats(id,box)},30000);
 }
@@ -77,7 +77,7 @@ async function showMember(groupId,m){
     if(!rows.length){el('p',{className:'question-note',textContent:'Još nema rezultata otkako je član u grupi.'},s);return}
     el('p',{textContent:`Najbolji: ${m.best} | Prosjek: ${m.average}`},s);
     const chart=el('div',{className:'grp-chart',role:'img','aria-label':'Kretanje rezultata kroz vrijeme'},s);
-    [...rows].reverse().slice(-30).forEach(r=>{const bar=el('i',{title:`${hrDate(r.challenge_date)}: ${r.total_score}`},chart);bar.style.height=`${Math.max(2,r.total_score/10)}%`});
+    [...rows].reverse().slice(-30).forEach(r=>{const bar=el('i',{title:`${hrDate(r.challenge_date)}: ${r.total_score}`},chart);bar.style.height=`${Math.max(2,r.total_score)}%`});
     rows.forEach(r=>{
       const d=el('details',{className:'grp-day'},s);el('summary',{textContent:`${hrDate(r.challenge_date)}: ${r.total_score} bodova`},d);
       if(!r.answers){el('p',{textContent:'Odgovori se otključavaju kad i ti završiš izazov tog dana.'},d);return}
@@ -85,7 +85,7 @@ async function showMember(groupId,m){
         el('p',{className:'review-question',textContent:`${i+1}. ${q.questionText||'Tekst pitanja nije spremljen.'}`},c);
         el('p',{textContent:`Točan odgovor: ${q.correctAnswer||'nije spremljen'}`},c);
         el('p',{textContent:`Odgovor člana: ${q.userAnswer||'nije spremljen'}`},c);
-        el('p',{className:'review-status',textContent:`${ok?'TOČNO':Number(q.s)>0?'DJELOMIČNO TOČNO':'NETOČNO'}, ${Number(q.p)||0}/100 bodova`},c)});
+        el('p',{className:'review-status',textContent:`${ok?'TOČNO':Number(q.s)>0?'DJELOMIČNO TOČNO':'NETOČNO'}, ${Number(q.p)||0}/${MAX_QUESTION_SCORE} bodova`},c)});
     });
   }catch{fail(s)}
 }

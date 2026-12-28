@@ -59,10 +59,10 @@ const FILL={
     galaxyCard(box,data.attempts);
     facts(box,summaryOf(data));
     const from=new Date(Date.now()-30*864e5).toISOString().slice(0,10),recent=data.attempts.filter(a=>a.challenge_date>=from).sort((a,b)=>a.challenge_date.localeCompare(b.challenge_date));
-    [['Bodovi, zadnjih 30 dana',a=>a.total_score,10],['Točnost (%), zadnjih 30 dana',a=>Number(a.accuracy_percent),1]].forEach(([title,value,scale])=>{
+    [['Bodovi, zadnjih 30 dana',a=>a.total_score],['Točnost (%), zadnjih 30 dana',a=>Number(a.accuracy_percent)]].forEach(([title,value])=>{
       el('h3',{className:'section-heading',textContent:title},box);if(!recent.length){el('p',{textContent:'Nema podataka.'},box);return}
       const out=el('p',{className:'question-note',textContent:'Dodirni stupac za vrijednost.'}),chart=el('div',{className:'grp-chart'},box);box.append(out);
-      recent.forEach(a=>{const text=`${a.challenge_date.split('-').reverse().join('.')}.: ${value(a)}`,bar=el('button',{type:'button',title:text,onclick:()=>out.textContent=text},chart);bar.setAttribute('aria-label',text);bar.style.height=`${Math.max(3,value(a)/scale)}%`});
+      recent.forEach(a=>{const text=`${a.challenge_date.split('-').reverse().join('.')}.: ${value(a)}`,bar=el('button',{type:'button',title:text,onclick:()=>out.textContent=text},chart);bar.setAttribute('aria-label',text);bar.style.height=`${Math.max(3,value(a))}%`});
     });
     await renderKnowledge(el('div',{},box));
   },

@@ -65,12 +65,12 @@ function raceDraw(group,rows,me){
     if(!lane){lane=el('div',{},track);lane.dataset.id=r.id;const pos=el('div',{className:'race-pos'},lane),ship=el('div',{className:'ship'},pos);el('i',{},ship);const tag=el('span',{},ship);avatarNode(r.avatar_id,tag);el('b',{},tag);lane.dataset.points=r.points}
     const look=JSON.stringify(r.ship||{});if(lane.look!==look){lane.look=look;lane.querySelector('i').innerHTML=shipSVG(r.ship)}
     const faster=r.points>Number(lane.dataset.points);lane.dataset.points=r.points;
-    lane.className=`lane ${r.status}${r.id===me?' me':''}${r.points>=700&&r.status==='live'?' warp':''}`;
+    lane.className=`lane ${r.status}${r.id===me?' me':''}${r.points>=70&&r.status==='live'?' warp':''}`;
     const status={idle:'neaktivan',paused:'stao',done:'cilj',live:final?'u utrci':''}[r.status];
     lane.style.order=final?(r.status==='idle'?99:place(r)):'';
     const rank=final&&r.status!=='idle'?`${place(r)}. `:'';
     lane.querySelector('b').textContent=`${rank}${r.id===me?'TI':r.nickname} · ${r.status==='idle'?status:`${r.points} bod.${status?' · '+status:''}`}`;
-    const pos=lane.querySelector('.race-pos');void pos.offsetWidth;pos.style.transform=`translateX(${Math.min(100,r.points/10)}%)`;
+    const pos=lane.querySelector('.race-pos');void pos.offsetWidth;pos.style.transform=`translateX(${Math.min(100,r.points)}%)`;
     if(faster){lane.classList.add('boost');setTimeout(()=>lane.classList.remove('boost'),900)}
   });
   lanes.forEach(x=>x.remove());

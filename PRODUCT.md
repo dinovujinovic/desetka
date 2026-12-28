@@ -38,11 +38,12 @@ Knowledge builds a ship. Daily answers grow a persistent space base: titles, shi
 ## Capabilities and Constraints
 
 - **Guest play must stay:** the daily quiz is playable without an account (confirmed).
-- **Current quiz rules:** 10 questions, 35 seconds each, up to 100 points per question and 1000 in total, one attempt per day. No time deduction in the first 10 seconds. Whether these rules are fixed is undecided.
+- **Quiz rules (confirmed 2026-12-28):** 10 questions, 10 points per correct answer, 0 otherwise, 100 maximum ("ČISTA DESETKA"). 35 seconds per question; speed does not affect points. One attempt per day.
 - **Question formats:** map, choice, flags, shape, text, clues, reveal, slider, order, match, sort, multi.
 - **Current stack:** static HTML, CSS and plain JavaScript with no build step; Supabase for accounts, data and daily questions; D3 and TopoJSON for maps. Whether it must stay build-free is undecided.
 - If the remote daily set is unavailable, a local fallback question bank is used.
-- **Terminology:** dnevni izazov, niz, titula, Hangar, Galaksija znanja, Misterij dana, utrka, grupa, dosje, trag.
+- **Legal pages:** `pravila-koristenja/`, `privatnost/`, `uvjeti-koristenja/`; update them when data handling or rules change.
+- **Terminology:** čista desetka, dnevni izazov, niz, titula, Hangar, Galaksija znanja, Misterij dana, utrka, grupa, dosje, trag.
 
 ## Brand Commitments
 
