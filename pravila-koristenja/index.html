@@ -33,24 +33,29 @@
       <p>Dnevni kviz je službeni dnevni izazov od 10 pitanja. Svi igrači za isti dan dobivaju isti izazov.</p>
       <ul>
         <li>Imaš jedan službeni pokušaj dnevno.</li>
-        <li>Za svako pitanje imaš 35 sekundi. Ako vrijeme istekne, vrijedi odgovor koji je u tom trenutku odabran ili upisan; ako ga nema, pitanje je neodgovoreno.</li>
-        <li>Započeti izazov možeš nastaviti istoga dana, na istom uređaju.</li>
+        <li>Za svako pitanje imaš 35 sekundi. Odgovor moraš potvrditi prije isteka; nakon toga pitanje donosi 0 bodova.</li>
+        <li>Vrijeme otvorenog pitanja mjeri poslužitelj. Ne zaustavljaju ga ponovno učitavanje, druga kartica ni prekid veze.</li>
+        <li>Započeti izazov možeš nastaviti istoga dana. S računom i na drugom uređaju, a bez računa samo u istom pregledniku.</li>
         <li>Novi izazov stiže svaki dan u 00:00 po hrvatskom vremenu.</li>
         <li>Nakon završenog pokušaja ne možeš ponovno ostvariti službeni rezultat za isti izazov.</li>
       </ul>
-      <p>Kad si prijavljen, rezultat se sprema i povezuje s tvojim računom. Bez prijave ostaje samo u pregledniku na tvom uređaju. Ako se kasnije na tom uređaju prijaviš, završeni izazovi odigrani bez prijave povezuju se s tvojim računom, osim za dane za koje račun već ima rezultat.</p>
+      <p>Kad si prijavljen, rezultat se sprema i povezuje s tvojim računom. Bez prijave povijest rezultata ostaje u tvom pregledniku. Ako se na istom uređaju prijaviš unutar 30 dana, izazovi odigrani bez prijave povezuju se s tvojim računom, osim za dane za koje račun već ima rezultat. Ako poslužitelj nije dostupan, bez prijave možeš igrati pričuvna pitanja, ali se taj rezultat ne povezuje s računom.</p>
     </section>
     <section aria-labelledby="t3">
       <h2 id="t3">3. Bodovanje</h2>
-      <p><strong>10 pitanja × 10 bodova = 100 bodova.</strong></p>
+      <p><strong>10 pitanja × najviše 10 bodova = 100 bodova.</strong> Znanje određuje je li odgovor točan, a brzina koliko bodova donosi.</p>
       <ul>
-        <li>Točan odgovor donosi 10 bodova.</li>
+        <li>Točan odgovor u prvih 10 sekundi donosi 10 bodova.</li>
+        <li>Nakon toga vrijednost pitanja svake sekunde pada za 0,25 bodova. Na primjer, uz preostalih 20 sekundi vrijedi 8,75, a uz 10 sekundi 6,25.</li>
+        <li>U posljednjih 5 sekundi točan odgovor vrijedi 5 bodova.</li>
         <li>Netočan, nepotpun ili neodgovoren zadatak donosi 0 bodova.</li>
-        <li>Brzina odgovora ne utječe na bodove, a negativnih i dodatnih bodova nema.</li>
+        <li>Negativnih i dodatnih bodova nema.</li>
+        <li>Bodovi se računaju na dvije decimale, prema trenutku u kojem je odgovor stigao na poslužitelj.</li>
+        <li>Kad se odgovor upisuje, priznaju se i kratice, drugi nazivi i prijevodi predviđeni za to pitanje te sitne pravopisne pogreške.</li>
         <li>Ako se zadatak zbog tehničke pogreške ne može prikazati, preskače se i dobivaš njegovih 10 bodova.</li>
       </ul>
-      <p>Svih deset točnih odgovora je <strong>ČISTA DESETKA: 100/100</strong>.</p>
-      <p>Rezultati ostvareni prije uvođenja ovog bodovanja preračunati su prema broju točnih odgovora.</p>
+      <p><strong>ČISTA DESETKA</strong> je najveći mogući rezultat, 100/100 bodova. Deset točnih odgovora uz sporije odgovaranje bilježi se kao točnost 10/10, ali nije ČISTA DESETKA.</p>
+      <p>Raniji rezultati ostaju nepromijenjeni: u njima svaki točan odgovor vrijedi 10 bodova, bez obzira na vrijeme.</p>
     </section>
     <section aria-labelledby="t4">
       <h2 id="t4">4. Misterij dana</h2>

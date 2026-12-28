@@ -31,7 +31,7 @@
     </section>
     <section aria-labelledby="t2">
       <h2 id="t2">2. Koje podatke obrađujemo?</h2>
-      <p>DESETKU možeš igrati bez računa. Tada se rezultati spremaju samo u tvom pregledniku. S računom obrađujemo:</p>
+      <p>DESETKU možeš igrati bez računa. Povijest rezultata tada ostaje u tvom pregledniku, a poslužitelj radi mjerenja vremena i ocjenjivanja sprema odgovore, bodove i vremena izazova uz nasumičnu oznaku preglednika. S računom obrađujemo:</p>
       <div class="legal-table"><table>
         <thead><tr><th scope="col">Podaci</th><th scope="col">Što uključuju</th></tr></thead>
         <tbody>
@@ -39,7 +39,7 @@
           <tr><th scope="row">Podaci o prijavama</th><td>IP adresa, podaci o pregledniku i vrijeme aktivnih prijava, koje bilježi sustav za prijavu.</td></tr>
           <tr><th scope="row">Profil</th><td>Nadimak i odabrani avatar.</td></tr>
           <tr><th scope="row">Dnevni kviz</th><td>Datum, bodovi, broj točnih odgovora, prosječno vrijeme te za svako pitanje tvoj odgovor, točnost, kategorija i utrošeno vrijeme.</td></tr>
-          <tr><th scope="row">Tijek današnjeg izazova</th><td>Broj odgovorenih pitanja, trenutačni bodovi i vrijeme zadnje promjene. Bilježi se svakom prijavljenom igraču, i kad je prikaz utrke isključen.</td></tr>
+          <tr><th scope="row">Tijek današnjeg izazova</th><td>Vrijeme otvaranja pitanja, dosadašnji odgovori, broj odgovorenih pitanja, trenutačni bodovi i vrijeme zadnje promjene. Bilježi se svakom prijavljenom igraču, i kad je prikaz utrke isključen.</td></tr>
           <tr><th scope="row">Misterij dana</th><td>Tvoji odgovori te vrijeme početka i završetka.</td></tr>
           <tr><th scope="row">Grupe</th><td>Naziv grupe, pozivni kod, članstvo, datum pridruživanja i uloga administratora.</td></tr>
           <tr><th scope="row">Postignuća i letjelica</th><td>Otključane titule i dijelovi s datumom otključavanja te odabrana boja i izgled letjelice.</td></tr>
@@ -103,6 +103,8 @@
         <thead><tr><th scope="col">Zapis</th><th scope="col">Svrha</th></tr></thead>
         <tbody>
           <tr><th scope="row"><code>desetka</code></th><td>Odgovori i rezultati na ovom uređaju, nastavak započetog izazova i niz.</td></tr>
+          <tr><th scope="row"><code>desetka-guest</code></th><td>Nasumična oznaka za igru bez računa: jedan pokušaj dnevno i povezivanje rezultata ako se kasnije prijaviš.</td></tr>
+          <tr><th scope="row"><code>desetka-open</code></th><td>Početak otvorenog pitanja kad se igra bez veze s poslužiteljem.</td></tr>
           <tr><th scope="row"><code>desetka-profile</code></th><td>Nadimak, e-mail, avatar i datum izrade računa, za brži prikaz profila. Zapis ostaje na uređaju i nakon odjave.</td></tr>
           <tr><th scope="row"><code>desetka.prefs</code></th><td>Postavke zvuka i vizualnih efekata.</td></tr>
           <tr><th scope="row"><code>sb-…-auth-token</code></th><td>Prijava u račun, dok se ne odjaviš.</td></tr>
@@ -114,6 +116,7 @@
     <section aria-labelledby="t7">
       <h2 id="t7">7. Koliko dugo čuvamo podatke?</h2>
       <p>Podatke računa čuvamo dok račun postoji. Brisanjem računa iz baze se brišu profil, rezultati, odgovori, članstva, postignuća i postavke povezane s njim. Kopije u pregledniku brišeš sam.</p>
+      <p>Izazovi odigrani bez računa i nedovršeni izazovi brišu se s poslužitelja nakon 30 dana, kad netko sljedeći put pokrene dnevni kviz.</p>
       <p>Račun se trenutačno ne može obrisati u aplikaciji. Zahtjev pošalji na <a href="mailto:desetka.kviz@gmail.com">desetka.kviz@gmail.com</a>.</p>
       <p class="legal-check"><strong>Potvrditi prije objave:</strong> rokove čuvanja neaktivnih računa, zapisa o prijavama, sigurnosnih kopija i e-mail prepiske.</p>
     </section>

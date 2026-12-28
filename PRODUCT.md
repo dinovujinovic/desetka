@@ -38,8 +38,9 @@ Knowledge builds a ship. Daily answers grow a persistent space base: titles, shi
 ## Capabilities and Constraints
 
 - **Guest play must stay:** the daily quiz is playable without an account (confirmed).
-- **Quiz rules (confirmed 2026-12-28):** 10 questions, 10 points per correct answer, 0 otherwise, 100 maximum ("ČISTA DESETKA"). 35 seconds per question; speed does not affect points. One attempt per day.
-- **Question formats:** map, choice, flags, shape, text, clues, reveal, slider, order, match, sort, multi.
+- **Quiz rules (confirmed 2026-12-28):** 10 questions, 35 seconds each, at most 10 points per question, 100 maximum. A correct answer is worth 10 for the first 10 seconds, then 0.25 less per second, never below 5; wrong or late is 0. "ČISTA DESETKA" is exactly 100 points and is separate from 10/10 correct. One attempt per day. The database function `quiz()` serves questions, times, grades and scores; the browser only displays.
+- **Accepted answers:** table `answer_variants` (per question, or per official answer) with kinds odgovor, kratica, naziv, prijevod, odbij; `generated_questions.strict` turns off typo tolerance.
+- **Question formats:** the server grades choice, text, clues and reveal (the approved bank holds only choice). The offline fallback also has map, flags, shape, slider, order, match, sort, multi.
 - **Current stack:** static HTML, CSS and plain JavaScript with no build step; Supabase for accounts, data and daily questions; D3 and TopoJSON for maps. Whether it must stay build-free is undecided.
 - If the remote daily set is unavailable, a local fallback question bank is used.
 - **Legal pages:** `pravila-koristenja/`, `privatnost/`, `uvjeti-koristenja/`; update them when data handling or rules change.

@@ -49,10 +49,8 @@ button.secondary{background:#111a35;border-color:#485783}
 .category-tag{font-size:14px;letter-spacing:1.5px;text-transform:uppercase;color:#c1a2ff;border:1px solid #634c98;border-radius:5px;padding:5px 9px}
 .timer-row{display:flex;align-items:center;gap:12px;margin:0 0 23px}
 .timer{font:24px 'Press Start 2P',monospace;color:var(--green);min-width:94px;text-shadow:0 0 12px #58f29a77}
-.timer.warning{color:var(--red);animation:pulse .55s infinite}
 .timer-track{height:9px;flex:1;background:#252b4c;border-radius:20px;overflow:hidden;border:1px solid #3c4774}
 .timer-fill{height:100%;width:100%;background:linear-gradient(90deg,var(--cyan),var(--blue));transition:width .25s linear}
-.timer-fill.warning{background:linear-gradient(90deg,var(--orange),var(--red))}
 .score-chip{font-size:15px;color:var(--yellow);white-space:nowrap;font-weight:700}
 .question-title{font-size:clamp(23px,3.8vw,34px);margin:0 0 18px;color:#fff}
 .question-note{color:var(--muted);font-size:16px;margin-bottom:12px}
@@ -498,3 +496,14 @@ body:has(.hangar){max-width:1180px}main:has(.hangar){max-width:none}
 @media(prefers-reduced-motion:reduce){.lamp-tube,.bay-data,.bay-led{animation:none}.bay-room,.part{transition:none}}
 /* Letjelica u utrci: trag crta model, pa stara crta iza letjelice nije potrebna */
 .race .ship i{width:84px;height:45px;margin-left:16px}.race .ship .ship-pic{width:100%;height:100%}.race .ship:after{display:none}.race .me .ship .ship-pic{filter:drop-shadow(0 0 4px #32e6dc)}.race.final .ship i{margin-left:0}
+
+/* Vrijeme i vrijednost pitanja */
+.timer-row{--tone:#32e6dc;flex-wrap:wrap;justify-content:space-between;gap:8px 16px}.timer-row .timer-track{order:3;flex:1 0 100%}
+.timer-row .timer{font-size:15px;line-height:1.5;color:var(--tone);text-shadow:0 0 12px color-mix(in srgb,var(--tone) 45%,transparent);transition:color .8s}.timer-row .score-chip{font-variant-numeric:tabular-nums;color:var(--tone);transition:color .8s}
+.timer-row .timer-fill{background:linear-gradient(90deg,var(--blue),var(--tone))}
+.timer-row[data-phase=falling]{--tone:#ffd166}.timer-row[data-phase=falling] .timer-fill{background:linear-gradient(90deg,var(--cyan),var(--tone));animation:bar-glow 1.6s ease-in-out infinite}
+.timer-row[data-phase=low]{--tone:#ff9d57}.timer-row[data-phase=low] .timer-fill{background:linear-gradient(90deg,#ff7a3d,var(--tone));animation:bar-glow .8s ease-in-out infinite}
+.timer-row[data-phase=last]{--tone:#ff7897}.timer-row[data-phase=last] .timer-fill{background:var(--red)}.timer-row[data-phase=last] .timer{animation:pulse .55s infinite}.timer-row[data-phase=last] .timer-track{border-color:var(--red);box-shadow:0 0 14px #fb557288}
+@keyframes bar-glow{50%{filter:brightness(1.35)}}
+@media(max-width:600px){.timer-row .timer{font-size:12px}.timer-row .score-chip{font-size:14px;white-space:normal}}
+@media(prefers-reduced-motion:reduce){.timer-row .timer,.timer-row .timer-fill{animation:none!important}}.no-fx .timer-row .timer-fill{animation:none}

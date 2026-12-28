@@ -2,14 +2,8 @@
 let raceBox=null,raceTimer=null,raceOwner='',raceEnd=null;
 const raceOn=()=>!!authUser?.user_metadata?.race;
 
-function racePush(date){
-  if(!authUser||!authClient)return;
-  const r=currentAttempt(date);
-  Promise.resolve(authClient.rpc('race_push',{p_date:date,p_answers:r.map(x=>String(x.userAnswer??''))})).then(({error}={})=>{if(error)console.warn(error);else raceRefresh()},console.warn);
-}
 function raceStop(){clearTimeout(raceTimer);raceTimer=null;raceBox?.remove()}
 function raceMount(date,parent){
-  racePush(date);
   if(!raceOn()||date!==today()){raceStop();return}
   raceCreate();raceBox.classList.remove('final');
   parent.prepend(raceBox);raceRefresh();
@@ -69,7 +63,7 @@ function raceDraw(group,rows,me){
     const status={idle:'neaktivan',paused:'stao',done:'cilj',live:final?'u utrci':''}[r.status];
     lane.style.order=final?(r.status==='idle'?99:place(r)):'';
     const rank=final&&r.status!=='idle'?`${place(r)}. `:'';
-    lane.querySelector('b').textContent=`${rank}${r.id===me?'TI':r.nickname} · ${r.status==='idle'?status:`${r.points} bod.${status?' · '+status:''}`}`;
+    lane.querySelector('b').textContent=`${rank}${r.id===me?'TI':r.nickname} · ${r.status==='idle'?status:`${bod(r.points)} bod.${status?' · '+status:''}`}`;
     const pos=lane.querySelector('.race-pos');void pos.offsetWidth;pos.style.transform=`translateX(${Math.min(100,r.points)}%)`;
     if(faster){lane.classList.add('boost');setTimeout(()=>lane.classList.remove('boost'),900)}
   });

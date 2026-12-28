@@ -41,12 +41,12 @@ function facts(box,rows){const g=el('div',{className:'holo'},box);rows.forEach((
 function summaryOf({attempts,know}){
   const n=attempts.length,scores=attempts.map(a=>Number(a.total_score)||0),cats=Object.entries(know?.stats||{}).filter(([,s])=>s.n>=3).sort((a,b)=>b[1].pct-a[1].pct);
   const q=attempts.reduce((s,a)=>s+(a.total_questions||10),0),ok=attempts.reduce((s,a)=>s+(a.correct_count||0),0);
-  return [['Ukupno bodova',scores.reduce((a,b)=>a+b,0)],['Najbolji rezultat',n?Math.max(...scores):null],['Prosjek bodova',n?Math.round(scores.reduce((a,b)=>a+b,0)/n):null],['Odigrane runde',n],['Točnih odgovora',q?`${Math.round(100*ok/q)} %`:null],['Najbolja kategorija',cats[0]?.[0]],['Najslabija kategorija',cats.length>1?cats.at(-1)[0]:null]];
+  return [['Ukupno bodova',bod(scores.reduce((a,b)=>a+b,0))],['Najbolji rezultat',n?bod(Math.max(...scores)):null],['Prosjek bodova',n?bod(scores.reduce((a,b)=>a+b,0)/n):null],['Izazova 10/10 točno',attempts.filter(a=>a.correct_count===TOTAL_QUESTIONS).length],['Čistih desetki (100)',scores.filter(x=>x===MAX_SCORE).length],['Odigrane runde',n],['Točnih odgovora',q?`${Math.round(100*ok/q)} %`:null],['Najbolja kategorija',cats[0]?.[0]],['Najslabija kategorija',cats.length>1?cats.at(-1)[0]:null]];
 }
 function hero(box){const h=el('div',{className:'captain'},box);avatarNode(currentProfile?.avatar_id,h,true);el('h3',{textContent:currentProfile?.nickname||'IGRAČ'},h);return h}
 function rankList(box,rows){
   if(!rows.length){el('p',{className:'question-note',textContent:'Još nema rezultata.'},box);return}
-  rows.forEach(r=>{const place=1+rows.filter(x=>x.points>r.points).length,row=el('div',{className:`stat-row place-${place}`},box);el('b',{textContent:`${place}.`},row);avatarNode(r.avatar_id,row);el('strong',{textContent:r.nickname},row);el('em',{textContent:`${r.points} bod.`},row)});
+  rows.forEach(r=>{const place=1+rows.filter(x=>x.points>r.points).length,row=el('div',{className:`stat-row place-${place}`},box);el('b',{textContent:`${place}.`},row);avatarNode(r.avatar_id,row);el('strong',{textContent:r.nickname},row);el('em',{textContent:`${bod(r.points)} bod.`},row)});
 }
 const FILL={
   bridge(box,data){const h=hero(box);el('p',{textContent:data.know?.main.title||''},h);facts(box,summaryOf(data))},
@@ -59,10 +59,10 @@ const FILL={
     galaxyCard(box,data.attempts);
     facts(box,summaryOf(data));
     const from=new Date(Date.now()-30*864e5).toISOString().slice(0,10),recent=data.attempts.filter(a=>a.challenge_date>=from).sort((a,b)=>a.challenge_date.localeCompare(b.challenge_date));
-    [['Bodovi, zadnjih 30 dana',a=>a.total_score],['Točnost (%), zadnjih 30 dana',a=>Number(a.accuracy_percent)]].forEach(([title,value])=>{
+    [['Bodovi, zadnjih 30 dana',a=>Number(a.total_score)],['Točnost (%), zadnjih 30 dana',a=>Number(a.accuracy_percent)]].forEach(([title,value],k)=>{
       el('h3',{className:'section-heading',textContent:title},box);if(!recent.length){el('p',{textContent:'Nema podataka.'},box);return}
       const out=el('p',{className:'question-note',textContent:'Dodirni stupac za vrijednost.'}),chart=el('div',{className:'grp-chart'},box);box.append(out);
-      recent.forEach(a=>{const text=`${a.challenge_date.split('-').reverse().join('.')}.: ${value(a)}`,bar=el('button',{type:'button',title:text,onclick:()=>out.textContent=text},chart);bar.setAttribute('aria-label',text);bar.style.height=`${Math.max(3,value(a))}%`});
+      recent.forEach(a=>{const text=`${a.challenge_date.split('-').reverse().join('.')}.: ${k?`${value(a)} %`:bod(value(a))}`,bar=el('button',{type:'button',title:text,onclick:()=>out.textContent=text},chart);bar.setAttribute('aria-label',text);bar.style.height=`${Math.max(3,value(a))}%`});
     });
     await renderKnowledge(el('div',{},box));
   },
@@ -76,7 +76,7 @@ const FILL={
       const deck=el('div',{className:'deck'},room),card=el('div',{},room);
       board.members.forEach((m,i)=>{const c=el('button',{type:'button',className:'crew'},deck);c.style.cssText=`--d:${6+i%4*2}s;--w:${[0,30,60,14][i%4]}px`;avatarNode(m.avatar_id,c);el('i',{},c);el('span',{textContent:m.nickname},c);
         c.onclick=()=>{card.replaceChildren();el('h3',{textContent:m.nickname},card);const today=stats.members.find(x=>x.id===m.id)?.today,best=stats.best.filter(b=>b.winners.some(w=>w.nickname===m.nickname)).map(b=>b.cat).join(', ');
-          facts(card,[['Danas',today??'Nije igrao'],['Najbolji',m.best],['Prosjek',m.average],['Runde',m.played],['Vodi u kategorijama',best||null]])}});
+          facts(card,[['Danas',today==null?'Nije igrao':bod(today)],['Najbolji',bod(m.best)],['Prosjek',bod(m.average)],['Runde',m.played],['Vodi u kategorijama',best||null]])}});
     };
     pick.onchange=()=>draw().catch(console.warn);await draw();
     el('button',{className:'secondary',textContent:'UPRAVLJAJ GRUPAMA',onclick:showGroups},box);
