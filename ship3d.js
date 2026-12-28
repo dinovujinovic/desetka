@@ -208,14 +208,14 @@ function fields(ctx,model,view,W,H,t,front,moves={}){
 // Cijeli prizor na zadano platno.
 function draw(ctx,buf,config,view,t,opt={}){
   const{W,H}=buf,model=build(config,t),power=opt.power??.5,rear=Math.sin(view.yaw)*Math.cos(view.pitch)>.25;
-  raster(buf,model,view,opt);buf.ctx.putImageData(buf.image,0,0);
+  raster(buf,model,view,opt);buf.ctx.putImageData(buf.image,0,0);opt.under?.();
   if(opt.trail!==false&&!rear)trails(ctx,model,view,W,H,t,power,opt.moves);
   fields(ctx,model,view,W,H,t,false,opt.moves);ctx.globalAlpha=1;ctx.drawImage(buf.canvas,0,0);fields(ctx,model,view,W,H,t,true,opt.moves);
   // Gledano straga mlaz ide prema nama: kraći je da ne prekrije letjelicu.
   if(opt.trail!==false&&rear)trails(ctx,model,view,W,H,t,power*.5,opt.moves);
   return model;
 }
-const VIEW={ship:{yaw:-.55,pitch:.5},race:{yaw:-.3,pitch:.62},engine:{yaw:.62,pitch:.36},wings:{yaw:-.35,pitch:1.05},extra:{yaw:-.6,pitch:.42},decor:{yaw:-.12,pitch:1.05},side:{yaw:0,pitch:.06},front:{yaw:-Math.PI/2,pitch:.12},back:{yaw:Math.PI/2,pitch:.16},top:{yaw:0,pitch:1.5}};
+const VIEW={hangar:{yaw:-.55,pitch:.27},ship:{yaw:-.55,pitch:.5},race:{yaw:-.3,pitch:.62},engine:{yaw:.62,pitch:.36},wings:{yaw:-.35,pitch:1.05},extra:{yaw:-.6,pitch:.42},decor:{yaw:-.12,pitch:1.05},side:{yaw:0,pitch:.06},front:{yaw:-Math.PI/2,pitch:.12},back:{yaw:Math.PI/2,pitch:.16},top:{yaw:0,pitch:1.5}};
 const motion=()=>!document.body.classList.contains('no-fx')&&!matchMedia('(prefers-reduced-motion:reduce)').matches;
 
 // Mala slika letjelice. live: trag se kreće (utrka); pokretna je samo dok je na zaslonu.
