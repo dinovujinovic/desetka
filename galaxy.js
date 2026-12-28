@@ -9,6 +9,8 @@ function categoryRows(attempts,cat){
 const totals=rows=>rows.reduce((t,d)=>({n:t.n+d.n,ok:t.ok+d.ok}),{n:0,ok:0});
 const percent=t=>t.n?Math.floor(100*t.ok/t.n):null;
 const catTotals=(attempts,cat)=>totals(categoryRows(attempts,cat));
+// Najbolja kategorija: najveća točnost uz barem 3 odgovora, pri istom postotku ona s više odgovora.
+const bestPlanet=attempts=>PLANETS.map(p=>[p,catTotals(attempts,p[0])]).filter(([,t])=>t.n>=3&&t.ok).sort((a,b)=>percent(b[1])-percent(a[1])||b[1].n-a[1].n)[0];
 // Prsten oko planeta je točnost; planet bez odgovora ostaje u sjeni.
 function planetNode(p,i,parent,attempts){
   const t=catTotals(attempts,p[0]),planet=el('span',{className:`planet${p[5]?' ringed':''}${t.n?'':' dark'}`},parent);
@@ -37,7 +39,7 @@ function openGalaxy(attempts){
   warp(layer,()=>{
     layer.replaceChildren();const map=el('div',{className:'universe'},layer),detail=el('div',{className:'planet-view'},layer);detail.hidden=true;
     const exit=el('button',{type:'button',className:'secondary',textContent:'◀ POVRATAK NA PROFIL',onclick:close},map);el('h2',{textContent:'GALAKSIJA ZNANJA'},map);
-    const list=PLANETS.map(p=>[p,catTotals(attempts,p[0])]),all=list.reduce((s,[,t])=>({n:s.n+t.n,ok:s.ok+t.ok}),{n:0,ok:0}),top=list.filter(([,t])=>t.n>=3&&t.ok).sort((a,b)=>b[1].ok/b[1].n-a[1].ok/a[1].n||b[1].n-a[1].n)[0];
+    const list=PLANETS.map(p=>[p,catTotals(attempts,p[0])]),all=list.reduce((s,[,t])=>({n:s.n+t.n,ok:s.ok+t.ok}),{n:0,ok:0}),top=bestPlanet(attempts);
     el('p',{className:'question-note',textContent:all.n?'Svaki planet je jedna kategorija. Prsten pokazuje tvoju točnost; dodirni planet za detalje.':'Planeti se pale kad odgovoriš na prvo pitanje iz njihove kategorije.'},map);
     facts(map,[['Istraženi planeti',`${explored(attempts)} / ${PLANETS.length}`],['Odgovorena pitanja',all.n],['Točni odgovori',all.ok],['Najjači planet',top?.[0][0]]]);
     const sky=el('div',{className:'sky'},map);galaxyDisc(sky);['orbit in','orbit'].forEach(className=>el('i',{className},sky));

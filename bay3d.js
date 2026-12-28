@@ -54,6 +54,15 @@ const box=(x,z,w,d,h,c,y=FLOOR,o={})=>({x,z,w,d,h,c,y,...o}),THINGS=[];{
 const CREW=[[-34,-66,CYAN,0],[62,-60,rgb('#ff9d42'),1],[-82,58,VIOLET,2]],MAN=['.www.','.wgw.','.www.','ccccc','wcccw','.ccc.','.c.c.','.k.k.'];
 const STARS=Array.from({length:230},(_,i)=>{const r=k=>{const v=Math.sin((i+1)*k)*43758.5453;return v-Math.floor(v)},a=r(12.9)*2*Math.PI,e=(r(78.2)-.62)*1.3;return[Math.cos(a)*600,Math.sin(e)*600,Math.sin(a)*600,r(3.7)>.8?2:1,r(5.1)]});
 
+// Planet iza prozora: ploha i simbol najbolje kategorije iz icons.js, pretvoreni jednom u sliku niske rezolucije u četiri jačine svjetla.
+let world=null,wanted='';const TEX=150;
+function orbit(p,label){
+  wanted=p?p[0]:'';if(!p){world=null;return}if(world?.key===p[0]){world={...world,label};return}
+  const img=new Image(),svg=surfaceSVG(p[0]).replace('<svg ',`<svg xmlns="http://www.w3.org/2000/svg" width="${TEX}" height="${TEX}" `).replace(/<\/svg>$/,iconSVG(p[0]).replace('<svg ','<svg x="24" y="24" width="52" height="52" ')+'</svg>');
+  img.onload=()=>{if(wanted!==p[0])return;const c=document.createElement('canvas');c.width=c.height=TEX;const g=c.getContext('2d');g.drawImage(img,0,0,TEX,TEX);const d=g.getImageData(0,0,TEX,TEX).data;
+    world={key:p[0],label,ring:p[5]?[pack(rgb(p[2])),pack(shade(rgb(p[2]),.6))]:null,tex:[.34,.62,.88,1.08].map(k=>Uint32Array.from({length:TEX*TEX},(_,i)=>pack(shade([d[i*4],d[i*4+1],d[i*4+2]],k).map(Math.round))))}};
+  img.src='data:image/svg+xml,'+encodeURIComponent(svg);
+}
 function create(){
   let W=0,H=0,last='';const back=document.createElement('canvas'),front=document.createElement('canvas'),under=document.createElement('canvas');let bi,fi,ui,pix,fpix,upix,mask;
   const size=(w,h)=>{W=w;H=h;last='';for(const c of [back,front,under]){c.width=w;c.height=h}const get=c=>c.getContext('2d').createImageData(w,h);[bi,fi,ui]=[get(back),get(front),get(under)];[pix,fpix,upix]=[bi,fi,ui].map(x=>new Uint32Array(x.data.buffer));mask=new Uint8Array(w*h)};
@@ -64,7 +73,7 @@ function create(){
       l=Math.max(0,Math.ceil(l-.5));r=Math.min(W-1,Math.floor(r-.5));for(let x=l,i=y*W+l;x<=r;x++,i++){if(only&&mask[i]!==only)continue;const c=k&&BAYER[(y&3)*4+(x&3)]<k?b:a;if(!c)continue;out[i]=c;if(set!==undefined&&out===pix)mask[i]=set}}
   }
   function paint(v,t,lite){ // lite: bez treptanja i odraza, za slabije uređaje
-    const beat=lite?0:Math.floor(t*4),key=[v.yaw.toFixed(3),v.pitch.toFixed(3),v.scale.toFixed(2),beat].join();if(key===last)return;last=key;
+    const beat=lite?0:Math.floor(t*4),key=[v.yaw.toFixed(3),v.pitch.toFixed(3),v.scale.toFixed(2),beat,world?.key].join();if(key===last)return;last=key;
     const ca=Math.cos(v.yaw),sa=Math.sin(v.yaw),cb=Math.cos(v.pitch),sb=Math.sin(v.pitch),cx=W/2+(v.dx||0),cy=H/2+(v.dy||0),F=v.scale*D,eye=[-sa*cb*D,sb*D,ca*cb*D];
     const cam=([x,y,z])=>{const q=z*ca-x*sa;return[x*ca+z*sa,q*sb-y*cb,q*cb+y*sb]},to=p=>{const q=cam(p),s=F/(D-q[2]);return[cx+q[0]*s,cy+q[1]*s,s]};
     const open={floor:eye[1]>FLOOR,top:eye[1]<TOP};for(const s in SIDES){const{at,n}=SIDES[s],p=at(0,0);open[s]=n[0]*(eye[0]-p[0])+n[2]*(eye[2]-p[2])>0}
@@ -74,10 +83,10 @@ function create(){
     FACES.forEach(f=>{if(!f.late&&open[f.side])face(f)});
     // Svemir kroz otvore: daleke zvijezde i planet pomiču se drukčije od prozora.
     STARS.forEach(([x,y,z,r,b])=>{const q=to([x,y,z]);if(q[2]<=0)return;const px=q[0]|0,py=q[1]|0;for(let j=0;j<r;j++)for(let i=0;i<r;i++){const X=px+i,Y=py+j,n=Y*W+X;if(X>=0&&Y>=0&&X<W&&Y<H&&mask[n]===2)pix[n]=pack(b>.7?[207,224,255]:[110,124,190])}});
-    planet([-250,-70,-560],74,['#1d1a52','#33307a','#4d48a8','#6d64cf'],true);planet([600,-60,-130],46,['#123a4d','#1b5a6a','#2b8088','#46a8a4'],false);
-    function planet(p,r,tones,rings){const q=to(p),R=r*q[2],c=tones.map(h=>pack(rgb(h)));if(q[2]<=0)return;for(let y=Math.max(0,Math.floor(q[1]-R));y<=Math.min(H-1,q[1]+R);y++)for(let x=Math.max(0,Math.floor(q[0]-R*1.9));x<=Math.min(W-1,q[0]+R*1.9);x++){const n=y*W+x;if(mask[n]!==2)continue;const a=(x-q[0])/R,b=(y-q[1])/R,d=a*a+b*b;
-      if(rings){const e=a*.94+b*.34,g=(b*.94-a*.34)*4.2,o=e*e+g*g;if(o>2.1&&o<3.3&&(d>1||g>0)){pix[n]=pack(o<2.6?[141,134,230]:[92,84,180]);continue}}
-      if(d<1){const l=(.62-a*.45-b*.5+(Math.sin(b*9)>.4?.12:0))*3.2+BAYER[(y&3)*4+(x&3)]-.5;pix[n]=c[Math.max(0,Math.min(3,Math.floor(l)))]}}}
+    planet([-250,-70,-560],74,['#1d1a52','#33307a','#4d48a8','#6d64cf'],world?world.ring:[pack([141,134,230]),pack([92,84,180])],world?.tex);planet([600,-60,-130],46,['#123a4d','#1b5a6a','#2b8088','#46a8a4']);
+    function planet(p,r,tones,rings,tex){const q=to(p),R=r*q[2],c=tones.map(h=>pack(rgb(h)));if(q[2]<=0)return;for(let y=Math.max(0,Math.floor(q[1]-R));y<=Math.min(H-1,q[1]+R);y++)for(let x=Math.max(0,Math.floor(q[0]-R*1.9));x<=Math.min(W-1,q[0]+R*1.9);x++){const n=y*W+x;if(mask[n]!==2)continue;const a=(x-q[0])/R,b=(y-q[1])/R,d=a*a+b*b;
+      if(rings){const e=a*.94+b*.34,g=(b*.94-a*.34)*4.2,o=e*e+g*g;if(o>2.1&&o<3.3&&(d>1||g>0)){pix[n]=rings[o<2.6?0:1];continue}}
+      if(d<1){const l=(.62-a*.45-b*.5+(Math.sin(b*9)>.4?.12:0))*3.2+BAYER[(y&3)*4+(x&3)]-.5;const k=Math.max(0,Math.min(3,Math.floor(l)));pix[n]=tex?tex[k][((b+1)*TEX/2|0)*TEX+((a+1)*TEX/2|0)]:c[k]}}}
     FACES.forEach(f=>{if(f.late&&open[f.side])face(f)});
     // Odraz prozora i svjetiljki u ulaštenom podu
     if(open.floor&&!lite)FACES.forEach(f=>{if(!open[f.side]||!(f.tube!==undefined||f.set===2)||f.side==='top')return;const P=f.p.map(([x,y,z])=>to([x,2*FLOOR-y,z])),sky=f.set===2;fill(pix,P,0,pack(sky?rgb('#3a49a8'):PALE),sky?.13:.45,1)});
@@ -101,5 +110,5 @@ function create(){
   }
   return{size,paint,mirror,back,front};
 }
-return{create,FLOOR};
+return{create,FLOOR,orbit,world:()=>world};
 })();
