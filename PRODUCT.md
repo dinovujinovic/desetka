@@ -59,7 +59,7 @@ The current copy addresses the player informally as "ti".
 
 - `questions.js`: fallback question bank.
 - `avatars/`: 20 pixel avatars.
-- `ship.js`, `hangar.js`, `galaxy.js`, `icons.js`: ship, parts, planets and category icons.
+- `ship3d.js`: pixel 3D ship model shared by the Hangar, part cards and the race. `ship.js`: base interior. `hangar.js`, `galaxy.js`, `icons.js`: parts, planets and category icons.
 - `og-image.png`: social sharing image. `index.html`: logo mark and wordmark.
 - No player numbers, testimonials, press or benchmarks are in the repository. Do not invent any.
 
