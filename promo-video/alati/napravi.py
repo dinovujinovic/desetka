@@ -117,9 +117,21 @@ def glazba(ime, scene):
     mix = np.stack([pojas(k, 38, 17000) for k in mix.T], 1)
     spremi(ime, mix, ukupno, .74, 1.7)
 
-# --- Zvučni efekti: zvukovi igre iz fx.js (isti zapis tonova) i nekoliko novih ---
-js = open(os.path.join(P, '../../fx.js'), encoding='utf8').read()
-IGRA = {m[0]: (m[1], m[2]) for m in re.findall(r"(\w+):\[\d,'(\w+)','([^']+)'\]", js)}
+# --- Zvučni efekti: zvukovi igre i nekoliko novih ---
+# Zapis tonova igre u trenutku izrade videa (kasnija dorada zvukova u fx.js ne mijenja video).
+IGRA = {
+    'click': ('square', '660:.03'),
+    'confirm': ('square', '500:.05,750:.07'),
+    'door': ('sawtooth', 'n:.15,80>130:.3,n:.08'),
+    'final': ('sawtooth', '98:.18,104:.18,147>294:.3'),
+    'install': ('square', 'n:.05,150:.06,300:.06,600:.14'),
+    'mech': ('square', '180:.03,120:.03,240:.05'),
+    'next': ('sawtooth', '300>900:.12'),
+    'right': ('square', '784:.08,1047:.08,1568:.16'),
+    'saved': ('square', '660:.07,880:.07,1320:.12'),
+    'start': ('square', '262:.07,392:.07,523:.07,784:.14'),
+    'title': ('square', '392:.12,523:.12,659:.12,784:.3'),
+}
 def igra(ime):
     oblik, zapis = IGRA[ime]; dio = []
     for p in zapis.split(','):
