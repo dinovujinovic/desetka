@@ -64,8 +64,8 @@ const statsRoom=FILL.stats;
 FILL.stats=async(box,data)=>{
   await statsRoom(box,data);const section=el('section',{},box);el('h3',{className:'section-heading',textContent:'STATISTIKA MISTERIJA'},section);
   try{
-    const s=await mysteryStats(),rank=[[70,'Legenda misterija'],[55,'Majstor misterija'],[40,'Detektiv'],[25,'Istražitelj'],[10,'Tragač'],[0,'Početnik misterija']].find(r=>s.solved>=r[0])[1];
-    el('p',{className:'solved-count',textContent:`RIJEŠENI MISTERIJI: ${s.solved} / 70 · ${rank}`},section);el('progress',{max:70,value:s.solved,className:'mystery-progress'},section).setAttribute('aria-label','Napredak kroz zbirku');
+    const s=await mysteryStats(),rank=[[1,'Legenda misterija'],[.8,'Majstor misterija'],[.6,'Detektiv'],[.4,'Istražitelj'],[.2,'Tragač'],[0,'Početnik misterija']].find(r=>s.solved>=Math.ceil(r[0]*s.total))[1];
+    el('p',{className:'solved-count',textContent:`RIJEŠENI MISTERIJI: ${s.solved}/${s.total} (${s.total?Math.round(100*s.solved/s.total):0} %) · ${rank}`},section);el('progress',{max:s.total,value:s.solved,className:'mystery-progress'},section).setAttribute('aria-label','Napredak kroz zbirku');
     facts(section,[['Započeti',s.started],['Dovršeni',s.finished],['Potpuno točni',s.perfect],['Pogođeno rješenje',s.final],['Prosjek točnih tragova',s.avg_clues],['Uspješnost',s.success===null?null:`${s.success} %`],['Najbolji niz riješenih',s.best_streak],['Trenutačni niz dana',s.streak],['Prosječno vrijeme',s.seconds===null?null:`${Math.floor(s.seconds/60)} min ${s.seconds%60} s`]]);
     if(s.recent.length){el('p',{textContent:'Zadnji dosjei (točnih koraka od 6)'},section);const chart=el('div',{className:'grp-chart'},section);s.recent.forEach(r=>{const bar=el('i',{title:`${r.day}: ${r.score}/6`},chart);bar.style.height=`${Math.max(4,r.score/6*100)}%`})}
   }catch(error){console.warn(error);el('p',{textContent:'Statistika misterija trenutačno nije dostupna.'},section)}
