@@ -1,0 +1,16 @@
+/* Zajednički izgled. Boje i fontovi preuzeti su iz style.css i logotipa igre. */
+:root{--noc:#090b1c;--ploca:#0e1330;--ploca2:#151b40;--rub:#46539a;--cijan:#32e6dc;--ljub:#5a35c9;--ljub2:#8d5aff;--sjena:#5536a5;--zlato:#ffd166;--bijela:#f4f7ff;--tinta:#0d1130}
+.scena{position:absolute;inset:0;overflow:hidden;background:var(--noc);color:var(--bijela)}
+.scena *{box-sizing:border-box;margin:0;padding:0}
+.px{font-family:'Press Start 2P',monospace;font-weight:400;line-height:1;white-space:nowrap;position:absolute;left:0;width:1080px;text-align:center;text-shadow:.07em .07em 0 var(--sjena)}
+.px>span{display:inline-block;margin-right:-.125em}
+.tamna{color:var(--tinta);text-shadow:none}
+.raj{font-family:'Rajdhani',sans-serif;font-weight:700;position:absolute;left:0;width:1080px;text-align:center;line-height:1.1}
+.pun{position:absolute;inset:0}
+.kv{position:relative}
+.kv svg{position:absolute;left:0;top:-.5em;width:.875em;height:.375em;overflow:visible}
+.niz{position:absolute;display:flex;gap:12px;left:160px;width:760px;height:52px}
+.niz i{flex:1;background:var(--ploca2);border:4px solid var(--rub)}
+canvas{image-rendering:pixelated}
+.raster{position:absolute;inset:0;width:1080px;height:1920px}
+

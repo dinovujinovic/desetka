@@ -1,0 +1,38 @@
+<template>
+  <style>
+    #sutra-dani{position:absolute;left:130px;top:960px;width:820px;display:grid;grid-template-columns:repeat(7,1fr);gap:14px}
+    #sutra-dani div{height:190px;background:#241a5e;border:6px solid #6f58c9;display:flex;flex-direction:column;align-items:center;justify-content:space-around;padding:14px 0}
+    #sutra-dani b{font:700 40px/1 'Rajdhani',sans-serif;color:#d9d2ff}
+    #sutra-dani i{width:56px;height:56px;display:block;background:#17103f}
+    #sutra-dani .ok i{background:var(--cijan)}
+    #sutra-sat{background:var(--tinta);position:absolute;left:130px;top:1190px;width:820px;height:190px;border:8px solid var(--cijan)}
+  </style>
+  <div id="root" class="scena" data-composition-id="sutra" data-width="1080" data-height="1920" style="background:#35208a">
+    <canvas class="raster" data-boja="#26156b" data-layout-ignore></canvas>
+    <div id="sutra-kam" class="pun">
+      <div id="sutra-a" class="pun">
+        <p class="px" id="sutra-1" style="top:360px;font-size:122px"><span>JEDAN</span></p>
+        <p class="px" id="sutra-2" style="top:550px;font-size:122px"><span>IZAZOV</span></p>
+        <p class="px" id="sutra-3" style="top:750px;font-size:94px;color:var(--cijan)"><span>DNEVNO.</span></p>
+      </div>
+      <div id="sutra-b" class="pun">
+        <p class="px" id="sutra-4" style="top:350px;font-size:68px"><span>NOVI IZAZOV.</span></p>
+        <p class="px" id="sutra-5" style="top:500px;font-size:150px;color:var(--zlato)"><span>NOVA</span></p>
+        <p class="px" id="sutra-6" style="top:720px;font-size:88px;color:var(--zlato)"><span>PRILIKA.</span></p>
+      </div>
+      <div id="sutra-dani"><div class="ok"><b>PON</b><i></i></div><div class="ok"><b>UTO</b><i></i></div><div class="ok"><b>SRI</b><i></i></div><div class="ok" id="sutra-danas"><b>ČET</b><i></i></div><div id="sutra-novi"><b>PET</b><i></i></div><div><b>SUB</b><i></i></div><div><b>NED</b><i></i></div></div>
+      <div id="sutra-sat"></div>
+      <p class="px" style="top:1240px;font-size:92px;color:var(--cijan);text-shadow:none"><span id="sutra-t">23:59:56</span></p>
+    </div>
+  </div>
+  <script>
+    {const tl=gsap.timeline({paused:true}),r=FILM.q('[data-composition-id="sutra"]');FILM.kvacice(r);FILM.raster(tl,3.2,r);const s=FILM.q('#sutra-t');
+    FILM.crtaj(tl,3.2,t=>{s.textContent=t<1.599?`23:59:5${6+Math.floor(t/.4+.01)}`:'00:00:00'});
+    [['#sutra-1',.02],['#sutra-2',.15],['#sutra-3',.28]].forEach(([id,t])=>FILM.udar(tl,id,t,1.5));
+    tl.set('#sutra-a',{autoAlpha:0},1.6).fromTo('#sutra-b',{autoAlpha:0},{autoAlpha:1,duration:.01},1.6);
+    [['#sutra-4',1.6],['#sutra-5',1.8],['#sutra-6',2]].forEach(([id,t])=>FILM.udar(tl,id,t,1.8));FILM.trzaj(tl,'#sutra-kam',1.64,26);
+    tl.to('#sutra-novi',{backgroundColor:'#ffd166',borderColor:'#fff2c9',duration:.01},1.6).to('#sutra-novi b',{color:'#0d1130',duration:.01},1.6).to('#sutra-novi i',{backgroundColor:'#0d1130',duration:.01},1.6).to('#sutra-sat',{borderColor:'#ffd166',duration:.01},1.6).to(s,{color:'#ffd166',duration:.01},1.6);
+    tl.fromTo('#sutra-novi',{y:0},{y:-26,duration:.13,ease:'power3.out'},1.62).to('#sutra-novi',{y:0,duration:.2,ease:'bounce.out'},1.76);
+    window.__timelines['sutra']=tl}
+  </script>
+</template>

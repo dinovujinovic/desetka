@@ -1,0 +1,34 @@
+<template>
+  <style>
+    #bodovi-zlato{background:var(--zlato)}
+    #bodovi-konfeti{position:absolute;inset:0;width:1080px;height:1920px}
+    #bodovi-okvir{position:absolute;left:150px;top:1080px;width:780px;box-shadow:16px 16px 0 #b98a24}
+    #bodovi-c,#bodovi-d{color:#3d1fa3;text-shadow:.07em .07em 0 #fff}
+  </style>
+  <div id="root" class="scena" data-composition-id="bodovi" data-width="1080" data-height="1920" style="background:var(--ploca)">
+    <div id="bodovi-a" class="pun"><canvas class="raster" data-boja="#1b2350" data-layout-ignore></canvas>
+      <p class="px" id="bodovi-broj" style="top:520px;font-size:250px;color:var(--cijan)"><span id="bodovi-n">0</span></p>
+      <p class="px" style="top:860px;font-size:96px"><span>/ 100</span></p>
+      <div class="niz" id="bodovi-niz" style="top:1060px"><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i></div>
+    </div>
+    <div id="bodovi-zlato" class="pun"><canvas class="raster" data-boja="#ffb347" data-layout-ignore></canvas>
+      <canvas id="bodovi-konfeti" width="1080" height="1920" data-layout-ignore></canvas>
+      <p class="px tamna" id="bodovi-100" style="top:340px;font-size:90px"><span>100 / 100</span></p>
+      <p class="px" id="bodovi-c" style="top:560px;font-size:150px"><span>ČISTA</span></p>
+      <p class="px" id="bodovi-d" style="top:790px;font-size:108px"><span>DESETKA!</span></p>
+      <img id="bodovi-okvir" src="assets/sucelje/rezultat-okvir.png" alt="">
+    </div>
+  </div>
+  <script>
+    {const tl=gsap.timeline({paused:true}),r=FILM.q('[data-composition-id="bodovi"]');FILM.kvacice(r);FILM.raster(tl,3.2,r);
+    const n=FILM.q('#bodovi-n'),c=FILM.q('#bodovi-konfeti').getContext('2d'),COL=['#5a35c9','#32e6dc','#ffffff','#0d1130','#ff9d42'];
+    FILM.crtaj(tl,3.2,t=>{n.textContent=Math.min(100,Math.floor(100*Math.pow(FILM.clamp(t/1.5),1.35)+.001));
+      c.clearRect(0,0,1080,1920);const d=t-1.6;if(d>0&&d<1.4)for(let i=0;i<90;i++){const a=FILM.rnd(i)*6.28,v=500+FILM.rnd(i+40)*1300,x=540+Math.cos(a)*v*FILM.out(FILM.clamp(d/1.1)),y=760+Math.sin(a)*v*FILM.out(FILM.clamp(d/1.1))+d*d*500,s=d>1?16:16+16*(i%3);c.fillStyle=COL[i%5];c.fillRect(Math.round(x/16)*16,Math.round(y/16)*16,s,s)}});
+    // deset pitanja po deset bodova: polje se upali kad brojčanik prijeđe desetinu
+    r.querySelectorAll('#bodovi-niz i').forEach((e,i)=>tl.to(e,{backgroundColor:'#32e6dc',borderColor:'#a9fff5',duration:.01},1.5*Math.pow((i+1)/10,1/1.35)));
+    tl.fromTo('#bodovi-zlato',{autoAlpha:0},{autoAlpha:1,duration:.01},1.6);
+    FILM.udar(tl,'#bodovi-100',1.6,3);FILM.udar(tl,'#bodovi-c',1.8,2.4);FILM.udar(tl,'#bodovi-d',2,2.4);FILM.trzaj(tl,'#bodovi-zlato',1.64,34);FILM.trzaj(tl,'#bodovi-zlato',2.04,20);
+    tl.fromTo('#bodovi-okvir',{y:900},{y:0,duration:.45,ease:'expo.out'},2.1);
+    window.__timelines['bodovi']=tl}
+  </script>
+</template>

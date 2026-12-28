@@ -1,0 +1,12 @@
+{
+  "name": "desetka-promo",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "dev": "npx --yes hyperframes@0.10.80 preview",
+    "check": "npx --yes hyperframes@0.10.80 check",
+    "render:35": "npx --yes hyperframes@0.10.80 render . -c index.html -o ../final/desetka-tiktok-35s.mp4 --fps 30 --quality delivery --keyframe-interval 2",
+    "render:15": "npx --yes hyperframes@0.10.80 render . -c compositions/reels-15.html -o ../final/desetka-reels-15s.mp4 --fps 30 --quality delivery --keyframe-interval 2",
+    "render:20": "npx --yes hyperframes@0.10.80 render . -c compositions/reels-20.html -o ../final/desetka-reels-20s.mp4 --fps 30 --quality delivery --keyframe-interval 2"
+  }
+}
