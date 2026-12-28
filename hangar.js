@@ -1,6 +1,6 @@
 // DESETKA: Hangar – servisni centar u kojem se letjelica pregledava, okreće i oprema. Model je u ship3d.js.
 const COLORS=[['Zelena','#22c55e'],['Crna','#111318'],['Bijela','#f4f6fb'],['Ljubičasta','#8d5aff'],['Plava','#2563eb'],['Crvena','#ef4444'],['Žuta','#facc15'],['Narančasta','#f97316'],['Tirkizna','#14b8a6'],['Ružičasta','#ec4899'],['Siva','#8b93a7']];
-const SLOTS={engine:'Motori',wings:'Krila',extra:'Oprema',decor:'Ukrasi',hull:'Trup',paint:'Boja letjelice',special:'Posebne boje'};
+const SLOTS={engine:'Motori',wings:'Krila',extra:'Oprema',decor:'Ukrasi',paint:'Boje',hull:'Trup'};
 const BASIC={hull:['Početni trup','Uravnotežen trup s kojim svaka letjelica kreće.'],wings:['Klasična retro krila','Kratka krila sa svijetlim vrhovima i repnom perajom.'],engine:['Standardni motor','Ravan plavi energetski trag.'],extra:['Bez opreme','Čista leđa letjelice.'],decor:['Bez ukrasa','Letjelica bez amblema.']};
 // Što se na letjelici vidi. Naziv, uvjeti i napredak dolaze iz baze.
 const EFFECT={'hull:1':'Dug i uzak trup s bočnim stabilizatorima na nosu.','hull:2':'Širok trup s bočnim modulima i osvijetljenim prozorima.',
@@ -20,12 +20,12 @@ const slotView=slot=>({engine:'engine',wings:'wings',extra:'extra',decor:'decor'
 const partPicture=(part,config)=>SHIP3D.picture(look(part,config),part.key==='addon:25'?{view:'engine',power:.7}:part.key==='addon:30'||part.key==='addon:70'?{view:'ship',zoom:1.2}:{view:slotView(part.slot),zoom:part.slot==='decor'?1.35:part.slot==='wings'?1.05:1.2,power:.45,dx:part.slot==='engine'?12:6});
 
 // Interaktivni prikaz: povlačenje okreće, dodir dijela otvara njegovu kategoriju.
-function shipStage(box,onPart){
+function shipStage(box,onPart,aside=()=>0){ // aside: širina koju desno prekriva ormar s dijelovima
   const canvas=el('canvas',{className:'bay-ship',tabIndex:0},box),ctx=canvas.getContext('2d'),room=BAY3D.create(),tip=el('span',{className:'bay-tip',hidden:true},box);
   canvas.setAttribute('role','img');canvas.setAttribute('aria-label','Tvoja letjelica. Strelicama je okreni, tipkama plus i minus približi ili udalji.');
   let config={},next=null,swap=null,buf=null,view={...SHIP3D.VIEW.hangar,zoom:1},goal={...view},power=.45,boost=0,flying=0,fly=false,hot='',dirty=true,last=0,cost=0,coarse=0,seen=true,rest=false,lite=(navigator.hardwareConcurrency||4)<=2||(navigator.deviceMemory||4)<=2;
   const slots={engine:{o:[-30,0,0]},wings:{o:[0,0,0],side:24},extra:{o:[0,26,0]},decor:{o:[0,14,0]},hull:{o:[0,0,0]}},anchor={engine:[-33,0,0],wings:[-12,2,14],extra:[-20,9,0],decor:[-6,10,0],hull:[4,4,0]};
-  const size=()=>{const pixel=(box.clientWidth<520?1.5:2)+coarse,w=Math.max(120,Math.round(box.clientWidth/pixel)),h=Math.max(90,Math.round(box.clientHeight/pixel));if(buf?.W===w&&buf.H===h)return;canvas.width=w;canvas.height=h;buf=SHIP3D.buffer(w,h);room.size(w,h);dirty=true};size();
+  const size=()=>{const pixel=(box.clientWidth<520?1.5:2)+coarse,w=Math.max(120,Math.round(box.clientWidth/pixel)),h=Math.max(90,Math.round(box.clientHeight/pixel));if(buf?.W===w&&buf.H===h)return;canvas.width=w;canvas.height=h;buf=SHIP3D.buffer(w,h);room.size(w,h);dirty=true};let side=0;size();
   const names=c=>{const m=new Map(['hull','wings','engine','extra','decor'].map(k=>[k,k==='decor'?(c.decor?c.decor+'|'+(c.spot||''):''):String(c[k]||'')]));(c.addons||[]).forEach(a=>m.set('addon:'+a,'1'));return m};
   function show(c,install){
     if(next){config=next;next=null}
@@ -42,7 +42,7 @@ function shipStage(box,onPart){
       if(e<out){phase='out';swap.out.forEach(x=>opt.moves[x]=move(x,1-e/out))}
       else if(e<out+length+260){phase='in';shown=next;k=Math.min(1,(e-out)/length);const eased=1-Math.pow(1-k,3);if(k<1)swap.in.forEach(x=>opt.moves[x]=move(x,eased));k=(e-out)/(length+260)}
       else{config=shown=next;next=null;swap=null}}
-    const S=Math.min(W/128,H/76)*view.zoom,bob=SHIP3D.motion()&&!drag?Math.round(Math.sin(t*1.6)*S*1.3):0,v={yaw:view.yaw,pitch:view.pitch,scale:S,dx:W*.035*Math.cos(view.yaw),dy:bob-H*.02};
+    side=Math.round(aside()*W/(box.clientWidth||W));const S=Math.min((W-side)/128,H/76)*view.zoom,bob=SHIP3D.motion()&&!drag?Math.round(Math.sin(t*1.6)*S*1.3):0,v={yaw:view.yaw,pitch:view.pitch,scale:S,dx:(W-side)*.035*Math.cos(view.yaw)-side/2,dy:bob-H*.02};
     const hall={...v,dy:-H*.02},there=1-flying;ctx.clearRect(0,0,W,H);if(there>.02){room.paint(hall,t,lite);ctx.globalAlpha=there;ctx.drawImage(room.back,0,0);ctx.globalAlpha=1}const b=SHIP3D.brush(ctx,v,W,H);
     if(flying>.02){for(let i=0;i<46;i++){const p=SHIP3D.frac(SHIP3D.rnd(i)+t*(.35+SHIP3D.rnd(i+99)*.9)),x=130-p*260,y=(SHIP3D.rnd(i+200)-.5)*150,z=(SHIP3D.rnd(i+300)-.5)*190,c=['#ffffff','#8fd8ff','#b79bff'][i%3];b.line([[x,y,z],[x+3+flying*14,y,z]],c,.75*flying)}}
     if(there>.02&&!lite){const y=BAY3D.FLOOR;for(let i=0;i<10;i++){const a=i*.63+t*.3,p=SHIP3D.frac(SHIP3D.rnd(i)+t*.22);b.dot(Math.cos(a)*40,y+p*18,Math.sin(a)*40,.4,'#32e6dc',(1-p)*.6*there)}}
@@ -65,7 +65,7 @@ function shipStage(box,onPart){
   }
   const hit=e=>{const r=canvas.getBoundingClientRect(),x=Math.floor((e.clientX-r.left)/r.width*buf.W),y=Math.floor((e.clientY-r.top)/r.height*buf.H);
     for(let d=0;d<5;d++)for(let j=-d;j<=d;j++)for(let i=-d;i<=d;i++){if(Math.max(Math.abs(i),Math.abs(j))!==d)continue;const X=x+i,Y=y+j,tag=X>=0&&Y>=0&&X<buf.W&&Y<buf.H?SHIP3D.tags[buf.id[Y*buf.W+X]]:'';if(tag)return SHIP3D.slotOf(tag)}return''};
-  const hover=(slot,e)=>{if(slot!==hot){hot=slot;dirty=true}tip.hidden=!slot;canvas.style.cursor=slot?'pointer':'grab';if(slot){const r=box.getBoundingClientRect();tip.textContent=SLOTS[slot];tip.style.left=`${Math.min(r.width-120,Math.max(4,e.clientX-r.left+12))}px`;tip.style.top=`${Math.max(4,e.clientY-r.top-30)}px`}};
+  const hover=(slot,e)=>{if(slot!==hot){hot=slot;dirty=true}tip.hidden=!slot;canvas.style.cursor=slot?'pointer':'grab';if(slot){const r=box.getBoundingClientRect();tip.textContent=SLOTS[slot];tip.style.left=`${Math.min(r.width-aside()-120,Math.max(4,e.clientX-r.left+12))}px`;tip.style.top=`${Math.max(4,e.clientY-r.top-30)}px`}};
   const turn=(yaw,pitch)=>{goal.yaw+=yaw;goal.pitch=Math.max(-.6,Math.min(1.5,goal.pitch+pitch));dirty=true},zoom=k=>{goal.zoom=Math.max(.7,Math.min(2.6,goal.zoom*k));dirty=true};
   const gap=()=>{const [a,b]=[...touches.values()];return Math.hypot(a[0]-b[0],a[1]-b[1])};
   canvas.onpointerdown=e=>{canvas.setPointerCapture(e.pointerId);touches.set(e.pointerId,[e.clientX,e.clientY]);drag={x:e.clientX,y:e.clientY,moved:touches.size>1?99:0,gap:touches.size>1?gap():0}};
@@ -94,9 +94,9 @@ function raceDemo(box){
 FILL.hangar=async box=>{
   const data=await hangarData();if(!box.isConnected)return;
   let config={...data.config,addons:(data.config.addons||[]).map(Number)},saved=config,slot='engine',preview=null,queue=Promise.resolve();
-  const root=el('div',{className:'hangar'},box),bay=el('div',{className:'bay'},root),top=el('div',{className:'bay-top'},bay),scene=el('div',{className:'bay-view'},top);
-  const stage=shipStage(scene,key=>{open(key);tabs.querySelector('.active')?.scrollIntoView({block:'nearest',behavior:SHIP3D.motion()?'smooth':'auto'})}),versus=el('div',{className:'bay-compare',hidden:true},scene),bar=el('div',{className:'bay-preview',hidden:true},scene),demo=raceDemo(top);let before=null;hangarNow=config;
-  const tools=el('div',{className:'bay-tools'},bay),status=el('p',{className:'question-note',role:'status'},bay),fitted=el('div',{className:'fitted'},bay),shop=el('div',{className:'shop'},root),tabs=el('div',{className:'tabs'},shop),spots=el('div',{className:'spots'},shop),list=el('div',{className:'gear'},shop);
+  const root=el('div',{className:'hangar'},box),wide=matchMedia('(min-width:901px)'),top=el('div',{className:'bay-top'},root),scene=el('div',{className:'bay-view'},top);
+  const stage=shipStage(scene,key=>{open(key);tabs.querySelector('.active')?.scrollIntoView({block:'nearest',behavior:SHIP3D.motion()?'smooth':'auto'})},()=>wide.matches?rack.offsetWidth+12:0),versus=el('div',{className:'bay-compare',hidden:true},scene),bar=el('div',{className:'bay-preview',hidden:true},scene),demo=raceDemo(top);let before=null;hangarNow=config;
+  const tools=el('div',{className:'bay-tools'},root),status=el('p',{className:'question-note',role:'status'},root),tabs=el('div',{className:'terminals'},root),rack=el('section',{className:'rack'},root),head=el('div',{className:'rack-head'},rack),spots=el('div',{className:'spots'},rack),list=el('div',{className:'gear'},rack);
   const button=(parent,textContent,onclick,label)=>{const b=el('button',{type:'button',textContent,onclick},parent);if(label)b.setAttribute('aria-label',label);return b};
   [['3/4','hangar','Kosi pogled'],['BOK','side','Pogled s boka'],['SPRIJEDA','front','Pogled sprijeda'],['STRAGA','back','Pogled straga'],['ODOZGO','top','Pogled odozgo']].forEach(([text,view,label])=>button(tools,text,()=>stage.look(view),label));
   button(tools,'−',()=>stage.zoom(1/1.25),'Udalji');button(tools,'+',()=>stage.zoom(1.25),'Približi');
@@ -136,9 +136,14 @@ FILL.hangar=async box=>{
     bar.hidden=!preview;bar.replaceChildren();scene.classList.toggle('previewing',!!preview);
     if(preview){const part=preview;el('span',{textContent:`PREGLED: ${part.name}${part.open?"":" (zaključano)"}`},bar);if(part.open)button(bar,'OPREMI',()=>fit(part));button(bar,'ZATVORI',shut)}
     cards.forEach(c=>c());spots.hidden=slot!=='decor'||!config.decor;[...spots.querySelectorAll('button')].forEach(b=>b.setAttribute('aria-pressed',String((config.spot||'')===b.value)));
-    fitted.replaceChildren();el('strong',{textContent:'OPREMLJENO'},fitted);
-    ['engine','wings','extra','decor','hull'].forEach(k=>{const own=data.parts.filter(p=>p.slot===k&&isOn(p)).map(p=>p.name);if(!config[k]&&['engine','wings','hull'].includes(k))own.unshift(BASIC[k][0]);
-      const b=button(fitted,'',()=>open(k));el('small',{textContent:SLOTS[k]},b);el('span',{textContent:own.join(', ')||'ništa'},b)});
+    [...tabs.children].forEach(b=>{const s=stock(b.value);b.querySelector('.own').textContent=`Posjeduješ: ${s.own}/${s.all}`;b.querySelector('.on').textContent=`Opremljeno: ${s.on||'ništa'}`;b.querySelector('.off').textContent=s.all-s.own?`Zaključano: ${s.all-s.own}`:'Sve otključano'});
+    const s=stock(slot);head.replaceChildren();el('h3',{textContent:SLOTS[slot].toUpperCase()},head);el('span',{textContent:`${s.own}/${s.all} otključano · ${s.all-s.own} zaključano`},head);
+  }
+  // Brojke dolaze iz kataloga i otključanih dijelova u bazi; standardni motor, krila, trup i obične boje igrač uvijek ima.
+  function stock(k){
+    const parts=data.parts.filter(p=>p.slot===k),basic=k==='paint'?COLORS.length:['engine','wings','hull'].includes(k)?1:0,on=parts.filter(isOn).map(p=>p.name);
+    if(k==='paint'&&!on.length)on.push(COLORS.find(c=>c[1]===(config.paint||'#8d5aff'))?.[0]||'vlastita');else if(basic&&k!=='paint'&&!config[k])on.unshift(BASIC[k][0]);
+    return{all:parts.length+basic,own:parts.filter(p=>p.open).length+basic,on:on.join(', ')};
   }
   function card(name,text,art,{on,open=true,reqs=[],peek:see,fit:put,drop:off}){
     const box=el('article',{className:'part'},list),view=el('button',{type:'button',className:'part-art',onclick:see},box);view.setAttribute('aria-label',`Pregledaj: ${name}`);
@@ -152,15 +157,13 @@ FILL.hangar=async box=>{
   function open(key){
     slot=key;const had=preview;preview=null;if(had)stage.show(config);status.textContent='';stage.look(slotView(slot));cards=[];list.replaceChildren();
     [...tabs.children].forEach(b=>{b.classList.toggle('active',b.value===slot);b.setAttribute('aria-pressed',String(b.value===slot))});
-    list.className=`gear${slot==='paint'?' swatches':''}`;
-    if(slot==='paint')COLORS.forEach(([name,hex])=>{const b=button(list,name,()=>commit({...config,paint:hex},`Boja: ${name}.`));const i=el('i',{},b);i.style.background=hex;cards.push(()=>{const on=(config.paint||'#8d5aff')===hex;b.className=on?'active':'';b.setAttribute('aria-pressed',String(on))})});
-    else{
-      if(BASIC[slot]){const [name,text]=BASIC[slot],basic={key:`${slot}:`,slot,name,open:true};card(name,text,()=>partPicture(basic,config),{on:()=>!config[slot],peek:()=>peek(basic),fit:()=>commit({...config,[slot]:''},`${name}.`)})}
-      data.parts.filter(p=>slot==='special'?p.slot==='paint':p.slot===slot).forEach(p=>card(p.name,EFFECT[p.key]||(p.slot==='paint'?'Prijelaz triju boja preko cijele letjelice.':p.desc),()=>partPicture(p,config),{on:()=>isOn(p),open:p.open,reqs:p.reqs,peek:()=>peek(p),fit:()=>fit(p),drop:()=>drop(p)}));
-    }
+    if(slot==='paint'){const pots=el('div',{className:'swatches'},list);COLORS.forEach(([name,hex])=>{const b=button(pots,name,()=>commit({...config,paint:hex},`Boja: ${name}.`));const i=el('i',{},b);i.style.background=hex;cards.push(()=>{const on=(config.paint||'#8d5aff')===hex;b.className=on?'active':'';b.setAttribute('aria-pressed',String(on))})})}
+    if(BASIC[slot]){const [name,text]=BASIC[slot],basic={key:`${slot}:`,slot,name,open:true};card(name,text,()=>partPicture(basic,config),{on:()=>!config[slot],peek:()=>peek(basic),fit:()=>commit({...config,[slot]:''},`${name}.`)})}
+    data.parts.filter(p=>p.slot===slot).sort((a,b)=>b.open-a.open).forEach(p=>card(p.name,EFFECT[p.key]||(p.slot==='paint'?'Prijelaz triju boja preko cijele letjelice.':p.desc),()=>partPicture(p,config),{on:()=>isOn(p),open:p.open,reqs:p.reqs,peek:()=>peek(p),fit:()=>fit(p),drop:()=>drop(p)}));
+    rack.scrollTop=0;
     sync();
   }
-  Object.entries(SLOTS).forEach(([key,name])=>{button(tabs,name,()=>open(key)).value=key});
+  Object.entries(SLOTS).forEach(([key,name])=>{const b=button(tabs,'',()=>open(key));b.value=key;el('strong',{textContent:name},b);for(const c of ['own','on','off'])el('small',{className:c},b)});
   el('span',{textContent:'Mjesto amblema:'},spots);SPOTS.forEach(([value,name])=>{button(spots,name,()=>{if((config.spot||'')!==value)commit({...config,spot:value},`Amblem: ${name.toLowerCase()}.`)}).value=value});
   stage.set(config);open('engine');stage.look('hangar');status.textContent='Povuci letjelicu da je okreneš. Dodirni njezin dio za nadogradnje.';
   showParts(data);

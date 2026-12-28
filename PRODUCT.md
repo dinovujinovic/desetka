@@ -31,7 +31,7 @@ Knowledge builds a ship. Daily answers grow a persistent space base: titles, shi
 
 - A new challenge appears at 00:00 Europe/Zagreb; an open home screen refreshes itself.
 - **Daily loop:** home, ten timed questions, result with answer review, share.
-- **Signed in:** profile as a ship with seven rooms (Kontrolni most, Hangar, Arhiva titula, Statistički centar, Kabina igrača, Komunikacijski centar, Navigacijski centar), Galaksija znanja, groups joined by invite code, optional live group race.
+- **Signed in:** profile as a ship with six rooms (Kontrolni most, Hangar, Arhiva titula, Kabina igrača, Komunikacijski centar, Navigacijski centar), Galaksija znanja, groups joined by invite code, optional live group race.
 - **Misterij dana:** a separate daily mystery with five clues; requires an account.
 - A shared result link shows the friend's score on the home screen.
 
