@@ -103,7 +103,7 @@ async function celebrateTitles(){
   if(!data?.fresh?.length||authUser?.id!==userId)return;
   setTimeout(()=>{
     const back=el('div',{className:'unlock'},document.body),card=el('div',{role:'dialog'},back);card.setAttribute('aria-label','Nova titula');
-    el('p',{textContent:'NOVA TITULA OTKLJUČANA!'},card);data.fresh.forEach(t=>el('strong',{textContent:t},card));
+    el('p',{textContent:'NOVA TITULA OTKLJUČANA!'},card);data.fresh.forEach(name=>{const t=data.titles.find(x=>x.title===name);if(t)titleMedal(t,card);el('strong',{textContent:name},card)});
     const close=el('button',{type:'button',className:'go',textContent:'SUPER!',onclick:()=>back.remove()},card);close.focus();
   },900);
 }

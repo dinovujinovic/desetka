@@ -54,7 +54,7 @@ function baseDeck(deck,loading,open){
     const list=el('div',{className:'panel-list',tabIndex:0},cats);list.setAttribute('aria-label','Rezultati po kategorijama');known.forEach(([cat,c])=>statBar(list,(best.includes(cat)?'★ ':'')+cat,c.pct/100,`${c.pct} %`,`Točno ${c.ok} od ${c.n} pitanja`,'cat-row'));
     if(attempts.length){const days=el('div',{className:'panel-list',tabIndex:0},log);days.setAttribute('aria-label','Tvoji prethodni izazovi');attempts.forEach(a=>statBar(days,hrDate(a.challenge_date),a.total_score/MAX_SCORE,bod(a.total_score),`${a.correct_count}/${a.total_questions||10} točnih`))}else log.textContent=EMPTY_STATS;
     trendChart(trend,attempts);
-    const titles=know?.titles||[];facts(won,[['Titule',know?`${titles.filter(t=>t.unlocked).length} / ${titles.length}`:null]]);
+    const titles=know?.titles||[];facts(won,[['Titule',know?`${titles.filter(t=>t.unlocked).length} / ${titles.length}`:null]]);const got=titles.filter(t=>t.unlocked).slice(0,6);if(got.length){const row=el('div',{className:'medals'},won);got.forEach(t=>titleMedal(t,row).title=t.title)}
     if(know){el('p',{className:'won-list',textContent:know.main?.why||''},won);if(know.fresh?.length)el('p',{className:'won-list',role:'status',textContent:`★ NOVO OTKLJUČANO: ${know.fresh.join(', ')}`},won)}
     galaxyCard(galaxy,attempts);
     const top=bestPlanet(attempts);BAY3D.orbit(top?.[0],top&&`${top[0][1].toLocaleUpperCase('hr')} · ${top[0][0]} ${percent(top[1])} %`);
@@ -78,11 +78,28 @@ function trendChart(box,attempts){
     recent.forEach(a=>{const label=`${hrDate(a.challenge_date)}: ${text(a[key])}`,bar=el('button',{type:'button',title:label,onclick:()=>out.textContent=label},chart);bar.setAttribute('aria-label',label);bar.style.height=`${Math.max(3,Number(a[key]))}%`})};
   [['BODOVI','total_score',bod],['TOČNOST','accuracy_percent',v=>`${v} %`]].forEach(([textContent,key,text],i)=>{const b=el('button',{type:'button',textContent,onclick:()=>draw(b,key,text)},tabs);if(!i)draw(b,key,text)});
 }
+// Medalja titule: simboli i boje njezinih kategorija iz icons.js i PLANETS; titula za sve kategorije ima krunu.
+const CROWN='<svg viewBox="0 0 16 16" shape-rendering="crispEdges"><path fill="#ffd166" d="M1 4h2v2h2v2h2V3h2v5h2V6h2V4h2v9H1z"/><path fill="#ff9d42" d="M1 11h14v2H1z"/><path fill="#fb5572" d="M7 8h2v2H7z"/></svg>';
+const catColor=cat=>PLANETS.find(p=>p[0]===cat)?.[2]||'#32e6dc';
+function titleMedal(t,parent){const grand=t.cats.length>2,m=el('div',{className:'medal',innerHTML:grand?CROWN:t.cats.map(iconSVG).join('')},parent);m.setAttribute('aria-hidden','true');
+  m.style.setProperty('--a',grand?'#ffd166':catColor(t.cats[0]));m.style.setProperty('--b',grand?'#ff9d42':catColor(t.cats.at(-1)));return m}
+// Koliko nedostaje do titule: prvo 10 pitanja u kategoriji, zatim traženi postotak (isti uvjet kao my_knowledge).
+function titleSteps(t,stats){
+  const steps=t.cats.map(cat=>{const {n=0,pct=0}=stats[cat]||{};return n<10?[cat,`${n} / 10 pitanja`,n/10]:[cat,`${pct} % / ${t.min} %`,pct/t.min]});if(steps.length<3)return steps;
+  const met=steps.filter(x=>x[2]>=1).length;return[['Ispunjene kategorije',`${met} / ${steps.length}`,met/steps.length]];
+}
 const FILL={
   trophy(box,{know}){
     if(!know)throw new Error('titles');
-    const shelf=el('div',{className:'shelf'},box),info=el('p',{className:'question-note',role:'status',textContent:'Dodirni titulu za uvjet.'},box);
-    know.titles.forEach(t=>{const b=el('button',{type:'button',className:t.unlocked?'won':'',onclick:()=>{info.textContent=`${t.title}: ${t.unlocked?'otključano':'zaključano'}. Uvjet: ${t.cats.length>3?'sve kategorije':t.cats.join(' + ')}, najmanje ${t.min} %, po 10 pitanja.`}},shelf);el('i',{textContent:t.unlocked?'★':'🔒'},b);el('span',{textContent:t.title},b)});
+    const top=el('section',{className:'title-now'},box),stats=know.stats||{},won=know.titles.filter(t=>t.unlocked).length;
+    el('small',{textContent:'TVOJA TITULA'},top);el('h3',{textContent:know.main?.title||'Još bez titule'},top);el('p',{textContent:know.main?.why||''},top);
+    el('p',{className:'title-count',textContent:`Otključano: ${won} / ${know.titles.length}`},top);const all=el('div',{className:'title-slots','aria-hidden':'true'},top);know.titles.forEach((_,i)=>el('i',{className:i<won?'on':''},all));
+    [['POSEBNE TITULE',t=>t.cats.length>1],['TITULE PO KATEGORIJAMA',t=>t.cats.length===1]].forEach(([name,pick])=>{
+      const list=know.titles.filter(pick);if(!list.length)return;el('h3',{className:'title-group',textContent:name},box);const wall=el('div',{className:'title-wall'},box);
+      list.forEach(t=>{const card=el('article',{className:`title-card${t.unlocked?' won':''}${t.cats.length>2?' grand':''}`},wall);titleMedal(t,card);const text=el('div',{},card);
+        el('small',{textContent:t.unlocked?'★ OTKLJUČANO':'ZAKLJUČANO'},text);el('h4',{textContent:t.title},text);
+        el('p',{textContent:`${t.cats.length>2?'Sve kategorije: ':t.unlocked?`${t.cats.join(' + ')}: `:''}najmanje ${t.min} % točnih, po 10 pitanja.`.replace(/^n/,'N')},text);
+        if(!t.unlocked)titleSteps(t,stats).forEach(([label,value,part])=>{const row=el('div',{className:`title-step${part>=1?' met':''}`},text);el('span',{textContent:label},row);el('strong',{textContent:value},row);el('b',{},el('i',{},row)).style.width=`${Math.min(1,part)*100}%`})})});
   },
   async comms(box){
     const groups=await rpc('grp_list');
