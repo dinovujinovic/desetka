@@ -1,0 +1,123 @@
+<!doctype html>
+<html lang="hr">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#090b1c">
+  <meta name="description" content="Kako se igra DESETKA: pravila dnevnog kviza, bodovanje, Misterij dana, grupe i pošteno korištenje.">
+  <title>Pravila korištenja – DESETKA</title>
+  <link href="https://fonts.googleapis.com/css2?family=Press+Start+2P&family=Rajdhani:wght@500;600;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="../style.css">
+  <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'%3E%3Crect x='.5' y='.5' width='15' height='15' rx='3' fill='%230b0e22' stroke='%238d5aff'/%3E%3Cpath d='M4 4h2v7h1v1H3v-1h1V6H3V5h1zM9 4h3v1h1v6h-1v1H9v-1H8V5h1zM10 5v6h1V5z' fill='%238d5aff' fill-rule='evenodd' transform='translate(.6 .6)'/%3E%3Cpath d='M4 4h2v7h1v1H3v-1h1V6H3V5h1zM9 4h3v1h1v6h-1v1H9v-1H8V5h1zM10 5v6h1V5z' fill='%2332e6dc' fill-rule='evenodd'/%3E%3C/svg%3E">
+</head>
+<body>
+  <div class="scanlines" aria-hidden="true"></div>
+  <header class="topbar">
+    <a class="brand" href="../" aria-label="DESETKA – početna stranica">
+      <svg class="logo-mark" viewBox="0 0 20 20" shape-rendering="crispEdges" aria-hidden="true"><path fill="#8d5aff" d="M3 1h13v1h2v2h1v13h-2v2H4v-1H2v-2H1V4h2z" transform="translate(.8 .8)"/><path fill="#32e6dc" d="M3 0h13v1h2v2h1v13h-2v2H3v-1H1v-2H0V3h1V1h2z"/><path fill="#0d1130" d="M3 1h13v1h1v1h1v13h-1v1H3v-1H2v-1H1V3h1V2h1z"/><path fill="#fff" d="M5 6h1.03v1.03h-1.03zM4 7h1.03v1.03h-1.03zM5 7h1.03v1.03h-1.03zM5 8h1.03v1.03h-1.03zM5 9h1.03v1.03h-1.03zM5 10h1.03v1.03h-1.03zM5 11h1.03v1.03h-1.03zM4 12h1.03v1.03h-1.03zM5 12h1.03v1.03h-1.03zM6 12h1.03v1.03h-1.03z"/><path fill="#32e6dc" d="M11 6h1.03v1.03h-1.03zM12 6h1.03v1.03h-1.03zM13 6h1.03v1.03h-1.03zM10 7h1.03v1.03h-1.03zM11 7h1.03v1.03h-1.03zM13 7h1.03v1.03h-1.03zM14 7h1.03v1.03h-1.03zM10 8h1.03v1.03h-1.03zM14 8h1.03v1.03h-1.03zM10 9h1.03v1.03h-1.03zM14 9h1.03v1.03h-1.03zM10 10h1.03v1.03h-1.03zM14 10h1.03v1.03h-1.03zM10 11h1.03v1.03h-1.03zM11 11h1.03v1.03h-1.03zM13 11h1.03v1.03h-1.03zM14 11h1.03v1.03h-1.03zM11 12h1.03v1.03h-1.03zM12 12h1.03v1.03h-1.03zM13 12h1.03v1.03h-1.03z"/><path fill="#8d5aff" d="M14 3h2v1h-2zM17 3h1v1h-1zM3 15h1v1H3zM5 15h3v1H5z"/></svg>
+      <span class="logo-text"><span class="sr-only">DESETKA</span><svg class="logo-word" viewBox="0 0 42 8.5" shape-rendering="crispEdges" aria-hidden="true"><path fill="#6d3fd1" d="M0.9 0.9h1.03v1.03h-1.03zM1.9 0.9h1.03v1.03h-1.03zM2.9 0.9h1.03v1.03h-1.03zM3.9 0.9h1.03v1.03h-1.03zM0.9 1.9h1.03v1.03h-1.03zM4.9 1.9h1.03v1.03h-1.03zM0.9 2.9h1.03v1.03h-1.03zM4.9 2.9h1.03v1.03h-1.03zM0.9 3.9h1.03v1.03h-1.03zM4.9 3.9h1.03v1.03h-1.03zM0.9 4.9h1.03v1.03h-1.03zM4.9 4.9h1.03v1.03h-1.03zM0.9 5.9h1.03v1.03h-1.03zM4.9 5.9h1.03v1.03h-1.03zM0.9 6.9h1.03v1.03h-1.03zM1.9 6.9h1.03v1.03h-1.03zM2.9 6.9h1.03v1.03h-1.03zM3.9 6.9h1.03v1.03h-1.03zM6.9 0.9h1.03v1.03h-1.03zM7.9 0.9h1.03v1.03h-1.03zM8.9 0.9h1.03v1.03h-1.03zM9.9 0.9h1.03v1.03h-1.03zM10.9 0.9h1.03v1.03h-1.03zM6.9 1.9h1.03v1.03h-1.03zM6.9 2.9h1.03v1.03h-1.03zM6.9 3.9h1.03v1.03h-1.03zM7.9 3.9h1.03v1.03h-1.03zM8.9 3.9h1.03v1.03h-1.03zM9.9 3.9h1.03v1.03h-1.03zM6.9 4.9h1.03v1.03h-1.03zM6.9 5.9h1.03v1.03h-1.03zM6.9 6.9h1.03v1.03h-1.03zM7.9 6.9h1.03v1.03h-1.03zM8.9 6.9h1.03v1.03h-1.03zM9.9 6.9h1.03v1.03h-1.03zM10.9 6.9h1.03v1.03h-1.03zM13.9 0.9h1.03v1.03h-1.03zM14.9 0.9h1.03v1.03h-1.03zM15.9 0.9h1.03v1.03h-1.03zM16.9 0.9h1.03v1.03h-1.03zM12.9 1.9h1.03v1.03h-1.03zM12.9 2.9h1.03v1.03h-1.03zM13.9 3.9h1.03v1.03h-1.03zM14.9 3.9h1.03v1.03h-1.03zM15.9 3.9h1.03v1.03h-1.03zM16.9 4.9h1.03v1.03h-1.03zM16.9 5.9h1.03v1.03h-1.03zM12.9 6.9h1.03v1.03h-1.03zM13.9 6.9h1.03v1.03h-1.03zM14.9 6.9h1.03v1.03h-1.03zM15.9 6.9h1.03v1.03h-1.03zM18.9 0.9h1.03v1.03h-1.03zM19.9 0.9h1.03v1.03h-1.03zM20.9 0.9h1.03v1.03h-1.03zM21.9 0.9h1.03v1.03h-1.03zM22.9 0.9h1.03v1.03h-1.03zM18.9 1.9h1.03v1.03h-1.03zM18.9 2.9h1.03v1.03h-1.03zM18.9 3.9h1.03v1.03h-1.03zM19.9 3.9h1.03v1.03h-1.03zM20.9 3.9h1.03v1.03h-1.03zM21.9 3.9h1.03v1.03h-1.03zM18.9 4.9h1.03v1.03h-1.03zM18.9 5.9h1.03v1.03h-1.03zM18.9 6.9h1.03v1.03h-1.03zM19.9 6.9h1.03v1.03h-1.03zM20.9 6.9h1.03v1.03h-1.03zM21.9 6.9h1.03v1.03h-1.03zM22.9 6.9h1.03v1.03h-1.03zM24.9 0.9h1.03v1.03h-1.03zM25.9 0.9h1.03v1.03h-1.03zM26.9 0.9h1.03v1.03h-1.03zM27.9 0.9h1.03v1.03h-1.03zM28.9 0.9h1.03v1.03h-1.03zM26.9 1.9h1.03v1.03h-1.03zM26.9 2.9h1.03v1.03h-1.03zM26.9 3.9h1.03v1.03h-1.03zM26.9 4.9h1.03v1.03h-1.03zM26.9 5.9h1.03v1.03h-1.03zM26.9 6.9h1.03v1.03h-1.03zM30.9 0.9h1.03v1.03h-1.03zM34.9 0.9h1.03v1.03h-1.03zM30.9 1.9h1.03v1.03h-1.03zM33.9 1.9h1.03v1.03h-1.03zM30.9 2.9h1.03v1.03h-1.03zM32.9 2.9h1.03v1.03h-1.03zM30.9 3.9h1.03v1.03h-1.03zM31.9 3.9h1.03v1.03h-1.03zM30.9 4.9h1.03v1.03h-1.03zM32.9 4.9h1.03v1.03h-1.03zM30.9 5.9h1.03v1.03h-1.03zM33.9 5.9h1.03v1.03h-1.03zM30.9 6.9h1.03v1.03h-1.03zM34.9 6.9h1.03v1.03h-1.03zM37.9 0.9h1.03v1.03h-1.03zM38.9 0.9h1.03v1.03h-1.03zM39.9 0.9h1.03v1.03h-1.03zM36.9 1.9h1.03v1.03h-1.03zM40.9 1.9h1.03v1.03h-1.03zM36.9 2.9h1.03v1.03h-1.03zM40.9 2.9h1.03v1.03h-1.03zM36.9 3.9h1.03v1.03h-1.03zM37.9 3.9h1.03v1.03h-1.03zM38.9 3.9h1.03v1.03h-1.03zM39.9 3.9h1.03v1.03h-1.03zM40.9 3.9h1.03v1.03h-1.03zM36.9 4.9h1.03v1.03h-1.03zM40.9 4.9h1.03v1.03h-1.03zM36.9 5.9h1.03v1.03h-1.03zM40.9 5.9h1.03v1.03h-1.03zM36.9 6.9h1.03v1.03h-1.03zM40.9 6.9h1.03v1.03h-1.03z"/><path fill="#fff" d="M0 0h1.03v1.03h-1.03zM1 0h1.03v1.03h-1.03zM2 0h1.03v1.03h-1.03zM3 0h1.03v1.03h-1.03zM0 1h1.03v1.03h-1.03zM4 1h1.03v1.03h-1.03zM0 2h1.03v1.03h-1.03zM4 2h1.03v1.03h-1.03zM0 3h1.03v1.03h-1.03zM4 3h1.03v1.03h-1.03zM6 0h1.03v1.03h-1.03zM7 0h1.03v1.03h-1.03zM8 0h1.03v1.03h-1.03zM9 0h1.03v1.03h-1.03zM10 0h1.03v1.03h-1.03zM6 1h1.03v1.03h-1.03zM6 2h1.03v1.03h-1.03zM6 3h1.03v1.03h-1.03zM7 3h1.03v1.03h-1.03zM8 3h1.03v1.03h-1.03zM9 3h1.03v1.03h-1.03zM13 0h1.03v1.03h-1.03zM14 0h1.03v1.03h-1.03zM15 0h1.03v1.03h-1.03zM16 0h1.03v1.03h-1.03zM12 1h1.03v1.03h-1.03zM12 2h1.03v1.03h-1.03zM13 3h1.03v1.03h-1.03zM14 3h1.03v1.03h-1.03zM15 3h1.03v1.03h-1.03zM18 0h1.03v1.03h-1.03zM19 0h1.03v1.03h-1.03zM20 0h1.03v1.03h-1.03zM21 0h1.03v1.03h-1.03zM22 0h1.03v1.03h-1.03zM18 1h1.03v1.03h-1.03zM18 2h1.03v1.03h-1.03zM18 3h1.03v1.03h-1.03zM19 3h1.03v1.03h-1.03zM20 3h1.03v1.03h-1.03zM21 3h1.03v1.03h-1.03zM24 0h1.03v1.03h-1.03zM25 0h1.03v1.03h-1.03zM26 0h1.03v1.03h-1.03zM27 0h1.03v1.03h-1.03zM28 0h1.03v1.03h-1.03zM26 1h1.03v1.03h-1.03zM26 2h1.03v1.03h-1.03zM26 3h1.03v1.03h-1.03zM30 0h1.03v1.03h-1.03zM34 0h1.03v1.03h-1.03zM30 1h1.03v1.03h-1.03zM33 1h1.03v1.03h-1.03zM30 2h1.03v1.03h-1.03zM32 2h1.03v1.03h-1.03zM30 3h1.03v1.03h-1.03zM31 3h1.03v1.03h-1.03zM37 0h1.03v1.03h-1.03zM38 0h1.03v1.03h-1.03zM39 0h1.03v1.03h-1.03zM36 1h1.03v1.03h-1.03zM40 1h1.03v1.03h-1.03zM36 2h1.03v1.03h-1.03zM40 2h1.03v1.03h-1.03zM36 3h1.03v1.03h-1.03zM37 3h1.03v1.03h-1.03zM38 3h1.03v1.03h-1.03zM39 3h1.03v1.03h-1.03zM40 3h1.03v1.03h-1.03z"/><path fill="#32e6dc" d="M0 4.25h1.03v1.03h-1.03zM4 4.25h1.03v1.03h-1.03zM0 5.25h1.03v1.03h-1.03zM4 5.25h1.03v1.03h-1.03zM0 6.25h1.03v1.03h-1.03zM1 6.25h1.03v1.03h-1.03zM2 6.25h1.03v1.03h-1.03zM3 6.25h1.03v1.03h-1.03zM6 4.25h1.03v1.03h-1.03zM6 5.25h1.03v1.03h-1.03zM6 6.25h1.03v1.03h-1.03zM7 6.25h1.03v1.03h-1.03zM8 6.25h1.03v1.03h-1.03zM9 6.25h1.03v1.03h-1.03zM10 6.25h1.03v1.03h-1.03zM16 4.25h1.03v1.03h-1.03zM16 5.25h1.03v1.03h-1.03zM12 6.25h1.03v1.03h-1.03zM13 6.25h1.03v1.03h-1.03zM14 6.25h1.03v1.03h-1.03zM15 6.25h1.03v1.03h-1.03zM18 4.25h1.03v1.03h-1.03zM18 5.25h1.03v1.03h-1.03zM18 6.25h1.03v1.03h-1.03zM19 6.25h1.03v1.03h-1.03zM20 6.25h1.03v1.03h-1.03zM21 6.25h1.03v1.03h-1.03zM22 6.25h1.03v1.03h-1.03zM26 4.25h1.03v1.03h-1.03zM26 5.25h1.03v1.03h-1.03zM26 6.25h1.03v1.03h-1.03zM30 4.25h1.03v1.03h-1.03zM32 4.25h1.03v1.03h-1.03zM30 5.25h1.03v1.03h-1.03zM33 5.25h1.03v1.03h-1.03zM30 6.25h1.03v1.03h-1.03zM34 6.25h1.03v1.03h-1.03zM36 4.25h1.03v1.03h-1.03zM40 4.25h1.03v1.03h-1.03zM36 5.25h1.03v1.03h-1.03zM40 5.25h1.03v1.03h-1.03zM36 6.25h1.03v1.03h-1.03zM40 6.25h1.03v1.03h-1.03z"/></svg><span class="brand-sub">DNEVNI ARKADNI IZAZOV</span></span>
+    </a>
+  </header>
+  <main class="legal">
+    <a class="legal-back" href="../">◀ NATRAG NA DESETKU</a>
+    <h1>PRAVILA KORIŠTENJA</h1>
+    <p class="question-note">Posljednje ažuriranje: <time datetime="2026-12-28">28. prosinca 2026.</time></p>
+    <p class="hero-copy">Kako se igra DESETKA i kako se odnosimo jedni prema drugima. Kratko i jasno, prije prvog žetona.</p>
+    <section aria-labelledby="t1">
+      <h2 id="t1">1. Što je DESETKA?</h2>
+      <p>DESETKA je internetska platforma za dnevne kvizove znanja, logike i zaključivanja.</p>
+      <p>Možeš riješiti dnevni izazov, istražiti Misterij dana i pratiti svoje rezultate. Uz korisnički račun imaš i profil, grupe te letjelicu koju prilagođavaš otključanim dijelovima.</p>
+    </section>
+    <section aria-labelledby="t2">
+      <h2 id="t2">2. Dnevni kviz</h2>
+      <p>Dnevni kviz je službeni dnevni izazov od 10 pitanja. Svi igrači za isti dan dobivaju isti izazov.</p>
+      <ul>
+        <li>Imaš jedan službeni pokušaj dnevno.</li>
+        <li>Za svako pitanje imaš 35 sekundi. Odgovor moraš potvrditi prije isteka; nakon toga pitanje donosi 0 bodova.</li>
+        <li>Vrijeme otvorenog pitanja mjeri poslužitelj. Ne zaustavljaju ga ponovno učitavanje, druga kartica ni prekid veze.</li>
+        <li>Započeti izazov možeš nastaviti istoga dana. S računom i na drugom uređaju, a bez računa samo u istom pregledniku.</li>
+        <li>Novi izazov stiže svaki dan u 00:00 po hrvatskom vremenu.</li>
+        <li>Nakon završenog pokušaja ne možeš ponovno ostvariti službeni rezultat za isti izazov.</li>
+      </ul>
+      <p>Kad si prijavljen, rezultat se sprema i povezuje s tvojim računom. Bez prijave povijest rezultata ostaje u tvom pregledniku. Ako se na istom uređaju prijaviš unutar 30 dana, izazovi odigrani bez prijave povezuju se s tvojim računom, osim za dane za koje račun već ima rezultat. Ako poslužitelj nije dostupan, bez prijave možeš igrati pričuvna pitanja, ali se taj rezultat ne povezuje s računom.</p>
+    </section>
+    <section aria-labelledby="t3">
+      <h2 id="t3">3. Bodovanje</h2>
+      <p><strong>10 pitanja × najviše 10 bodova = 100 bodova.</strong> Znanje određuje je li odgovor točan, a brzina koliko bodova donosi.</p>
+      <ul>
+        <li>Točan odgovor u prvih 10 sekundi donosi 10 bodova.</li>
+        <li>Nakon toga vrijednost pitanja svake sekunde pada za 0,25 bodova. Na primjer, uz preostalih 20 sekundi vrijedi 8,75, a uz 10 sekundi 6,25.</li>
+        <li>U posljednjih 5 sekundi točan odgovor vrijedi 5 bodova.</li>
+        <li>Netočan, nepotpun ili neodgovoren zadatak donosi 0 bodova.</li>
+        <li>Negativnih i dodatnih bodova nema.</li>
+        <li>Bodovi se računaju na dvije decimale, prema trenutku u kojem je odgovor stigao na poslužitelj.</li>
+        <li>Kad se odgovor upisuje, priznaju se i kratice, drugi nazivi i prijevodi predviđeni za to pitanje te sitne pravopisne pogreške.</li>
+        <li>Ako se zadatak zbog tehničke pogreške ne može prikazati, preskače se i dobivaš njegovih 10 bodova.</li>
+      </ul>
+      <p><strong>ČISTA DESETKA</strong> je najveći mogući rezultat, 100/100 bodova. Deset točnih odgovora uz sporije odgovaranje bilježi se kao točnost 10/10, ali nije ČISTA DESETKA.</p>
+      <p>Raniji rezultati ostaju nepromijenjeni: u njima svaki točan odgovor vrijedi 10 bodova, bez obzira na vrijeme.</p>
+    </section>
+    <section aria-labelledby="t4">
+      <h2 id="t4">4. Misterij dana</h2>
+      <p>Misterij dana poseban je dnevni izazov zaključivanja. Za njega je potrebna prijava.</p>
+      <ul>
+        <li>Dosje ima pet tragova i jedno konačno rješenje.</li>
+        <li>Tragovi se otvaraju redom, a na svaki odgovaraš jednom. Potvrđen odgovor ne može se promijeniti.</li>
+        <li>Nakon petog odgovora vidiš koje si tragove točno riješio, a zatim imaš jedan pokušaj za konačno rješenje.</li>
+        <li>Točna rješenja svih tragova i objašnjenje vidiš tek na kraju.</li>
+      </ul>
+      <p>Napredak, točnost i vrijeme rješavanja spremaju se na račun. Riješeni misteriji otključavaju dodatke za letjelicu, ali ne donose bodove dnevnog kviza.</p>
+      <p>Nije dopušteno iskorištavati tehničke pogreške radi nepravedne prednosti. Ako neku pronađeš, javi nam je.</p>
+    </section>
+    <section aria-labelledby="t5">
+      <h2 id="t5">5. Pošteno korištenje</h2>
+      <p>Koristeći DESETKU obvezuješ se da nećeš:</p>
+      <ul>
+        <li>manipulirati rezultatima</li>
+        <li>koristiti automatizirane skripte ili druge metode za lažno ostvarivanje rezultata</li>
+        <li>pokušavati pristupiti tuđim računima</li>
+        <li>pokušavati mijenjati podatke drugih korisnika</li>
+        <li>iskorištavati sigurnosne propuste</li>
+        <li>ometati rad platforme</li>
+        <li>unositi uvredljiv, prijeteći ili neprimjeren sadržaj u dijelove koje vide drugi, primjerice u nadimak ili naziv grupe</li>
+      </ul>
+    </section>
+    <section aria-labelledby="t6">
+      <h2 id="t6">6. Grupe i zajednica</h2>
+      <p>U grupu ulaziš pozivnim kodom. Članovi međusobno vide rezultate, a ono što točno vide opisano je u <a href="../privatnost/">Politici privatnosti</a>.</p>
+      <ul>
+        <li>Poštuj druge članove.</li>
+        <li>Uznemiravanje i vrijeđanje nisu dopušteni.</li>
+        <li>Ne predstavljaj se kao netko drugi.</li>
+        <li>Pozivni kod dijeli samo s osobama koje želiš u grupi.</li>
+        <li>Ako si administrator grupe, odgovorno koristi mogućnosti uklanjanja članova, promjene koda i prijenosa administracije.</li>
+      </ul>
+      <p>Grupu možeš napustiti u svakom trenutku.</p>
+    </section>
+    <section aria-labelledby="t7">
+      <h2 id="t7">7. Rezultati i statistika</h2>
+      <p>Rezultati, ljestvice i statistike prikazuju se na temelju podataka evidentiranih u sustavu. Statistika u grupi računa se od trenutka pridruživanja.</p>
+      <p>Pojedine funkcionalnosti mogu se poboljšavati, ispravljati ili održavati. Pritom nastojimo očuvati postojeće podatke, u skladu s primjenjivim pravilima i tehničkim mogućnostima. Ako misliš da je neki rezultat pogrešan, piši nam.</p>
+    </section>
+    <section aria-labelledby="t8">
+      <h2 id="t8">8. Kršenje pravila</h2>
+      <p>U slučaju zlouporabe, manipulacije ili pokušaja narušavanja sigurnosti mogu se poduzeti mjere primjerene okolnostima, u skladu s primjenjivim propisima i ovim pravilima. DESETKA nema sustav automatskog kažnjavanja; svaki se slučaj procjenjuje zasebno.</p>
+      <p>Pravni okvir korištenja određuju <a href="../uvjeti-koristenja/">Uvjeti korištenja</a>.</p>
+    </section>
+    <section aria-labelledby="t9">
+      <h2 id="t9">9. Kontakt</h2>
+      <p>Za pitanja o igri ili prijavu neprimjerenog ponašanja:</p>
+      <address>Odgovorna osoba: <strong>Dino Vujinovic</strong><br>E-mail: <a href="mailto:desetka.kviz@gmail.com">desetka.kviz@gmail.com</a></address>
+    </section>
+    <a class="legal-back" href="../">◀ NATRAG NA DESETKU</a>
+  </main>
+  <footer>
+    <nav class="legal-links" aria-label="Pravne informacije">
+      <a href="../pravila-koristenja/" aria-current="page">PRAVILA KORIŠTENJA</a>
+      <a href="../privatnost/">POLITIKA PRIVATNOSTI</a>
+      <a href="../uvjeti-koristenja/">UVJETI KORIŠTENJA</a>
+    </nav>
+    DESETKA <span>•</span> NOVI IZAZOV SVAKI DAN U 00:00
+  </footer>
+</body>
+</html>

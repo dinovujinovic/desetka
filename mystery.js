@@ -49,16 +49,6 @@ function drawMystery(box,d,saved){
 }
 if(app.classList.contains('home-screen'))home();
 
-// Dodaci za letjelicu: samo ukras, otključavaju ih riješeni misteriji (provjerava baza).
-const ADDONS=[[3,'Mali svjetlosni trag','M0 25h16M2 39h14','#5cc8ff'],[5,'Antena','M34 24V6M29 8h10M31 4h6','#eef2ff'],[10,'Retro štit','M86 12q16 20 0 40','#32e6dc'],
-  [15,'Bočni motori','M20 10h20v7H20zM20 47h20v7H20zM12 13h8M12 50h8','#ffb35c'],[20,'Energetska jezgra','M22 27l5 5-5 5-5-5z','#6ee7a0'],[25,'Posebni tragovi','M2 16l5 3M8 48l5-3M0 32h4M10 9h4M4 57h6','#ff6fb5'],
-  [30,'Svemirski simbol','M74 26l2 4h4l-3 3 1 4-4-2-4 2 1-4-3-3h4z','#ffd166'],[40,'Posebna krila','M40 23L26 0l30 22M40 41L26 64l30-22','#b79bff'],[50,'Napredni pogon','M16 22L2 32l14 10M10 27l-9 5 9 5','#39ff14'],
-  [60,'Mali satelit','M74 4h6v6h-6zM66 7h8M80 7h8M68 3v8M86 3v8','#aab4dd'],[70,'MISTERIJ MAJSTOR','M60 18l-2-12 7 6 5-9 5 9 7-6-2 12z','#ffd166']];
-const UNDER=[3,15,25,40,50];
-function addonLayers(list=[]){
-  const draw=under=>ADDONS.filter(a=>list.map(Number).includes(a[0])&&UNDER.includes(a[0])===under).map(a=>`<path d="${a[2]}" fill="none" stroke="${a[3]}" stroke-width="2" stroke-linejoin="round"/>`).join('');
-  return [draw(true),draw(false)];
-}
 async function mysteryStats(claim=false){const {data,error}=await authClient.rpc('mystery_stats',{p_claim:claim});if(error)throw error;return data}
 const statsRoom=FILL.stats;
 FILL.stats=async(box,data)=>{

@@ -38,11 +38,13 @@ Knowledge builds a ship. Daily answers grow a persistent space base: titles, shi
 ## Capabilities and Constraints
 
 - **Guest play must stay:** the daily quiz is playable without an account (confirmed).
-- **Current quiz rules:** 10 questions, 35 seconds each, up to 100 points per question and 1000 in total, one attempt per day. No time deduction in the first 10 seconds. Whether these rules are fixed is undecided.
-- **Question formats:** map, choice, flags, shape, text, clues, reveal, slider, order, match, sort, multi.
+- **Quiz rules (confirmed 2026-12-28):** 10 questions, 35 seconds each, at most 10 points per question, 100 maximum. A correct answer is worth 10 for the first 10 seconds, then 0.25 less per second, never below 5; wrong or late is 0. "ČISTA DESETKA" is exactly 100 points and is separate from 10/10 correct. One attempt per day. The database function `quiz()` serves questions, times, grades and scores; the browser only displays.
+- **Accepted answers:** table `answer_variants` (per question, or per official answer) with kinds odgovor, kratica, naziv, prijevod, odbij; `generated_questions.strict` turns off typo tolerance.
+- **Question formats:** the server grades choice, text, clues and reveal (the approved bank holds only choice). The offline fallback also has map, flags, shape, slider, order, match, sort, multi.
 - **Current stack:** static HTML, CSS and plain JavaScript with no build step; Supabase for accounts, data and daily questions; D3 and TopoJSON for maps. Whether it must stay build-free is undecided.
 - If the remote daily set is unavailable, a local fallback question bank is used.
-- **Terminology:** dnevni izazov, niz, titula, Hangar, Galaksija znanja, Misterij dana, utrka, grupa, dosje, trag.
+- **Legal pages:** `pravila-koristenja/`, `privatnost/`, `uvjeti-koristenja/`; update them when data handling or rules change.
+- **Terminology:** čista desetka, dnevni izazov, niz, titula, Hangar, Galaksija znanja, Misterij dana, utrka, grupa, dosje, trag.
 
 ## Brand Commitments
 
@@ -58,7 +60,7 @@ The current copy addresses the player informally as "ti".
 
 - `questions.js`: fallback question bank.
 - `avatars/`: 20 pixel avatars.
-- `ship.js`, `hangar.js`, `galaxy.js`, `icons.js`: ship, parts, planets and category icons.
+- `ship3d.js`: pixel 3D ship model shared by the Hangar, part cards and the race. `ship.js`: base interior. `hangar.js`, `galaxy.js`, `icons.js`: parts, planets and category icons.
 - `og-image.png`: social sharing image. `index.html`: logo mark and wordmark.
 - No player numbers, testimonials, press or benchmarks are in the repository. Do not invent any.
 

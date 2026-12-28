@@ -2,14 +2,8 @@
 let raceBox=null,raceTimer=null,raceOwner='',raceEnd=null;
 const raceOn=()=>!!authUser?.user_metadata?.race;
 
-function racePush(date){
-  if(!authUser||!authClient)return;
-  const r=currentAttempt(date);
-  Promise.resolve(authClient.rpc('race_push',{p_date:date,p_answered:r.length,p_points:r.reduce((n,x)=>n+(Number(x.p)||0),0)})).then(({error}={})=>{if(error)console.warn(error);else raceRefresh()},console.warn);
-}
 function raceStop(){clearTimeout(raceTimer);raceTimer=null;raceBox?.remove()}
 function raceMount(date,parent){
-  racePush(date);
   if(!raceOn()||date!==today()){raceStop();return}
   raceCreate();raceBox.classList.remove('final');
   parent.prepend(raceBox);raceRefresh();
@@ -63,14 +57,14 @@ function raceDraw(group,rows,me){
   [...rows].sort((a,b)=>(b.id===me)-(a.id===me)).forEach(r=>{
     let lane=lanes.get(r.id);lanes.delete(r.id);
     if(!lane){lane=el('div',{},track);lane.dataset.id=r.id;const pos=el('div',{className:'race-pos'},lane),ship=el('div',{className:'ship'},pos);el('i',{},ship);const tag=el('span',{},ship);avatarNode(r.avatar_id,tag);el('b',{},tag);lane.dataset.points=r.points}
-    const look=JSON.stringify(r.ship||{});if(lane.look!==look){lane.look=look;lane.querySelector('i').innerHTML=shipSVG(r.ship)}
+    const look=JSON.stringify(r.ship||{});if(lane.look!==look){lane.look=look;lane.querySelector('i').replaceChildren(SHIP3D.picture(r.ship||{},{view:'race',W:112,H:60,zoom:1.1,dx:14,moving:true}))}
     const faster=r.points>Number(lane.dataset.points);lane.dataset.points=r.points;
-    lane.className=`lane ${r.status}${r.id===me?' me':''}${r.points>=700&&r.status==='live'?' warp':''}`;
+    lane.className=`lane ${r.status}${r.id===me?' me':''}${r.points>=70&&r.status==='live'?' warp':''}`;
     const status={idle:'neaktivan',paused:'stao',done:'cilj',live:final?'u utrci':''}[r.status];
     lane.style.order=final?(r.status==='idle'?99:place(r)):'';
     const rank=final&&r.status!=='idle'?`${place(r)}. `:'';
-    lane.querySelector('b').textContent=`${rank}${r.id===me?'TI':r.nickname} · ${r.status==='idle'?status:`${r.points} bod.${status?' · '+status:''}`}`;
-    const pos=lane.querySelector('.race-pos');void pos.offsetWidth;pos.style.transform=`translateX(${Math.min(100,r.points/10)}%)`;
+    lane.querySelector('b').textContent=`${rank}${r.id===me?'TI':r.nickname} · ${r.status==='idle'?status:`${bod(r.points)} bod.${status?' · '+status:''}`}`;
+    const pos=lane.querySelector('.race-pos');void pos.offsetWidth;pos.style.transform=`translateX(${Math.min(100,r.points)}%)`;
     if(faster){lane.classList.add('boost');setTimeout(()=>lane.classList.remove('boost'),900)}
   });
   lanes.forEach(x=>x.remove());

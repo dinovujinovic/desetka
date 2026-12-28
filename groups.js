@@ -37,8 +37,8 @@ async function showGroup(id){
         if(g.admin){const c=el('div',{className:'grp-code'},box);el('span',{textContent:'Pozivni kod'},c);el('strong',{textContent:g.code},c);el('button',{className:'secondary',textContent:'NOVI KOD',onclick:()=>act('code',null,'Stari kod prestat će vrijediti. Nastaviti?',load)},c)}
         g.members.forEach(m=>{
           const card=el('article',{className:`grp-card place-${m.place}`},box),open=el('button',{className:'grp-member',onclick:()=>showMember(id,m)},card);
-          el('b',{textContent:`${m.place}.`},open);avatarNode(m.avatar_id,open);el('strong',{textContent:m.nickname+(m.admin?' ★':'')},open);el('em',{textContent:`${m.total} bod.`},open);
-          el('span',{textContent:`Izazovi: ${m.played} | Prosjek: ${m.average} | Najbolji: ${m.best}`},open);
+          el('b',{textContent:`${m.place}.`},open);avatarNode(m.avatar_id,open);el('strong',{textContent:m.nickname+(m.admin?' ★':'')},open);el('em',{textContent:`${bod(m.total)} bod.`},open);
+          el('span',{textContent:`Izazovi: ${m.played} | Prosjek: ${bod(m.average)} | Najbolji: ${bod(m.best)}`},open);
           if(g.admin&&m.id!==authUser.id){const a=el('div',{className:'grp-admin'},card);
             el('button',{textContent:'Ukloni',onclick:()=>act('remove',m.id,`Ukloniti člana ${m.nickname}?`,load)},a);
             el('button',{textContent:'Predaj administraciju',onclick:()=>act('transfer',m.id,`${m.nickname} postaje administrator. Nastaviti?`,load)},a)}
@@ -59,13 +59,13 @@ async function groupStats(id,box){
     const played=d.members.filter(m=>m.today!==null);
     d.members.forEach(m=>{const place=m.today===null?0:1+played.filter(x=>x.today>m.today).length;
       const row=el('div',{className:`stat-row place-${place}`},box);el('b',{textContent:place?`${place}.`:'–'},row);avatarNode(m.avatar_id,row);el('strong',{textContent:m.nickname},row);
-      el('em',{textContent:place?`${m.today} bodova`:'Nije igrao danas'},row)});
+      el('em',{textContent:place?`${bod(m.today)} bodova`:'Nije igrao danas'},row)});
     el('h3',{className:'section-heading',textContent:'NAJBOLJI U KATEGORIJAMA'},box);
     el('p',{textContent:'Najviši prosjek bodova, uz najmanje 3 pitanja u kategoriji otkako je član u grupi.'},box);
     if(!d.best.length){el('p',{className:'question-note',textContent:'Još nema dovoljno podataka.'},box)}
     const grid=el('div',{className:'best-grid'},box);
     d.best.forEach(c=>{const card=el('article',{},grid);el('h4',{textContent:c.cat},card);
-      c.winners.forEach(w=>{const row=el('div',{className:'stat-row'},card);avatarNode(w.avatar_id,row);el('strong',{textContent:w.nickname},row);el('em',{textContent:`${w.avg} (${w.ok}/${w.n})`},row)})});
+      c.winners.forEach(w=>{const row=el('div',{className:'stat-row'},card);avatarNode(w.avatar_id,row);el('strong',{textContent:w.nickname},row);el('em',{textContent:`${bod(w.avg)} (${w.ok}/${w.n})`},row)})});
   }catch{box.replaceChildren();fail(box,'Statistika grupe trenutačno nije dostupna.')}
   setTimeout(()=>{if(box.isConnected)groupStats(id,box)},30000);
 }
@@ -75,17 +75,17 @@ async function showMember(groupId,m){
   try{
     const rows=await rpc('grp_history',{p_group:groupId,p_user:m.id});if(!s.isConnected)return;
     if(!rows.length){el('p',{className:'question-note',textContent:'Još nema rezultata otkako je član u grupi.'},s);return}
-    el('p',{textContent:`Najbolji: ${m.best} | Prosjek: ${m.average}`},s);
+    el('p',{textContent:`Najbolji: ${bod(m.best)} | Prosjek: ${bod(m.average)}`},s);
     const chart=el('div',{className:'grp-chart',role:'img','aria-label':'Kretanje rezultata kroz vrijeme'},s);
-    [...rows].reverse().slice(-30).forEach(r=>{const bar=el('i',{title:`${hrDate(r.challenge_date)}: ${r.total_score}`},chart);bar.style.height=`${Math.max(2,r.total_score/10)}%`});
+    [...rows].reverse().slice(-30).forEach(r=>{const bar=el('i',{title:`${hrDate(r.challenge_date)}: ${bod(r.total_score)}`},chart);bar.style.height=`${Math.max(2,r.total_score)}%`});
     rows.forEach(r=>{
-      const d=el('details',{className:'grp-day'},s);el('summary',{textContent:`${hrDate(r.challenge_date)}: ${r.total_score} bodova`},d);
+      const d=el('details',{className:'grp-day'},s);el('summary',{textContent:`${hrDate(r.challenge_date)}: ${bod(r.total_score)} bodova`},d);
       if(!r.answers){el('p',{textContent:'Odgovori se otključavaju kad i ti završiš izazov tog dana.'},d);return}
       r.answers.forEach((q,i)=>{const ok=Number(q.s)>=.999,c=el('div',{className:`answer-review-card ${ok?'review-correct':Number(q.s)>0?'review-partial':'review-wrong'}`},d);
         el('p',{className:'review-question',textContent:`${i+1}. ${q.questionText||'Tekst pitanja nije spremljen.'}`},c);
-        el('p',{textContent:`Točan odgovor: ${q.correctAnswer||'nije spremljen'}`},c);
+        el('p',{textContent:`${answerLabel(q)}: ${q.correctAnswer||'nije spremljen'}`},c);
         el('p',{textContent:`Odgovor člana: ${q.userAnswer||'nije spremljen'}`},c);
-        el('p',{className:'review-status',textContent:`${ok?'TOČNO':Number(q.s)>0?'DJELOMIČNO TOČNO':'NETOČNO'}, ${Number(q.p)||0}/100 bodova`},c)});
+        el('p',{className:'review-status',textContent:`${ok?'TOČNO':Number(q.s)>0?'DJELOMIČNO TOČNO':'NETOČNO'}, ${bod(q.p||0)} / ${MAX_QUESTION_SCORE} bodova`},c)});
     });
   }catch{fail(s)}
 }
