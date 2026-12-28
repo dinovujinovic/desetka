@@ -1,0 +1,19 @@
+<template>
+  <style>
+    #logo-platno{position:absolute;inset:0;width:1080px;height:1920px}
+    #logo-ekran{position:absolute;left:120px;top:1130px;width:840px;height:900px;border:8px solid var(--rub);background-size:824px auto;background-position:0 -240px;background-repeat:no-repeat;box-shadow:16px 16px 0 #1b1450}
+  </style>
+  <div id="root" class="scena" data-composition-id="logo" data-width="1080" data-height="1920">
+    <div id="logo-ekran" data-layout-ignore style="background-image:url(assets/sucelje/pocetna.png)"></div>
+    <canvas id="logo-platno" width="1080" height="1920" data-layout-ignore></canvas>
+    <p class="raj" id="logo-opis" style="top:960px;font-size:68px">Dnevni kviz znanja i logike.</p>
+  </div>
+  <script>
+    (async()=>{const [znak,rijec]=await Promise.all([FILM.slika('assets/logo-znak.svg'),FILM.slika('assets/logo-rijec.svg')]);
+    const tl=gsap.timeline({paused:true}),c=FILM.q('#logo-platno').getContext('2d');
+    FILM.crtaj(tl,3.2,t=>{c.clearRect(0,0,1080,1920);FILM.sastavi(c,znak,340,270,400,400,20,20,t/.8);if(t>.25)FILM.sastavi(c,rijec,140,740,800,162,42,8,(t-.25)/.75)});
+    tl.fromTo('#logo-opis',{clipPath:'inset(0 100% 0 0)'},{clipPath:'inset(0 0% 0 0)',duration:.4,ease:'steps(14)'},.95);
+    tl.fromTo('#logo-ekran',{y:900},{y:0,duration:.6,ease:'expo.out'},.55).fromTo('#logo-ekran',{backgroundPosition:'0px -240px'},{backgroundPosition:'0px -620px',duration:1.3,ease:'power2.inOut'},1.7);
+    window.__timelines['logo']=tl})();
+  </script>
+</template>

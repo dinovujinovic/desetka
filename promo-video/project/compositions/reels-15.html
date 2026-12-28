@@ -1,0 +1,104 @@
+<!doctype html>
+<!-- DESETKA promo, 15 s. Datoteku slaže alati/napravi.py iz tablice VERZIJE; scene se uređuju u compositions/. -->
+<html lang="hr">
+  <head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=1080, height=1920">
+    <title>DESETKA promo 15 s</title>
+    <script src="assets/gsap.min.js"></script>
+    <script src="assets/igra/icons.js"></script>
+    <script src="assets/igra/ship3d.js"></script>
+    <script src="assets/igra/bay3d.js"></script>
+    <script src="assets/film.js"></script>
+    <link rel="stylesheet" href="assets/film.css">
+    <style>
+@font-face {
+  font-family: 'Press Start 2P';
+  font-style: normal;
+  font-weight: 400;
+  font-display: block;
+  src: url(assets/fonts/PressStart2P-400-latin-ext.woff2) format('woff2');
+  unicode-range: U+0100-02BA, U+02BD-02C5, U+02C7-02CC, U+02CE-02D7, U+02DD-02FF, U+0304, U+0308, U+0329, U+1D00-1DBF, U+1E00-1E9F, U+1EF2-1EFF, U+2020, U+20A0-20AB, U+20AD-20C4, U+2113, U+2C60-2C7F, U+A720-A7FF;
+}
+@font-face {
+  font-family: 'Press Start 2P';
+  font-style: normal;
+  font-weight: 400;
+  font-display: block;
+  src: url(assets/fonts/PressStart2P-400-latin.woff2) format('woff2');
+  unicode-range: U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+0304, U+0308, U+0329, U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD;
+}
+@font-face {
+  font-family: 'Rajdhani';
+  font-style: normal;
+  font-weight: 500;
+  font-display: block;
+  src: url(assets/fonts/Rajdhani-500-latin-ext.woff2) format('woff2');
+  unicode-range: U+0100-02BA, U+02BD-02C5, U+02C7-02CC, U+02CE-02D7, U+02DD-02FF, U+0304, U+0308, U+0329, U+1D00-1DBF, U+1E00-1E9F, U+1EF2-1EFF, U+2020, U+20A0-20AB, U+20AD-20C4, U+2113, U+2C60-2C7F, U+A720-A7FF;
+}
+@font-face {
+  font-family: 'Rajdhani';
+  font-style: normal;
+  font-weight: 500;
+  font-display: block;
+  src: url(assets/fonts/Rajdhani-500-latin.woff2) format('woff2');
+  unicode-range: U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+0304, U+0308, U+0329, U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD;
+}
+@font-face {
+  font-family: 'Rajdhani';
+  font-style: normal;
+  font-weight: 600;
+  font-display: block;
+  src: url(assets/fonts/Rajdhani-600-latin-ext.woff2) format('woff2');
+  unicode-range: U+0100-02BA, U+02BD-02C5, U+02C7-02CC, U+02CE-02D7, U+02DD-02FF, U+0304, U+0308, U+0329, U+1D00-1DBF, U+1E00-1E9F, U+1EF2-1EFF, U+2020, U+20A0-20AB, U+20AD-20C4, U+2113, U+2C60-2C7F, U+A720-A7FF;
+}
+@font-face {
+  font-family: 'Rajdhani';
+  font-style: normal;
+  font-weight: 600;
+  font-display: block;
+  src: url(assets/fonts/Rajdhani-600-latin.woff2) format('woff2');
+  unicode-range: U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+0304, U+0308, U+0329, U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD;
+}
+@font-face {
+  font-family: 'Rajdhani';
+  font-style: normal;
+  font-weight: 700;
+  font-display: block;
+  src: url(assets/fonts/Rajdhani-700-latin-ext.woff2) format('woff2');
+  unicode-range: U+0100-02BA, U+02BD-02C5, U+02C7-02CC, U+02CE-02D7, U+02DD-02FF, U+0304, U+0308, U+0329, U+1D00-1DBF, U+1E00-1E9F, U+1EF2-1EFF, U+2020, U+20A0-20AB, U+20AD-20C4, U+2113, U+2C60-2C7F, U+A720-A7FF;
+}
+@font-face {
+  font-family: 'Rajdhani';
+  font-style: normal;
+  font-weight: 700;
+  font-display: block;
+  src: url(assets/fonts/Rajdhani-700-latin.woff2) format('woff2');
+  unicode-range: U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+0304, U+0308, U+0329, U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD;
+}
+      html,body{margin:0;width:1080px;height:1920px;overflow:hidden;background:#090b1c}
+      #film{position:relative;width:1080px;height:1920px;overflow:hidden}
+      #prijelaz{position:absolute;inset:0;z-index:50;pointer-events:none}
+    </style>
+  </head>
+  <body>
+    <div id="film" data-composition-id="reels-15" data-start="0" data-duration="15" data-width="1080" data-height="1920">
+    <div id="s-hook" class="clip" data-composition-id="hook" data-composition-src="compositions/hook.html" data-start="0" data-duration="2.8" data-width="1080" data-height="1920" data-track-index="0"></div>
+    <div id="s-logo" class="clip" data-composition-id="logo" data-composition-src="compositions/logo.html" data-start="2.8" data-duration="2" data-width="1080" data-height="1920" data-track-index="0"></div>
+    <div id="s-kviz" class="clip" data-composition-id="kviz" data-composition-src="compositions/kviz.html" data-start="4.8" data-duration="4.4" data-width="1080" data-height="1920" data-track-index="0"></div>
+    <div id="s-bodovi" class="clip" data-composition-id="bodovi" data-composition-src="compositions/bodovi.html" data-start="9.2" data-duration="2.8" data-width="1080" data-height="1920" data-track-index="0"></div>
+    <div id="s-kraj" class="clip" data-composition-id="kraj" data-composition-src="compositions/kraj.html" data-start="12" data-duration="3" data-width="1080" data-height="1920" data-track-index="0"></div>
+    <canvas id="prijelaz" width="1080" height="1920" data-layout-ignore></canvas>
+    <audio id="z-glazba" src="assets/zvuk/glazba-reels-15.wav" data-start="0" data-duration="15" data-track-index="10" data-volume="0.7"></audio>
+    <audio id="z-hook" src="assets/zvuk/sfx-hook.wav" data-start="0" data-duration="2.8" data-track-index="20" data-volume="1"></audio>
+    <audio id="z-logo" src="assets/zvuk/sfx-logo.wav" data-start="2.8" data-duration="2" data-track-index="21" data-volume="1"></audio>
+    <audio id="z-kviz" src="assets/zvuk/sfx-kviz.wav" data-start="4.8" data-duration="4.4" data-track-index="20" data-volume="1"></audio>
+    <audio id="z-bodovi" src="assets/zvuk/sfx-bodovi.wav" data-start="9.2" data-duration="2.8" data-track-index="21" data-volume="1"></audio>
+    <audio id="z-kraj" src="assets/zvuk/sfx-kraj.wav" data-start="12" data-duration="3" data-track-index="20" data-volume="1"></audio>
+    </div>
+    <script>
+      window.__timelines=window.__timelines||{};
+      {const tl=gsap.timeline({paused:true});FILM.prijelazi(FILM.q('#prijelaz'),tl,15,[[2.8, "#090b1c"], [4.8, "#5a35c9"], [9.2, "#0e1330"], [12.0, "#090b1c"]]);window.__timelines['reels-15']=tl}
+    </script>
+  </body>
+</html>

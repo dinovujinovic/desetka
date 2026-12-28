@@ -1,0 +1,28 @@
+<template>
+  <style>
+    .ljes-s{position:absolute;top:640px;height:634px;background:url(assets/sucelje/postolje.png) no-repeat;background-size:780px 634px}
+    .ljes-r{position:absolute;left:150px;width:780px;height:135px}
+  </style>
+  <div id="root" class="scena" data-composition-id="ljestvica" data-width="1080" data-height="1920" style="background:var(--ploca)">
+    <canvas class="raster" data-boja="#1b2350" data-layout-ignore></canvas>
+    <p class="px" id="ljes-1" style="top:290px;font-size:69px"><span>KAKO STOJIŠ</span></p>
+    <p class="px" id="ljes-2" style="top:400px;font-size:69px"><span>U ODNOSU</span></p>
+    <p class="px" id="ljes-3" style="top:505px;font-size:84px;color:var(--cijan)"><span>NA DRUGE?</span></p>
+    <div class="ljes-s" id="ljes-p3" data-layout-ignore style="left:676px;width:254px;background-position:-526px 0;background-image:url(assets/sucelje/postolje.png)"></div>
+    <div class="ljes-s" id="ljes-p2" data-layout-ignore style="left:150px;width:254px;background-image:url(assets/sucelje/postolje.png)"></div>
+    <div class="ljes-s" id="ljes-p1" data-layout-ignore style="left:408px;width:264px;background-position:-258px 0;background-image:url(assets/sucelje/postolje.png)"></div>
+    <img class="ljes-r" id="ljes-r1" src="assets/sucelje/red-1.png" alt="" style="top:1310px">
+    <img class="ljes-r" id="ljes-r2" src="assets/sucelje/red-2.png" alt="" style="top:1455px">
+    <img class="ljes-r" id="ljes-r3" src="assets/sucelje/red-3.png" alt="" style="top:1600px">
+    <p class="raj" id="ljes-demo" style="top:1752px;font-size:32px;color:#9aa7c9">Prikaz s demo igračima</p>
+  </div>
+  <script>
+    {const tl=gsap.timeline({paused:true}),r=FILM.q('[data-composition-id="ljestvica"]');FILM.kvacice(r);FILM.raster(tl,3.2,r);
+    ['#ljes-1','#ljes-2','#ljes-3'].forEach((id,i)=>FILM.udar(tl,id,.02+i*.13,1.5));
+    [['#ljes-p3',.4],['#ljes-p2',.8],['#ljes-p1',1.2]].forEach(([id,t])=>tl.fromTo(id,{y:640,clipPath:'inset(0 0 100% 0)'},{y:0,clipPath:'inset(0 0 0% 0)',duration:.32,ease:'power4.out'},t));
+    ['#ljes-r1','#ljes-r2','#ljes-r3'].forEach((id,i)=>tl.fromTo(id,{x:1100},{x:0,duration:.3,ease:'expo.out'},1.4+i*.1));
+    tl.fromTo('#ljes-r2',{scale:1},{scale:1.07,duration:.16,ease:'power3.out'},2);
+    tl.to({},{duration:.01},3.2);
+    window.__timelines['ljestvica']=tl}
+  </script>
+</template>

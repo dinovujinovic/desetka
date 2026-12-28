@@ -25,7 +25,10 @@ function valid(q:any):boolean {
     default: return false;
   }
 }
-function pickDaily(rows:any[], date:string){
+// Prvo dolaze pitanja koja još nisu bila u dnevnom kvizu, zatim ona koja se najdulje nisu pojavila.
+function pickDaily(rows:any[], date:string, past:any[]){
+  const last=new Map<string,number>();for(const d of past)for(const q of d.questions||[])last.set(q.id,Math.max(last.get(q.id)||0,Date.parse(d.challenge_date)));
+  const lastUsed=(q:any)=>last.get(q.id)||0;
   const seed=Date.parse(date+'T00:00:00Z')||0;
   const score=(q:any)=>{let h=2166136261;for(const c of `${seed}:${q.id}`){h^=c.charCodeAt(0);h=Math.imul(h,16777619)}return h>>>0};
   // Vrste koje ocjenjuje funkcija quiz().
@@ -33,7 +36,7 @@ function pickDaily(rows:any[], date:string){
   const levels=[1,2,2,2,2,3,3,1,2,3];
   const selected:any[]=[];const usedCats=new Set<string>();
   for(const level of levels){
-    const candidates=validRows.filter(q=>q.level===level&&!usedCats.has(q.cat)&&!selected.some(s=>s.id===q.id)).sort((a,b)=>score(a)-score(b));
+    const candidates=validRows.filter(q=>q.level===level&&!usedCats.has(q.cat)&&!selected.some(s=>s.id===q.id)).sort((a,b)=>lastUsed(a)-lastUsed(b)||score(a)-score(b));
     const chosen=candidates[0];if(!chosen)return null;selected.push(chosen);usedCats.add(chosen.cat);
   }
   return selected;
@@ -95,7 +98,9 @@ Deno.serve(async (req) => {
     if(existing)return json({ready:true,date,alreadyExists:true});
     const {data:bank,error:bankError}=await supabase.from('generated_questions').select('question').eq('quality_checked',true).order('created_at',{ascending:false}).limit(10000);
     if(bankError)throw bankError;
-    const bankSet=pickDaily(bank||[],date);
+    const {data:past,error:pastError}=await supabase.from('daily_challenges').select('challenge_date,questions').order('challenge_date',{ascending:false}).limit(1000);
+    if(pastError)throw pastError;
+    const bankSet=pickDaily(bank||[],date,past||[]);
     if(bankSet){
       const {error}=await supabase.from('daily_challenges').insert({challenge_date:date,questions:bankSet,source:'approved-question-bank'});
       if(error)throw error;return json({ready:true,date,count:bankSet.length,source:'approved-question-bank'});

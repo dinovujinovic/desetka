@@ -1,0 +1,32 @@
+<template>
+  <style>
+    #hook-kam{position:absolute;inset:0}
+    #hook-b{background:var(--cijan)}
+    #hook-vrijeme{position:absolute;left:160px;top:1170px;width:760px;height:44px}
+  </style>
+  <div id="root" class="scena" data-composition-id="hook" data-width="1080" data-height="1920">
+    <div id="hook-kam">
+      <div id="hook-a" class="pun">
+        <canvas class="raster" data-boja="#151b40" data-layout-ignore></canvas>
+        <canvas id="hook-vrijeme" width="760" height="44" data-layout-ignore></canvas>
+        <p class="px" id="hook-1" style="top:470px;font-size:122px"><span>MISLIŠ</span></p>
+        <p class="px" id="hook-2" style="top:680px;font-size:106px"><span>DA ZNAŠ</span></p>
+        <p class="px" id="hook-3" style="top:870px;font-size:184px;color:var(--cijan)"><span>SVE?</span></p>
+      </div>
+      <div id="hook-b" class="pun"><canvas class="raster" data-boja="#14b8b4" data-layout-ignore></canvas>
+        <p class="px tamna" id="hook-4" style="top:620px;font-size:122px"><span>DOKAŽI</span></p>
+        <p class="px tamna" id="hook-5" style="top:810px;font-size:244px"><span>TO.</span></p>
+      </div>
+    </div>
+  </div>
+  <script>
+    {const tl=gsap.timeline({paused:true}),r=FILM.q('[data-composition-id="hook"]');FILM.kvacice(r);FILM.raster(tl,3.2,r);
+    // Prava traka vremena iz kviza: puni se pri paljenju, zatim istječe.
+    const c=FILM.q('#hook-vrijeme').getContext('2d');
+    FILM.crtaj(tl,3.2,t=>{const n=t<.4?Math.floor(4+t/.4*36):Math.ceil(40*(1-FILM.clamp((t-.5)/1.45)));c.clearRect(0,0,760,44);for(let i=0;i<40;i++){c.fillStyle=i<n?(n<9?'#ff526b':'#32e6dc'):'#1b2350';c.fillRect(i*19,0,14,44)}});
+    FILM.udar(tl,'#hook-1',.4);FILM.udar(tl,'#hook-2',.6);FILM.udar(tl,'#hook-3',.8,3);FILM.trzaj(tl,'#hook-kam',.86);
+    tl.fromTo('#hook-b',{autoAlpha:0},{autoAlpha:1,duration:.01},2);
+    FILM.udar(tl,'#hook-4',2,2.6);FILM.udar(tl,'#hook-5',2.2,3);FILM.trzaj(tl,'#hook-kam',2.04,30);FILM.trzaj(tl,'#hook-kam',2.28,30);
+    window.__timelines['hook']=tl}
+  </script>
+</template>

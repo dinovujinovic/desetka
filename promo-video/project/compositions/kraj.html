@@ -1,0 +1,32 @@
+<template>
+  <style>
+    #kraj-brod{position:absolute;left:0;top:0;width:1080px;height:1920px}
+    #kraj-logo{position:absolute;inset:0;width:1080px;height:1920px}
+    #kraj-gumb{position:absolute;left:150px;top:1130px;width:780px;height:150px;background:var(--ljub);border:8px solid #b9a7ff}
+    #kraj-sjaj{position:absolute;left:158px;top:1138px;width:764px;height:134px;overflow:hidden}
+    #kraj-sjaj i{position:absolute;top:0;left:-160px;width:100px;height:134px;background:#ffffff55}
+  </style>
+  <div id="root" class="scena" data-composition-id="kraj" data-width="1080" data-height="1920">
+    <canvas id="kraj-brod" data-layout-ignore></canvas>
+    <canvas id="kraj-logo" width="1080" height="1920" data-layout-ignore></canvas>
+    <p class="px" id="kraj-1" style="top:780px;font-size:58px"><span>10 PITANJA.</span></p>
+    <p class="px" id="kraj-2" style="top:880px;font-size:58px"><span>100 BODOVA.</span></p>
+    <p class="px" id="kraj-3" style="top:980px;font-size:58px;color:var(--zlato)"><span>JEDNA DESETKA.</span></p>
+    <div id="kraj-cta" class="pun">
+      <div id="kraj-gumb"></div><div id="kraj-sjaj" data-layout-ignore><i></i></div>
+      <p class="px" style="top:1183px;font-size:44px;text-shadow:none"><span>IZAZOV TE ČEKA.</span></p>
+    </div>
+    <p class="raj" id="kraj-url" style="top:1300px;font-size:60px;color:var(--cijan)">dinovujinovic.github.io/desetka</p>
+  </div>
+  <script>
+    (async()=>{const [znak,rijec]=await Promise.all([FILM.slika('assets/logo-znak.svg'),FILM.slika('assets/logo-rijec.svg')]);
+    const tl=gsap.timeline({paused:true}),r=FILM.q('[data-composition-id="kraj"]'),c=FILM.q('#kraj-logo').getContext('2d'),crta=FILM.hangar(FILM.q('#kraj-brod'));FILM.kvacice(r);
+    FILM.crtaj(tl,6.4,t=>{const e=FILM.out(FILM.clamp(t/1.2));crta({t:t+2,pocetak:{engine:'2',wings:'5',paint:'supernova',extra:'2',decor:'legend'},yaw:-.55-t*.05,pitch:.34,zoom:.8,power:.5+(1-e)*.7,soba:.0,dx:-(1-e)*280+.001,dy:166});
+      c.clearRect(0,0,1080,1920);c.imageSmoothingEnabled=false;const s=t<.1?1+(.1-t)*9:1,q=(i,x,y,w,h)=>c.drawImage(i,x+w/2-w*s/2,y+h/2-h*s/2,w*s,h*s);q(znak,400,270,280,280);q(rijec,140,580,800,162)});
+    [['#kraj-1',.4],['#kraj-2',.6],['#kraj-3',.8]].forEach(([id,t])=>FILM.udar(tl,id,t,1.5));
+    tl.fromTo('#kraj-cta',{autoAlpha:0},{autoAlpha:1,duration:.01},1.2).fromTo('#kraj-cta',{y:60},{y:0,duration:.25,ease:'back.out(2)'},1.2);
+    tl.fromTo('#kraj-url',{clipPath:'inset(0 100% 0 0)'},{clipPath:'inset(0 0% 0 0)',duration:.25,ease:'steps(12)'},1.35);
+    [2,3.6,5.2].forEach(t=>tl.fromTo('#kraj-sjaj i',{x:0},{x:1000,duration:.5,ease:'steps(12)',immediateRender:false},t));
+    window.__timelines['kraj']=tl})();
+  </script>
+</template>
