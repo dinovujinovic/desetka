@@ -275,11 +275,11 @@ const TYPES={
   },
   multi(q,box){
     el('p',{className:'question-note',textContent:'Odaberi sve tvrdnje koje su točne. Bodove donosi samo potpuno točan odabir.'},box);
-    const grid=el('div',{className:'grid'},box),selected=new Set();const buttons=q.options.map((o,i)=>{const b=el('button',{textContent:o},grid);b.onclick=()=>{if(selected.has(o)){selected.delete(o);b.classList.remove('sel')}else{selected.add(o);b.classList.add('sel')}};return b});
+    const grid=el('div',{className:'grid options'},box),selected=new Set();const buttons=q.options.map((o,i)=>{const b=el('button',{textContent:o},grid);b.onclick=()=>{if(selected.has(o)){selected.delete(o);b.classList.remove('sel')}else{selected.add(o);b.classList.add('sel')}};return b});
     return()=>{buttons.forEach(b=>b.disabled=true);const correct=new Set(q.answer),hits=[...selected].filter(x=>correct.has(x)).length,misses=[...selected].filter(x=>!correct.has(x)).length;return Math.max(0,(hits-misses)/correct.size)};
   }
 };
-function options(box,list,q,render){const grid=el('div',{className:'grid'},box);let chosen=null;const buttons=list.map(o=>{const b=el('button',{},grid);render(b,o);b.onclick=()=>{chosen=o;buttons.forEach(x=>x.classList.toggle('sel',x===b))};return b});return()=>{const answer=q.answer;buttons.forEach(b=>b.disabled=true);if(chosen===null&&answer===undefined)return null;buttons.forEach((b,i)=>{if(list[i]===answer){b.classList.remove('sel');b.classList.add('correct-answer');b.append(' ✓')}else if(list[i]===chosen){b.classList.remove('sel');b.classList.add('wrong-answer')}});return chosen===null?null:+(chosen===answer)}}
+function options(box,list,q,render){const grid=el('div',{className:'grid options'},box);let chosen=null;const buttons=list.map(o=>{const b=el('button',{},grid);render(b,o);b.onclick=()=>{chosen=o;buttons.forEach(x=>x.classList.toggle('sel',x===b))};return b});return()=>{const answer=q.answer;buttons.forEach(b=>b.disabled=true);if(chosen===null&&answer===undefined)return null;buttons.forEach((b,i)=>{if(list[i]===answer){b.classList.remove('sel');b.classList.add('correct-answer');b.append(' ✓')}else if(list[i]===chosen){b.classList.remove('sel');b.classList.add('wrong-answer')}});return chosen===null?null:+(chosen===answer)}}
 function correctText(q){
   if(q.type==='slider')return `${q.answer.toLocaleString('hr-HR')} ${q.data.unit}`;
   if(q.type==='order')return q.answer.join(' → ');
@@ -346,7 +346,8 @@ async function question(date){
   }else{q=dailyQuestions(date)[i];start=localStart(date,i)}
   app.replaceChildren();
   if(typeof raceMount==='function')raceMount(date,app);
-  const top=el('div',{className:'question-top'},app);el('div',{className:'question-count',textContent:`PITANJE ${String(i+1).padStart(2,'0')} / ${TOTAL_QUESTIONS}`},top);el('div',{className:'category-tag',textContent:q.cat},top);
+  app.style.setProperty('--cat',PLANETS.find(p=>p[0]===sameCat(q.cat))?.[2]||'#32e6dc');
+  const top=el('div',{className:'question-top'},app);el('i',{className:'category-icon',innerHTML:iconSVG(sameCat(q.cat))},top);el('div',{className:'question-count',textContent:`PITANJE ${String(i+1).padStart(2,'0')} / ${TOTAL_QUESTIONS}`},top);el('div',{className:'category-tag',textContent:q.cat},top);
   const timerRow=el('div',{className:'timer-row'},app),timer=el('div',{className:'timer'},timerRow),scoreChip=el('div',{className:'score-chip'},timerRow),track=el('div',{className:'timer-track'},timerRow),fill=el('div',{className:'timer-fill'},track);timerRow.setAttribute('aria-live','off');
   el('p',{className:'question-note',textContent:`${session?.expired?'Prethodnom je pitanju vrijeme isteklo (0 bodova). ':''}${session?'':'Nema veze s poslužiteljem, pa ovaj rezultat ostaje samo na uređaju. '}Prvih 10 sekundi točan odgovor vrijedi 10 bodova. Zatim vrijednost pada, najniže do 5.`},app);
   el('h2',{className:'question-title',textContent:q.text},app);const box=el('div',{},app);let grade;

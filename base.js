@@ -25,6 +25,7 @@ function showBase(){
     try{const data=await baseData;if(!box.isConnected)return;box.textContent='';await FILL[id](box,data)}
     catch(error){console.warn(error);box.textContent='Podaci trenutačno nisu dostupni.'}
   };
+  if(BAY3D.user!==authUser?.id){BAY3D.user=authUser?.id;BAY3D.orbit()} // planet prethodnog računa ne smije ostati vidljiv
   baseData=loadBase();
   // Naziv baze raste s postojećim titulama i odigranim izazovima.
   baseData.then(({attempts,know})=>{const t=know?.titles.filter(x=>x.unlocked).length||0,n=attempts.length;
@@ -43,6 +44,7 @@ function baseDeck(deck,loading,open){
   el('h2',{className:'panel-title deck-title',textContent:'OSOBNA STATISTIKA'},deck);
   const desk=el('div',{className:'console'},deck),panel=title=>{const p=el('section',{className:'panel'},desk);el('h3',{className:'panel-title',textContent:title},p);return el('div',{textContent:'Učitavanje…'},p)};
   const stats=panel('UKUPNO'),cats=panel('KATEGORIJE'),log=panel('PRETHODNI IZAZOVI'),trend=panel('ZADNJIH 30 DANA'),won=panel('POSTIGNUĆA'),galaxy=panel('ZNANJE');
+  const mystery=panel('MISTERIJ DANA');mystery.parentNode.classList.add('wide');mysteryPanel(mystery);
   el('button',{type:'button',className:'panel-link',textContent:'ARHIVA TITULA',onclick:()=>open('trophy')},won.parentNode);
   loading.then(({attempts,know})=>{
     if(!deck.isConnected)return;
@@ -55,6 +57,7 @@ function baseDeck(deck,loading,open){
     const titles=know?.titles||[];facts(won,[['Titule',know?`${titles.filter(t=>t.unlocked).length} / ${titles.length}`:null]]);
     if(know){el('p',{className:'won-list',textContent:know.main?.why||''},won);if(know.fresh?.length)el('p',{className:'won-list',role:'status',textContent:`★ NOVO OTKLJUČANO: ${know.fresh.join(', ')}`},won)}
     galaxyCard(galaxy,attempts);
+    const top=bestPlanet(attempts);BAY3D.orbit(top?.[0],top&&`${top[0][1].toLocaleUpperCase('hr')} · ${top[0][0]} ${percent(top[1])} %`);
   }).catch(error=>{console.warn(error);rank.textContent='';[stats,cats,log,trend,won,galaxy].forEach(x=>x.textContent='Podaci trenutačno nisu dostupni.')});
   hangarData().then(data=>{hangarNow={...data.config,addons:(data.config.addons||[]).map(Number)};ship.set(hangarNow);showParts(data)}).catch(console.warn);
   return ship;

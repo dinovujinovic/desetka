@@ -21,7 +21,7 @@ const partPicture=(part,config)=>SHIP3D.picture(look(part,config),part.key==='ad
 
 // Interaktivni prikaz: povlačenje okreće, dodir dijela otvara njegovu kategoriju.
 function shipStage(box,onPart,aside=()=>0){ // aside: širina koju desno prekriva ormar s dijelovima
-  const canvas=el('canvas',{className:'bay-ship',tabIndex:0},box),ctx=canvas.getContext('2d'),room=BAY3D.create(),tip=el('span',{className:'bay-tip',hidden:true},box);
+  const canvas=el('canvas',{className:'bay-ship',tabIndex:0},box),ctx=canvas.getContext('2d'),room=BAY3D.create(),tip=el('span',{className:'bay-tip',hidden:true},box),sign=el('span',{className:'bay-world',hidden:true},box);let world=null;
   canvas.setAttribute('role','img');canvas.setAttribute('aria-label','Tvoja letjelica. Strelicama je okreni, tipkama plus i minus približi ili udalji.');
   let config={},next=null,swap=null,buf=null,view={...SHIP3D.VIEW.hangar,zoom:1},goal={...view},power=.45,boost=0,flying=0,fly=false,hot='',dirty=true,last=0,cost=0,coarse=0,seen=true,rest=false,lite=(navigator.hardwareConcurrency||4)<=2||(navigator.deviceMemory||4)<=2;
   const slots={engine:{o:[-30,0,0]},wings:{o:[0,0,0],side:24},extra:{o:[0,26,0]},decor:{o:[0,14,0]},hull:{o:[0,0,0]}},anchor={engine:[-33,0,0],wings:[-12,2,14],extra:[-20,9,0],decor:[-6,10,0],hull:[4,4,0]};
@@ -55,6 +55,7 @@ function shipStage(box,onPart,aside=()=>0){ // aside: širina koju desno prekriv
   function frame(now){
     if(!canvas.isConnected){watch.disconnect();resize.disconnect();return}
     requestAnimationFrame(frame);
+    if(world!==BAY3D.world()){world=BAY3D.world();sign.hidden=!world;sign.textContent=world?.label||'';dirty=true}
     const calm=!SHIP3D.motion();if(!seen||rest||document.hidden||(calm&&!dirty)||now-last<30)return;
     const dt=Math.min(.1,(now-last)/1000);last=now;dirty=false;
     const ease=calm?1:1-Math.exp(-dt*9);for(const key of ['yaw','pitch','zoom'])view[key]+=(goal[key]-view[key])*ease;
