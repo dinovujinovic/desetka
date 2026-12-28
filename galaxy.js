@@ -23,7 +23,7 @@ function openGalaxy(attempts){
   const close=()=>{layer.remove();document.documentElement.style.overflow=''};
   warp(layer,()=>{
     layer.replaceChildren();const map=el('div',{className:'universe'},layer),detail=el('div',{className:'planet-view'},layer);detail.hidden=true;
-    el('button',{type:'button',className:'secondary',textContent:'◀ POVRATAK U STATISTIČKI CENTAR',onclick:close},map);el('h2',{textContent:'GALAKSIJA ZNANJA'},map);
+    el('button',{type:'button',className:'secondary',textContent:'◀ POVRATAK NA PROFIL',onclick:close},map);el('h2',{textContent:'GALAKSIJA ZNANJA'},map);
     const sky=el('div',{className:'sky'},map);
     PLANETS.forEach((p,i)=>{const b=el('button',{type:'button',className:'world',onclick:()=>{const at=layer.scrollTop;map.hidden=true;detail.hidden=false;planetDetail(detail,p,i,attempts,()=>{detail.hidden=true;map.hidden=false;layer.scrollTop=at;b.focus()});layer.scrollTop=0}},sky);
       planetNode(p,i,b,attempts);el('strong',{textContent:p[0]},b);el('small',{textContent:p[1]},b)});
