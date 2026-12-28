@@ -236,7 +236,6 @@ do $$ declare f text; begin
  if position('round(avg((x->>''p'')::numeric),1)' in f)=0 then raise exception 'grp_stats se promijenio'; end if;
  execute replace(f,'round(avg((x->>''p'')::numeric),1)','round(avg((x->>''p'')::numeric),2)');
 end $$;
-commit;
 
 -- Samoprovjera: ako pravila ne vrijede, migracija se poništava.
 do $$
@@ -246,3 +245,4 @@ begin
   assert not public.answer_ok(uk,'Engleska') and not public.answer_ok(uk,'Velika Britanija') and not public.answer_ok(uk,null),'priznat pogrešan odgovor';
   assert array(select public.question_points(35-r) from unnest(array[35,25,20,10,5,1]) r)=array[10,10,8.75,6.25,5,5],'bodovi po vremenu';
 end $$;
+commit;
