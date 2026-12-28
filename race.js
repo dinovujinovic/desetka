@@ -5,7 +5,7 @@ const raceOn=()=>!!authUser?.user_metadata?.race;
 function racePush(date){
   if(!authUser||!authClient)return;
   const r=currentAttempt(date);
-  Promise.resolve(authClient.rpc('race_push',{p_date:date,p_answered:r.length,p_points:r.reduce((n,x)=>n+(Number(x.p)||0),0)})).then(({error}={})=>{if(error)console.warn(error);else raceRefresh()},console.warn);
+  Promise.resolve(authClient.rpc('race_push',{p_date:date,p_answers:r.map(x=>String(x.userAnswer??''))})).then(({error}={})=>{if(error)console.warn(error);else raceRefresh()},console.warn);
 }
 function raceStop(){clearTimeout(raceTimer);raceTimer=null;raceBox?.remove()}
 function raceMount(date,parent){
