@@ -35,12 +35,16 @@
   <nav id="progress" class="progress" aria-label="Napredak kroz deset pitanja"></nav>
   <main id="app" aria-live="polite" aria-atomic="false"></main>
   <footer>
-    <nav class="legal-links" aria-label="Pravne informacije">
-      <a href="pravila-koristenja/">PRAVILA KORIŠTENJA</a>
-      <a href="privatnost/">POLITIKA PRIVATNOSTI</a>
-      <a href="uvjeti-koristenja/">UVJETI KORIŠTENJA</a>
-    </nav>
-    DESETKA <span>•</span> NOVI IZAZOV SVAKI DAN U 00:00
+    <div class="foot">
+      <p class="foot-mark"><svg viewBox="0 0 15 10" shape-rendering="crispEdges" aria-hidden="true"><path fill="#8d5aff" d="M1 1h4v7h2v2H1V8h2V4H1zM8 2h1V1h5v1h1v7h-1v1H9V9H8zM10 3v5h3V3z" fill-rule="evenodd"/><path fill="#32e6dc" d="M0 0h4v7h2v2H0V7h2V3H0zM7 1h1V0h5v1h1v7h-1v1H8V8H7zM9 2v5h3V2z" fill-rule="evenodd"/></svg><span>NOVI IZAZOV SVAKI DAN U 00:00</span></p>
+      <nav class="legal-links" aria-label="Pravila i informacije">
+        <a href="pravila-koristenja/">PRAVILA IGRE</a>
+        <a href="uvjeti-koristenja/">UVJETI KORIŠTENJA</a>
+        <a href="privatnost/">POLITIKA PRIVATNOSTI</a>
+        <a href="pravila-koristenja/#t9">KONTAKT</a>
+        <a href="pravila-koristenja/#t1">O IGRI</a>
+      </nav>
+    </div>
   </footer>
   <script src="https://cdn.jsdelivr.net/npm/d3@7.9.0/dist/d3.min.js"></script>
   <script src="https://cdn.jsdelivr.net/npm/topojson-client@3.1.0/dist/topojson-client.min.js"></script>
@@ -56,6 +60,7 @@
   <script src="base.js"></script>
   <script src="icons.js"></script>
   <script src="ship3d.js"></script>
+  <script src="bay3d.js"></script>
   <script src="hangar.js"></script>
   <script src="galaxy.js"></script>
   <script src="mystery.js"></script>

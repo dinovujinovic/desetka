@@ -42,6 +42,14 @@ async function raceRefresh(){
   // Na kraju se osvježava rjeđe, a staje kad su svi u cilju.
   if(!stale()&&!(final&&box.querySelector('.lane')&&!box.querySelector('.lane:not(.done)')))raceTimer=setTimeout(raceRefresh,final?10000:4000);
 }
+// Staza jednog igrača. Istu koristi i pregled u Hangaru, pa letjelica svugdje izgleda jednako.
+function raceLane(track,id,avatar){const lane=el('div',{},track);lane.dataset.id=id;const pos=el('div',{className:'race-pos'},lane),ship=el('div',{className:'ship'},pos);el('i',{},ship);const tag=el('span',{},ship);avatarNode(avatar,tag);el('b',{},tag);return lane}
+function raceShip(lane,config){const look=JSON.stringify(config||{});if(lane.look!==look){lane.look=look;lane.querySelector('i').replaceChildren(SHIP3D.picture(config||{},{view:'race',W:112,H:60,zoom:1.1,dx:14,moving:true}))}}
+function raceMove(lane,points,name){
+  const faster=points>Number(lane.dataset.points);lane.dataset.points=points;lane.className=`${name}${points>=70&&name.includes(' live')?' warp':''}`;
+  const pos=lane.querySelector('.race-pos');void pos.offsetWidth;pos.style.transform=`translateX(${Math.min(100,points)}%)`;
+  if(faster){lane.classList.add('boost');setTimeout(()=>lane.classList.remove('boost'),900)}
+}
 function raceDraw(group,rows,me){
   if(rows.length<2){raceNote(`${group.name}: još nema drugih članova za utrku.`);return}
   let track=raceBox.querySelector('.race-track');
@@ -56,16 +64,13 @@ function raceDraw(group,rows,me){
   const lanes=new Map([...track.children].map(x=>[x.dataset.id,x]));
   [...rows].sort((a,b)=>(b.id===me)-(a.id===me)).forEach(r=>{
     let lane=lanes.get(r.id);lanes.delete(r.id);
-    if(!lane){lane=el('div',{},track);lane.dataset.id=r.id;const pos=el('div',{className:'race-pos'},lane),ship=el('div',{className:'ship'},pos);el('i',{},ship);const tag=el('span',{},ship);avatarNode(r.avatar_id,tag);el('b',{},tag);lane.dataset.points=r.points}
-    const look=JSON.stringify(r.ship||{});if(lane.look!==look){lane.look=look;lane.querySelector('i').replaceChildren(SHIP3D.picture(r.ship||{},{view:'race',W:112,H:60,zoom:1.1,dx:14,moving:true}))}
-    const faster=r.points>Number(lane.dataset.points);lane.dataset.points=r.points;
-    lane.className=`lane ${r.status}${r.id===me?' me':''}${r.points>=70&&r.status==='live'?' warp':''}`;
+    if(!lane){lane=raceLane(track,r.id,r.avatar_id);lane.dataset.points=r.points}
+    raceShip(lane,r.ship);
     const status={idle:'neaktivan',paused:'stao',done:'cilj',live:final?'u utrci':''}[r.status];
     lane.style.order=final?(r.status==='idle'?99:place(r)):'';
     const rank=final&&r.status!=='idle'?`${place(r)}. `:'';
     lane.querySelector('b').textContent=`${rank}${r.id===me?'TI':r.nickname} · ${r.status==='idle'?status:`${bod(r.points)} bod.${status?' · '+status:''}`}`;
-    const pos=lane.querySelector('.race-pos');void pos.offsetWidth;pos.style.transform=`translateX(${Math.min(100,r.points)}%)`;
-    if(faster){lane.classList.add('boost');setTimeout(()=>lane.classList.remove('boost'),900)}
+    raceMove(lane,r.points,`lane ${r.status}${r.id===me?' me':''}`);
   });
   lanes.forEach(x=>x.remove());
 }
