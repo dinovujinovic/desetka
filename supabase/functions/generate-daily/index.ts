@@ -25,19 +25,33 @@ function valid(q:any):boolean {
     default: return false;
   }
 }
+// Sličnost teksta od 0 do 1: udio zajedničkih početaka riječi, pri čemu rijetke riječi (kazaljke) vrijede više od čestih (koliko).
+function similarity(rows:any[]){
+  const cache=new Map<string,Set<string>>();
+  const words=(q:any)=>{let set=cache.get(q.text);if(!set)cache.set(q.text,set=new Set<string>(normalize(q.text||'').split(' ').filter(w=>w.length>2||/\d/.test(w)).map(w=>w.slice(0,5))));return set};
+  const count=new Map<string,number>();for(const q of rows)for(const w of words(q))count.set(w,(count.get(w)||0)+1);
+  const weight=(list:Iterable<string>)=>{let sum=0;for(const w of list)sum+=Math.log((rows.length+1)/(count.get(w)||1));return sum};
+  return (a:any,b:any)=>{const x=words(a),y=words(b),shared=[...x].filter(w=>y.has(w));return shared.length<2?0:weight(shared)/Math.min(weight(x),weight(y))};
+}
+const SIMILAR=.4,SIMILAR_DAYS=30;
 // Prvo dolaze pitanja koja još nisu bila u dnevnom kvizu, zatim ona koja se najdulje nisu pojavila.
+// Među njima na red posljednja dolaze pitanja slična onima iz zadnjih 30 dana ili iz istog kviza.
 function pickDaily(rows:any[], date:string, past:any[]){
   const last=new Map<string,number>();for(const d of past)for(const q of d.questions||[])last.set(q.id,Math.max(last.get(q.id)||0,Date.parse(d.challenge_date)));
   const lastUsed=(q:any)=>last.get(q.id)||0;
+  const recent=past.filter(d=>Math.abs(Date.parse(date)-Date.parse(d.challenge_date))<=SIMILAR_DAYS*864e5).flatMap(d=>d.questions||[]);
   const seed=Date.parse(date+'T00:00:00Z')||0;
   const score=(q:any)=>{let h=2166136261;for(const c of `${seed}:${q.id}`){h^=c.charCodeAt(0);h=Math.imul(h,16777619)}return h>>>0};
   // Vrste koje ocjenjuje funkcija quiz().
   const validRows=rows.map(r=>r.question).filter((q:any)=>valid(q)&&q.id&&['choice','text','clues','reveal'].includes(q.type));
+  const alike=similarity(validRows);const echo=new Map<string,number>();
   const levels=[1,2,2,2,2,3,3,1,2,3];
   const selected:any[]=[];const usedCats=new Set<string>();
+  for(const q of validRows)echo.set(q.id,+recent.some(r=>alike(q,r)>=SIMILAR));
   for(const level of levels){
-    const candidates=validRows.filter(q=>q.level===level&&!usedCats.has(q.cat)&&!selected.some(s=>s.id===q.id)).sort((a,b)=>lastUsed(a)-lastUsed(b)||score(a)-score(b));
+    const candidates=validRows.filter(q=>q.level===level&&!usedCats.has(q.cat)&&!selected.some(s=>s.id===q.id)).sort((a,b)=>lastUsed(a)-lastUsed(b)||echo.get(a.id)!-echo.get(b.id)!||score(a)-score(b));
     const chosen=candidates[0];if(!chosen)return null;selected.push(chosen);usedCats.add(chosen.cat);
+    for(const q of validRows)if(alike(q,chosen)>=SIMILAR)echo.set(q.id,1);
   }
   return selected;
 }
