@@ -19,6 +19,8 @@ function currentAttempt(date){
   const owner=records[0].accountId||null;
   return records.every(r=>(r.accountId||null)===owner)&&owner===(authUser?.id||null)?records:[];
 }
+// Gost ne može ponoviti izazov koji je na ovom uređaju već igran s računom. shortcut: vrijedi po pregledniku, potpuna zabrana traži igru samo uz prijavu.
+const playedByAccount=date=>!authUser&&(store.get()[date]||[]).some(r=>r.accountId);
 function rng(seed){return()=>{seed=seed+0x6D2B79F5|0;let t=Math.imul(seed^seed>>>15,1|seed);t^=t+Math.imul(t^t>>>7,61|t);return((t^t>>>14)>>>0)/4294967296}}
 function shuffle(a,r){a=[...a];for(let i=a.length-1;i>0;i--){const j=r()*(i+1)|0;[a[i],a[j]]=[a[j],a[i]]}return a}
 function hash(s){let h=2166136261;for(const c of String(s)){h^=c.charCodeAt(0);h=Math.imul(h,16777619)}return h>>>0}
@@ -327,6 +329,7 @@ function localStart(date,i){
   return open.at;
 }
 async function question(date){
+  if(playedByAccount(date))return home();
   if(questionEnterHandler){document.removeEventListener('keydown',questionEnterHandler);questionEnterHandler=null;}
   document.body.classList.remove('home-mode');app.classList.remove('home-screen');document.getElementById('progress').hidden=false;
   stopTimer();let results=currentAttempt(date),i=results.length;
@@ -580,6 +583,10 @@ function home(check=true){
   const tiles=el('div',{className:'hero-grid'},app);
   [[10,'PITANJA'],['00:35','PO PITANJU'],[MAX_SCORE,'MAKS. BODOVA']].forEach(([v,l])=>{const c=el('div',{className:'stat-tile'},tiles);el('strong',{textContent:v},c);el('span',{textContent:l},c)});
   const done=results.length>=TOTAL_QUESTIONS;
+  if(playedByAccount(date)){
+    el('button',{className:'go',textContent:'PRIJAVI SE',onclick:showLogin},app);
+    el('p',{className:'question-note',textContent:'Današnji izazov na ovom je uređaju već igran s računom. Prijavi se za nastavak ili rezultat, a novi izazov stiže u ponoć.'},app);return;
+  }
   const startButton=el('button',{className:'go',textContent:done?'POGLEDAJ DANAŠNJI REZULTAT':results.length?`NASTAVI IZAZOV (${results.length}/10)`:'UBACI ŽETON • ZAPOČNI',disabled:!!authUser&&!done&&check,onclick:()=>done?summary(date,results):question(date)},app);
   if(done)el('p',{className:'question-note',textContent:'Današnji pokušaj je iskorišten. Novi izazov stiže u ponoć.'},app);else el('p',{className:'question-note',textContent:'Dnevni set pitanja isti je za sve igrače.'},app);
   if(authUser&&check)syncAttempts(date).then(()=>{if(startButton.isConnected)home(false)});
