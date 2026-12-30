@@ -51,7 +51,9 @@ try{
   }
 }catch(error){console.warn('DESETKA: Supabase Auth nije inicijaliziran.',error)}
 const getProfile=()=>currentProfile||(()=>{try{return JSON.parse(localStorage.getItem(profileKey))||null}catch{return null}})();
-function setProfile(profile){currentProfile=profile||null;if(profile)localStorage.setItem(profileKey,JSON.stringify(profile));paintProfileButton()}
+function setProfile(profile){currentProfile=profile||null;try{if(profile)localStorage.setItem(profileKey,JSON.stringify(profile));else localStorage.removeItem(profileKey)}catch{}paintProfileButton()}
+// Ponovno učitavanje briše i podatke igrača koje u memoriji drže hangar, utrka, grupe i profil.
+function leaveAccount(){try{localStorage.removeItem(profileKey)}catch{}location.replace(location.pathname)}
 function paintProfileButton(){
   if(typeof raceMenuSync==='function')raceMenuSync();
   const b=document.getElementById('login-button');if(!b)return;
@@ -486,7 +488,7 @@ function showLogin(){
       if(error){alert('Promjene profila trenutačno nije moguće spremiti. Pokušaj ponovno.');return}
       setProfile({...profile,nickname:value,email:authUser.email});showLogin();
     }},shell);
-    el('button',{className:'secondary profile-logout',textContent:'ODJAVA',onclick:async()=>{const {error}=await authClient.auth.signOut();if(error){alert('Odjava nije uspjela: '+error.message);return}setProfile(null);showLogin()}},shell);
+    el('button',{className:'secondary profile-logout',textContent:'ODJAVA',onclick:async()=>{const {error}=await authClient.auth.signOut();if(error){alert('Odjava nije uspjela: '+error.message);return}leaveAccount()}},shell);
   }else{
     el('h2',{textContent:'PRIJAVA / IZRADA RAČUNA'},app);
     if(!authClient){el('p',{className:'question-note',textContent:'Prijava trenutačno nije dostupna. Pokušaj ponovno kasnije.'},app)}
@@ -587,7 +589,7 @@ async function initializeAuth(){
   try{
     const {data,error}=await authClient.auth.getSession();if(error)throw error;
     await loadAuthProfile(data.session?.user||null);
-    authClient.auth.onAuthStateChange((_event,session)=>{setTimeout(()=>{const before=authUser?.id;loadAuthProfile(session?.user||null).then(()=>{paintProfileButton();if(before!==authUser?.id&&(app.classList.contains('home-screen')||app.querySelector('.timer-row')))home()});},0)});
+    authClient.auth.onAuthStateChange((event,session)=>{if(event==='SIGNED_OUT'&&authUser)return leaveAccount();setTimeout(()=>{const before=authUser?.id;loadAuthProfile(session?.user||null).then(()=>{paintProfileButton();if(before!==authUser?.id&&(app.classList.contains('home-screen')||app.querySelector('.timer-row')))home()});},0)});
   }catch(error){console.warn('DESETKA: inicijalizacija prijave nije uspjela.',error)}
   home();
 }
