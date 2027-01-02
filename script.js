@@ -517,7 +517,7 @@ function showLogin(){
       if(data.session){await loadAuthProfile(data.user);const {error:saveError}=await authClient.from('profiles').upsert({id:data.user.id,nickname:name,avatar_id:avatarId},{onConflict:'id'});if(saveError)message.textContent='Račun je izrađen, ali profil trenutačno nije moguće dovršiti. Pokušaj ponovno.';else home()}
       else message.textContent='Račun je izrađen. Provjeri e-mail i potvrdi adresu, zatim se prijavi.';
     }},app);
-    el('p',{className:'question-note legal-note',innerHTML:'Prije izrade računa pročitaj <a href="uvjeti-koristenja/">Uvjete korištenja</a> i <a href="privatnost/">Politiku privatnosti</a>.'},app);
+    el('p',{className:'question-note legal-note',innerHTML:'Za izradu računa moraš imati najmanje 16 godina; mlađima ga izrađuje roditelj ili skrbnik. Prije toga pročitaj <a href="uvjeti-koristenja/">Uvjete korištenja</a> i <a href="privatnost/">Politiku privatnosti</a>.'},app);
     el('button',{className:'secondary',textContent:'ZABORAVLJENA LOZINKA?',disabled:!authClient,onclick:async()=>{
       if(!email.reportValidity())return;const {error}=await authClient.auth.resetPasswordForEmail(email.value.trim());
       message.textContent=error?'Poveznicu trenutačno nije moguće poslati. Pokušaj ponovno.':'Ako račun postoji, poslana je poruka za promjenu lozinke.';
