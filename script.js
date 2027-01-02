@@ -522,7 +522,7 @@ function showLogin(){
     el('p',{className:'question-note legal-note',innerHTML:'Za izradu računa moraš imati najmanje 16 godina; mlađima ga izrađuje roditelj ili skrbnik. Prije toga pročitaj <a href="uvjeti-koristenja/">Uvjete korištenja</a> i <a href="privatnost/">Politiku privatnosti</a>.'},app);
     el('button',{className:'secondary',textContent:'ZABORAVLJENA LOZINKA?',disabled:!authClient,onclick:async()=>{
       if(!email.reportValidity())return;const {error}=await authClient.auth.resetPasswordForEmail(email.value.trim());
-      message.textContent=error?'Poveznicu trenutačno nije moguće poslati. Pokušaj ponovno.':'Ako račun postoji, poslana je poruka za promjenu lozinke.';
+      message.textContent=error?'Poveznicu trenutačno nije moguće poslati. Pokušaj ponovno.':'Ako račun postoji, poslana je poruka za promjenu lozinke. Ako je ne vidiš, pogledaj i neželjenu poštu (spam).';
     }},app);
 
   }
