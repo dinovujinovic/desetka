@@ -46,6 +46,8 @@ const AVATARS=[
 const avatarFor=id=>AVATARS.find(a=>a.id===id)||AVATARS[0];
 function chooseAvatar(){return AVATARS[Math.floor(Math.random()*AVATARS.length)].id}
 function avatarNode(id,parent,large=false){const a=avatarFor(id),node=el('div',{className:`player-avatar tone-${a.tone}${large?' avatar-large':''}`,textContent:a.symbol,title:a.name,'aria-label':`Avatar: ${a.name}`},parent);if(a.img)el('img',{src:`avatars/${a.id}.svg`,alt:''},node);return node}
+// Čita se prije createClient, jer biblioteka briše podatke poveznice iz adrese.
+const recoveryLink=/[#&]type=recovery(&|$)/.test(location.hash),brokenLink=/[#&]error_code=/.test(location.hash);
 try{
   const cfg=window.DESETKA_CONFIG||{};
   if(window.supabase?.createClient && cfg.SUPABASE_URL && cfg.SUPABASE_ANON_KEY){
@@ -591,6 +593,21 @@ function home(check=true){
   if(done)el('p',{className:'question-note',textContent:'Današnji pokušaj je iskorišten. Novi izazov stiže u ponoć.'},app);else el('p',{className:'question-note',textContent:'Dnevni set pitanja isti je za sve igrače.'},app);
   if(authUser&&check)syncAttempts(date).then(()=>{if(startButton.isConnected)home(false)});
 }
+function newPassword(){
+  document.body.classList.remove('home-mode');app.classList.remove('home-screen');document.getElementById('progress').hidden=true;app.replaceChildren();
+  el('p',{className:'eyebrow',textContent:'IGRAČKI RAČUN · DESETKA'},app);el('h2',{textContent:'NOVA LOZINKA'},app);
+  el('p',{className:'hero-copy',textContent:`Upiši novu lozinku za račun ${authUser.email}.`},app);
+  const password=el('input',{type:'password',required:true,minLength:6,autocomplete:'new-password',placeholder:'Nova lozinka (najmanje 6 znakova)',ariaLabel:'Nova lozinka'},app);
+  const message=el('p',{className:'question-note auth-message',role:'status'},app);
+  const save=el('button',{className:'go',textContent:'SPREMI LOZINKU',onclick:async()=>{
+    if(!password.reportValidity())return;
+    save.disabled=true;message.textContent='Spremanje…';
+    const {error}=await authClient.auth.updateUser({password:password.value}).catch(error=>({error}));
+    if(error){save.disabled=false;message.textContent=error.code==='same_password'?'Nova lozinka mora se razlikovati od stare.':error.code==='weak_password'?'Lozinka je preslaba. Odaberi dulju ili složeniju.':'Lozinku trenutačno nije moguće spremiti. Pokušaj ponovno ili zatraži novu poveznicu.';return}
+    password.remove();save.remove();message.textContent='Lozinka je promijenjena. Prijavljen si i možeš nastaviti igrati.';
+    el('button',{className:'go',textContent:'NASTAVI',onclick:()=>home()},app);
+  }},app);
+}
 async function initializeAuth(){
   if(!authClient){home();return}
   try{
@@ -598,7 +615,12 @@ async function initializeAuth(){
     await loadAuthProfile(data.session?.user||null);
     authClient.auth.onAuthStateChange((event,session)=>{if(event==='SIGNED_OUT'&&authUser)return leaveAccount();setTimeout(()=>{const before=authUser?.id;loadAuthProfile(session?.user||null).then(()=>{paintProfileButton();if(before!==authUser?.id&&(app.classList.contains('home-screen')||app.querySelector('.timer-row')))home()});},0)});
   }catch(error){console.warn('DESETKA: inicijalizacija prijave nije uspjela.',error)}
+  if(recoveryLink&&authUser)return newPassword();
   home();
+  if(recoveryLink||brokenLink){
+    history.replaceState(null,'',location.pathname);
+    if(!authUser){showLogin();const message=app.querySelector('.auth-message');if(message)message.textContent='Poveznica je istekla ili je već iskorištena. Upiši e-mail i odaberi „ZABORAVLJENA LOZINKA?” za novu.'}
+  }
 }
 initializeAuth();
 
