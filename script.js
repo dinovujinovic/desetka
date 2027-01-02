@@ -602,7 +602,7 @@ function newPassword(){
   const save=el('button',{className:'go',textContent:'SPREMI LOZINKU',onclick:async()=>{
     if(!password.reportValidity())return;
     save.disabled=true;message.textContent='Spremanje…';
-    const {error}=await authClient.auth.updateUser({password:password.value});
+    const {error}=await authClient.auth.updateUser({password:password.value}).catch(error=>({error}));
     if(error){save.disabled=false;message.textContent=error.code==='same_password'?'Nova lozinka mora se razlikovati od stare.':error.code==='weak_password'?'Lozinka je preslaba. Odaberi dulju ili složeniju.':'Lozinku trenutačno nije moguće spremiti. Pokušaj ponovno ili zatraži novu poveznicu.';return}
     password.remove();save.remove();message.textContent='Lozinka je promijenjena. Prijavljen si i možeš nastaviti igrati.';
     el('button',{className:'go',textContent:'NASTAVI',onclick:()=>home()},app);
